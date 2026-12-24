@@ -1,22 +1,39 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
 export function Modal({ children, onClose, label, wide }: {
   children: React.ReactNode; onClose: () => void; label: string; wide?: boolean;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  // the keyboard moves into the pop-up, stays there while it is open and goes back to where it was
+  useEffect(() => {
+    const el = box.current, before = document.activeElement as HTMLElement | null;
+    if (!el) return;
+    if (!el.contains(before)) el.focus({ preventScroll: true });
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const all = [...el.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, summary")].filter((x) => x.offsetParent && !x.matches(":disabled"));
+      const edge = e.shiftKey ? all[0] : all[all.length - 1];
+      if (document.activeElement !== edge && !(e.shiftKey && document.activeElement === el)) return;
+      e.preventDefault();
+      (e.shiftKey ? all[all.length - 1] : all[0])?.focus();
+    };
+    el.addEventListener("keydown", trap);
+    return () => { el.removeEventListener("keydown", trap); if (before?.isConnected) before.focus({ preventScroll: true }); };
+  }, []);
   useEffect(() => {
     const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-canvas/75 p-4" onClick={onClose}>
       <div
-        role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()}
-        className={`relative max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-line/10 bg-surface p-6 ${wide ? "max-w-xl" : "max-w-md"}`}
+        ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}
+        className={`grow-in relative outline-none max-h-[90vh] w-full overflow-y-auto rounded-3xl rounded-bl-[0.3rem] border border-line/10 bg-surface p-6 shadow-2xl [--grow-from:50%_100%] ${wide ? "max-w-xl" : "max-w-md"}`}
       >
-        <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 text-muted hover:text-ink"><X size={18} /></button>
+        <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-surface-3 hover:text-ink"><X size={18} /></button>
         {children}
       </div>
     </div>

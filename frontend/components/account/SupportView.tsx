@@ -20,7 +20,7 @@ export function SupportView({ onBack, onToast }: { onBack: () => void; onToast: 
   return (
     <SubPage title="Support" subtitle="Find all the necessary information below." onBack={onBack}>
       <div className="overflow-hidden rounded-2xl border border-line/5 bg-surface">
-        <button onClick={() => setForm(true)} className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-white/5">
+        <button onClick={() => setForm(true)} className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-surface-2">
           <Mail size={22} />
           <span>
             <span className="block font-semibold">Contact us</span>
@@ -59,7 +59,7 @@ function ContactForm({ onBack, onSent }: { onBack: () => void; onSent: () => voi
           className={`${field} h-80 resize-none py-5`} />
         <ErrorText text={error} />
         <button type="submit" disabled={!ready || busy}
-          className={`w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${ready && !busy ? "bg-white text-black hover:bg-white/90" : "cursor-not-allowed bg-white/10 text-subtle"}`}>
+          className={`w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${ready && !busy ? "bg-sun text-canvas hover:bg-ink" : "cursor-not-allowed bg-surface-2 text-subtle"}`}>
           {busy ? "Sending…" : "Submit"}
         </button>
       </form>
@@ -103,7 +103,7 @@ function IssueSelect({ value, onChange }: { value: string; onChange: (v: string)
           className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-line/10 bg-surface-2 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
           {ISSUE_TYPES.map((t, i) => (
             <li key={t} role="option" aria-selected={t === value} onClick={() => pick(t)} onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center justify-between px-5 py-3.5 text-sm font-semibold transition-colors ${i === active ? "bg-white/[0.07]" : ""} ${t === value ? "text-ink" : "text-ink/90"}`}>
+              className={`flex cursor-pointer items-center justify-between px-5 py-3.5 text-sm font-semibold transition-colors ${i === active ? "bg-surface-3" : ""} ${t === value ? "text-ink" : "text-ink/90"}`}>
               {t}
               {t === value && <Check size={16} className="text-brand-400" />}
             </li>

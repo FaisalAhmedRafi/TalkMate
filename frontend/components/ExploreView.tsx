@@ -1,24 +1,23 @@
 "use client";
 
-import { PageHeader } from "@/components/ui/PageHeader";
-import { CoverFallback, tintFor } from "@/components/ui/Glyph";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lock, Play } from "lucide-react";
+import { TabHeader } from "@/components/dashboard/TabHeader";
+import { MODE_LOOK, TAB_TONE } from "@/components/dashboard/looks";
+import { TONE } from "@/components/marketing/tones";
+import { CoverFallback, MODE_ICON } from "@/components/ui/Glyph";
 import { CharacterPortrait } from "@/components/characters/CharacterPortrait";
 import { api, type CharacterInfo, type DebateTopicInfo, type DialogueTopicInfo, type FlashTopicInfo, type PhotoItem, type RoleplayScenarioInfo, type SentenceSkill, type WordStar } from "@/lib/api";
 import { localDay } from "@/lib/dates";
 import { pickDaily, seeded } from "@/lib/explore";
-import { MODES } from "@/lib/modes";
-
-// Static class names so Tailwind can see them (classes written in lib/ are not generated).
-const tile = (key: string) => tintFor(key);
+import { MODES, type ModeId } from "@/lib/modes";
 
 type Data = {
   roleplay?: RoleplayScenarioInfo[]; characters?: CharacterInfo[]; dialogue?: DialogueTopicInfo[]; flashcards?: FlashTopicInfo[];
   debate?: DebateTopicInfo[]; words?: WordStar[]; sentences?: SentenceSkill[]; photos?: PhotoItem[];
 };
-type Daily = { mode: string; title: string; href: string; cover: string | null; emoji: string };
+type Daily = { mode: string; title: string; href: string; cover: string | null };
 
 const modeOf = (id: string) => MODES.find((m) => m.id === id)!;
 
@@ -78,124 +77,81 @@ export function ExploreView({ premium, onLocked }: { premium: boolean; onLocked:
   }, [wordKey]);
   const photos = data ? open(data.photos, 5, "photo", (p) => p.passed) : [];
 
+  const cover = (mode: string, t: { id: string; title: string; cover?: string | null }, shape: string) =>
+    link(mode, `/${mode}/${t.id}`, <Cover title={t.title} cover={t.cover ?? null} seed={t.id} />, `lift bubble tail-bl relative block w-full overflow-hidden ${shape}`, undefined, t.id);
+
   return (
-    <div className="mx-auto w-full max-w-[560px] md:max-w-[1200px]">
-      <PageHeader eyebrow="Today" title="Explore" lead="A fresh pick from every mode, chosen for today. New picks arrive at midnight." />
+    <div className="mx-auto w-full max-w-[1240px]">
+      <TabHeader tone={TAB_TONE.explore} title="Explore" lead="Something new from every mode, chosen for today. Fresh picks arrive at midnight." />
 
       {error && (
-        <div className="mt-8">
-          <p className="text-sm text-danger">{error}</p>
-          <button onClick={() => { setData(null); load(); }} className="mt-3 rounded-full bg-white/10 px-4 py-2 text-sm">Try again</button>
+        <div role="alert" className="bubble tail-tl mt-4 flex flex-wrap items-center justify-between gap-4 bg-surface p-6">
+          <p>{error}</p>
+          <button onClick={() => { setData(null); load(); }} className="lift min-h-11 rounded-full bg-sun px-5 font-bold text-canvas hover:bg-ink">Try again</button>
         </div>
       )}
-      {!data && !error && <p className="mt-8 text-muted">Loading today's picks…</p>}
+      {!data && !error && (
+        <div role="status" className="mt-4 grid gap-4 lg:grid-cols-6">
+          <span className="sr-only">Loading today's picks</span>
+          <div aria-hidden="true" className="bubble tail-tl h-72 bg-sun/25 lg:col-span-6" />
+          <div aria-hidden="true" className="bubble tail-bl h-72 bg-surface lg:col-span-6" />
+        </div>
+      )}
 
       {data && !error && (
-        <div className="mt-6 columns-1 gap-5 md:columns-2 xl:columns-3">
-            {daily && (
-              <section aria-label="Your daily pick" className="mb-5 break-inside-avoid rounded-card border border-accent/25 bg-gradient-to-b from-accent-soft to-surface p-5">
-                <p className="eyebrow !text-accent">Daily pick</p>
-                <h2 className="mt-1 font-display text-lg font-bold">One thing to try today</h2>
-                <h3 className="mt-4 text-base font-semibold md:text-sm">{daily.mode}</h3>
-                {link(daily.modeId, daily.href,
-                  <Cover title={daily.title} cover={daily.cover} emoji={daily.emoji} seed={daily.id} />,
-                  "relative mt-4 block aspect-[2/1] overflow-hidden rounded-xl", daily.title)}
-              </section>
-            )}
+        <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-6">
+          {daily && (
+            <section aria-labelledby="daily-pick" className="lg:col-span-6">
+              {link(daily.modeId, daily.href, <>
+                <span className="bubble tail-br relative block min-h-52 overflow-hidden sm:min-h-72 sm:w-1/2"><Cover title="" cover={daily.cover} seed={daily.id} /></span>
+                <span className="flex flex-1 flex-col justify-between gap-6 px-3 pb-4 sm:py-5 sm:pl-4">
+                  <span className="font-semibold">Today's pick from {daily.mode}</span>
+                  <span>
+                    <span id="daily-pick" role="heading" aria-level={2} className="block text-balance font-display text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl">{daily.title}</span>
+                    <span className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-canvas px-6 font-bold text-ink">{premium ? <Play size={17} aria-hidden="true" className="fill-ink" /> : <Lock size={17} aria-hidden="true" />} Try it now</span>
+                  </span>
+                </span>
+              </>, `lift bubble tail-tl flex w-full flex-col gap-4 p-3 sm:flex-row ${TONE.sun}`)}
+            </section>
+          )}
 
-            {characters.length > 0 && (
-              <Card mode="characters" sub="Today's characters">
-                <Carousel label="Today's characters">
-                  {characters.map((c) => (
-                    <div key={c.id} className="relative shrink-0 snap-start overflow-hidden rounded-2xl w-[82%] aspect-[8/9]">
-                      {link("characters", `/characters/${c.id}`, <>
-                        <CharacterPortrait id={c.id} emoji={c.emoji} hue={c.hue} cover={c.cover} />
-                        <Shade /><Title text={c.name} />
-                      </>, "absolute inset-0 block", c.name)}
-                    </div>
-                  ))}
-                </Carousel>
-              </Card>
-            )}
+          {characters.length > 0 && (
+            <Card mode="characters" plain className="lg:col-span-6">
+              <Scroller label="Today's characters" item="w-[min(13rem,62vw)] xl:w-[calc((100%-3rem)/5)]">
+                {characters.map((c) => link("characters", `/characters/${c.id}`, <>
+                  <CharacterPortrait id={c.id} emoji={c.emoji} hue={c.hue} cover={c.cover} />
+                  <Title text={c.name} />
+                </>, "lift bubble tail-bl relative block aspect-[4/5] w-full overflow-hidden", undefined, c.id))}
+              </Scroller>
+            </Card>
+          )}
 
-            {dialogues.length > 0 && (
-              <Card mode="dialogue" sub="Today's dialogues">
-                <TilePair>
-                  {dialogues.map((t) => link("dialogue", `/dialogue/${t.id}`,
-                    <Cover title={t.title} cover={t.cover} emoji={t.emoji} seed={t.id} />, "relative block aspect-[7/8] overflow-hidden rounded-xl", t.title, t.id))}
-                </TilePair>
-              </Card>
-            )}
+          {roleplays.length > 0 && <Card mode="roleplay" className="lg:col-span-2"><Pair>{roleplays.map((t) => cover("roleplay", t, "aspect-[4/5]"))}</Pair></Card>}
+          {dialogues.length > 0 && <Card mode="dialogue" className="lg:col-span-2"><Pair>{dialogues.map((t) => cover("dialogue", t, "aspect-[4/5]"))}</Pair></Card>}
+          {sentences.length > 0 && <Card mode="sentence" className="lg:col-span-2"><Pair>{sentences.map((t) => cover("sentence", t, "aspect-[4/5]"))}</Pair></Card>}
 
-            {photos.length > 0 && (
-              <Card mode="photo" sub="Complete the decks">
-                <Strip>
-                  {photos.map((p) => <Thumb key={p.id} src={p.image} emoji="photo" seed={p.id} />)}
-                </Strip>
-                {link("photo", `/photo/${photos[0].id}`, "Start now", "mt-5 block w-full rounded-xl bg-surface-3 py-4 text-center text-sm font-semibold hover:bg-surface-3 md:text-xs")}
-              </Card>
-            )}
+          {words.length > 0 && (
+            <Card mode="word" className="lg:col-span-3" action={link("word", `/word/${words[0].id}`, "Play now", action)}>
+              <Strip>{words.map((w) => <Thumb key={w.id} src={wordCovers[w.id] ?? null} seed={w.id} />)}</Strip>
+            </Card>
+          )}
+          {photos.length > 0 && (
+            <Card mode="photo" className="lg:col-span-3" action={link("photo", `/photo/${photos[0].id}`, "Start now", action)}>
+              <Strip>{photos.map((p) => <Thumb key={p.id} src={p.image} seed={p.id} />)}</Strip>
+            </Card>
+          )}
 
-            {roleplays.length > 0 && (
-              <Card mode="roleplay" sub="Today's scenarios">
-                <TilePair>
-                  {roleplays.map((s) => link("roleplay", `/roleplay/${s.id}`,
-                    <Cover title={s.title} cover={s.cover} emoji={s.emoji} seed={s.id} />, "relative block aspect-[7/8] overflow-hidden rounded-xl", s.title, s.id))}
-                </TilePair>
-              </Card>
-            )}
-
-            {words.length > 0 && (
-              <Card mode="word" sub="Complete the decks">
-                <Strip>
-                  {words.map((w) => <Thumb key={w.id} src={wordCovers[w.id] ?? null} emoji={w.emoji} seed={w.id} />)}
-                </Strip>
-                {link("word", `/word/${words[0].id}`, "Play now", "mt-5 block w-full rounded-xl bg-surface-3 py-4 text-center text-sm font-semibold hover:bg-surface-3 md:text-xs")}
-              </Card>
-            )}
-
-            {sentences.length > 0 && (
-              <Card mode="sentence" sub="Today's lessons">
-                <TilePair>
-                  {sentences.map((s) => link("sentence", `/sentence/${s.id}`,
-                    <Cover title={s.title} cover={s.cover ?? null} emoji={s.emoji} seed={s.id} />, "relative block aspect-[7/8] overflow-hidden rounded-xl", s.title, s.id))}
-                </TilePair>
-              </Card>
-            )}
-
-            {flashcards.length > 0 && (
-              <Card mode="flashcards" sub="Today's cards">
-                <Carousel label="Today's cards">
-                  {flashcards.map((t) => (
-                    <div key={t.id} className="w-[82%] shrink-0 snap-start">
-                      {link("flashcards", `/flashcards/${t.id}`, <>
-                        <span className="relative block aspect-[16/9] overflow-hidden rounded-t-xl">
-                          <Cover title="" cover={t.cover} emoji={t.emoji} seed={t.id} />
-                        </span>
-                        <span className="block px-3 py-3">
-                          <span className="block text-[15px] font-semibold md:text-[13px]">{t.title}</span>
-                          <span className="mt-1 block text-xs text-muted md:text-[10px]">{t.total} Flashcards</span>
-                        </span>
-                      </>, "block overflow-hidden rounded-xl border border-line/10 bg-surface", t.title)}
-                    </div>
-                  ))}
-                </Carousel>
-              </Card>
-            )}
-
-            {debates.length > 0 && (
-              <Card mode="debate" sub="Today's topics">
-                <div className="flex flex-col gap-3">
-                  {debates.map((t) => link("debate", `/debate/${t.id}`,
-                    <Cover title={t.title} cover={t.cover} emoji={t.emoji} seed={t.id} />, "relative block aspect-[9/4] overflow-hidden rounded-xl", t.title, t.id))}
-                </div>
-              </Card>
-            )}
+          {flashcards.length > 0 && (
+            <Card mode="flashcards" className="lg:col-span-3">
+              <Scroller label="Today's cards" item="w-[min(14rem,62vw)]">{flashcards.map((t) => cover("flashcards", t, "aspect-[4/3]"))}</Scroller>
+            </Card>
+          )}
+          {debates.length > 0 && <Card mode="debate" className="lg:col-span-3"><Pair>{debates.map((t) => cover("debate", t, "aspect-square sm:aspect-[4/3]"))}</Pair></Card>}
         </div>
       )}
-      {data && !error && <p className="mt-8 text-center text-[11px] text-subtle">Photos from <a href="https://pixabay.com" target="_blank" rel="noreferrer" className="underline">Pixabay</a> and <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>; characters from <a href="https://www.wikipedia.org" target="_blank" rel="noreferrer" className="underline">Wikipedia</a>. Picks change every day.</p>}
+      {data && !error && <p className="mt-8 text-center text-xs text-muted">Photos from <a href="https://pixabay.com" target="_blank" rel="noreferrer" className="underline">Pixabay</a> and <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>; characters from <a href="https://www.wikipedia.org" target="_blank" rel="noreferrer" className="underline">Wikipedia</a>.</p>}
       {data && !premium && !error && (
-        <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-subtle"><Lock size={10} /> Picks open the Premium modes.</p>
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted"><Lock size={12} aria-hidden="true" /> Picks open the Premium modes.</p>
       )}
     </div>
   );
@@ -208,99 +164,103 @@ function dailyPick(d: Data, day: string): (Daily & { id: string; modeId: string 
     const item = pickDaily(list ?? [], 1, day, `daily:${modeId}`, done)[0];
     if (item) options.push({ ...make(item), id: item.id, modeId, mode: modeOf(modeId).title });
   };
-  add("debate", d.debate, (t) => t.debated, (t) => ({ title: t.title, href: `/debate/${t.id}`, cover: t.cover, emoji: t.emoji }));
-  add("roleplay", d.roleplay, (s) => s.practiced, (s) => ({ title: s.title, href: `/roleplay/${s.id}`, cover: s.cover, emoji: s.emoji }));
-  add("dialogue", d.dialogue, (t) => t.passed, (t) => ({ title: t.title, href: `/dialogue/${t.id}`, cover: t.cover, emoji: t.emoji }));
-  add("flashcards", d.flashcards, (t) => t.completed, (t) => ({ title: t.title, href: `/flashcards/${t.id}`, cover: t.cover, emoji: t.emoji }));
+  add("debate", d.debate, (t) => t.debated, (t) => ({ title: t.title, href: `/debate/${t.id}`, cover: t.cover }));
+  add("roleplay", d.roleplay, (s) => s.practiced, (s) => ({ title: s.title, href: `/roleplay/${s.id}`, cover: s.cover }));
+  add("dialogue", d.dialogue, (t) => t.passed, (t) => ({ title: t.title, href: `/dialogue/${t.id}`, cover: t.cover }));
+  add("flashcards", d.flashcards, (t) => t.completed, (t) => ({ title: t.title, href: `/flashcards/${t.id}`, cover: t.cover }));
   if (!options.length) return null;
   return options[Math.floor(seeded(`${day}:daily`)() * options.length)];
 }
 
-/** A mode card: title and description from MODES, a divider, a sub heading, then the picks. */
-function Card({ mode, sub, children }: { mode: string; sub: string; children: ReactNode }) {
+const action = "lift inline-flex min-h-11 shrink-0 items-center rounded-full bg-canvas px-5 text-sm font-bold text-ink hover:bg-ink hover:text-canvas";
+
+/** One mode's picks on a block in that mode's colour ("plain" keeps it dark, for a row of portraits). */
+function Card({ mode, plain, action, className = "", children }: { mode: ModeId; plain?: boolean; action?: ReactNode; className?: string; children: ReactNode }) {
   const m = modeOf(mode);
+  const Icon = MODE_ICON[mode];
+  const tone = TONE[MODE_LOOK[mode].tone];
   return (
-    <section aria-label={m.title} className="mb-5 break-inside-avoid rounded-2xl border border-line/5 bg-surface p-5">
-      <h2 className="text-lg font-semibold">{m.title}</h2>
-      <p className="mt-3 text-[15px] leading-snug text-ink/90 md:text-[13px]">{m.desc}</p>
-      <hr className="mt-4 border-line/10" />
-      <h3 className="mt-4 text-base font-semibold md:text-sm">{sub}</h3>
-      <div className="mt-4">{children}</div>
+    <section aria-label={m.title} className={`reveal bubble tail-tl flex min-w-0 flex-col gap-4 p-4 sm:p-5 ${plain ? "bg-surface" : tone} ${className}`}>
+      <div className="flex items-start gap-3">
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl rounded-bl-[0.3rem] ${plain ? tone : "bg-canvas text-ink"}`}><Icon size={21} aria-hidden="true" /></span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-xl font-extrabold leading-tight">{m.title}</h2>
+          <p className={`mt-0.5 text-pretty text-sm font-medium leading-snug ${plain ? "text-muted" : ""}`}>{m.desc}</p>
+        </div>
+        {action && <div className="hidden sm:block">{action}</div>}
+      </div>
+      <div className="mt-auto">{children}</div>
+      {action && <div className="sm:hidden">{action}</div>}
     </section>
   );
 }
 
-const TilePair = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-2 gap-2.5">{children}</div>;
+const Pair = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-2 gap-2.5 sm:gap-3">{children}</div>;
 
-/** Picture (or a line icon on a tinted tile) with the title in the top left corner. */
-function Cover({ title, cover, emoji, seed }: { title: string; cover: string | null; emoji: string; seed: string }) {
+/** Picture (or a line icon on a tinted tile) with the title in a bubble. */
+function Cover({ title, cover, seed }: { title: string; cover: string | null; seed: string }) {
   const [failed, setFailed] = useState(false);
   return (
     <>
       {cover && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={cover} alt="" loading="lazy" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={cover} alt="" loading="lazy" onError={() => setFailed(true)} className="zoom absolute inset-0 h-full w-full object-cover" />
       ) : (
-        <span className="absolute inset-0"><CoverFallback seed={seed} title={title || emoji} size={40} /></span>
+        <span className="absolute inset-0 bg-surface"><CoverFallback seed={seed} title={title} size={40} /></span>
       )}
-      {title && <><Shade /><Title text={title} /></>}
+      {title && <Title text={title} />}
     </>
   );
 }
-
-// a darkened top edge keeps the white title readable on any picture
-const Shade = () => <span className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/70 to-transparent" />;
 const Title = ({ text }: { text: string }) => (
-  <span lang="en" style={{ hyphens: "auto" }} className="absolute left-3 right-3 top-3 text-base font-semibold leading-tight text-ink drop-shadow md:text-[15px]">{text}</span>
+  <span lang="en" className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] hyphens-auto rounded-2xl rounded-bl-[0.3rem] bg-canvas px-3 py-2 text-sm font-bold leading-tight text-ink">{text}</span>
 );
 
-/** A row of five equal square thumbnails (slightly overlapping). */
-const Strip = ({ children }: { children: ReactNode }) => <div className="flex items-center [&>*:first-child]:ml-0 [&>*]:-ml-1 [&>*]:rounded-lg [&>*]:ring-2 [&>*]:ring-surface">{children}</div>;
+/** Five equal square pictures. */
+const Strip = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-5 gap-2 sm:gap-3">{children}</div>;
 
 /** One square slot of fixed size: the picture fills it (cropped), or a line icon if there is none yet. */
-function Thumb({ src, emoji, seed }: { src: string | null; emoji: string; seed: string }) {
+function Thumb({ src, seed }: { src: string | null; seed: string }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
   return (
-    <span className={`relative block aspect-square min-w-0 flex-1 basis-0 overflow-hidden bg-gradient-to-br ${tile(seed)}`}>
+    <span className="relative block aspect-square overflow-hidden rounded-2xl rounded-bl-[0.3rem] bg-surface">
       {src && !failed
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />
-        : <span className="absolute inset-0"><CoverFallback seed={seed} title={emoji} size={20} /></span>}
+        : <span className="absolute inset-0"><CoverFallback seed={seed} title={seed} size={20} /></span>}
     </span>
   );
 }
 
-/** Swipeable row with a 1/5 counter and arrow buttons. Items are snap-aligned; the counter follows the scroll position. */
-function Carousel({ label, children }: { label: string; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  const total = Array.isArray(children) ? children.length : 1;
-
-  const step = () => {
+/** Swipeable row that stops on each item, with arrow buttons while there is more to see. */
+function Scroller({ label, item, children }: { label: string; item: string; children: ReactNode[] }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: true });
+  const measure = useCallback(() => {
     const el = ref.current;
-    const first = el?.firstElementChild as HTMLElement | null;
-    return first ? first.offsetWidth + 12 : 0;
-  };
-  const onScroll = () => {
-    const el = ref.current;
-    if (!el || !step()) return;
-    // at the far end the last item can never reach the left edge, so count it as reached
-    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-    setIndex(atEnd ? total - 1 : Math.min(total - 1, Math.round(el.scrollLeft / step())));
-  };
-  const go = (dir: number) => ref.current?.scrollBy({ left: dir * step(), behavior: "smooth" });
+    if (el) setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+  }, []);
+  useEffect(() => {
+    measure();
+    const seen = new ResizeObserver(measure);
+    if (ref.current) seen.observe(ref.current);
+    return () => seen.disconnect();
+  }, [measure]);
+  const go = (dir: number) => ref.current?.scrollBy({ left: dir * ((ref.current.firstElementChild as HTMLElement).offsetWidth + 12), behavior: "smooth" });
+  const arrow = "lift grid h-11 w-11 place-items-center rounded-full bg-canvas text-ink hover:bg-ink hover:text-canvas disabled:pointer-events-none disabled:opacity-40";
 
   return (
-    <div role="group" aria-roledescription="carousel" aria-label={label}>
-      <div ref={ref} onScroll={onScroll} className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>
-      <div className="mt-6 flex items-center justify-between">
-        <span className="text-lg font-semibold" aria-live="polite">{index + 1}<span className="text-muted">/{total}</span></span>
-        <div className="flex gap-3">
-          <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40"><ChevronLeft size={18} /></button>
-          <button type="button" onClick={() => go(1)} disabled={index >= total - 1} aria-label="Next" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40"><ChevronRight size={18} /></button>
+    <div>
+      <ul ref={ref} onScroll={measure} aria-label={label} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {children.map((c, i) => <li key={i} className={`shrink-0 snap-start ${item}`}>{c}</li>)}
+      </ul>
+      {!(edge.start && edge.end) && (
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" onClick={() => go(-1)} disabled={edge.start} aria-label={`Previous, ${label}`} className={arrow}><ChevronLeft size={20} aria-hidden="true" /></button>
+          <button type="button" onClick={() => go(1)} disabled={edge.end} aria-label={`Next, ${label}`} className={arrow}><ChevronRight size={20} aria-hidden="true" /></button>
         </div>
-      </div>
+      )}
     </div>
   );
 }

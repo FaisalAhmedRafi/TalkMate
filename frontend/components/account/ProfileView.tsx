@@ -100,9 +100,9 @@ export function ProfileView({ onBack, onToast, onSnapshot, onLogout }: {
 
   return (
     <SubPage title="Profile" subtitle="Manage your profile information below." onBack={onBack}>
-      <div className={`${card} divide-y divide-white/5`}>
+      <div className={`${card} divide-y divide-line/5`}>
         {rows.map(({ icon: Icon, title, sub, page: target }) => (
-          <button key={target} onClick={() => setPage(target)} className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-white/5">
+          <button key={target} onClick={() => setPage(target)} className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-surface-2">
             <Icon size={22} />
             <span>
               <span className="block font-semibold">{title}</span>
@@ -113,10 +113,10 @@ export function ProfileView({ onBack, onToast, onSnapshot, onLogout }: {
       </div>
 
       <div className={`${card} mt-8`}>
-        <button onClick={() => setConfirmDelete(true)} className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-white/5">
-          <Trash2 size={22} className="text-pink-500" />
+        <button onClick={() => setConfirmDelete(true)} className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-surface-2">
+          <Trash2 size={22} className="text-danger" />
           <span>
-            <span className="block font-semibold text-pink-500">Delete account</span>
+            <span className="block font-semibold text-danger">Delete account</span>
             <span className="text-xs text-muted">This action can not be undone.</span>
           </span>
         </button>
@@ -124,11 +124,11 @@ export function ProfileView({ onBack, onToast, onSnapshot, onLogout }: {
 
       {confirmDelete && (
         <Modal onClose={() => !deleting && setConfirmDelete(false)} label="Delete account">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pink-200 text-pink-600"><Trash2 size={22} /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-danger text-canvas"><Trash2 size={22} /></span>
           <h2 className="mt-6 text-2xl font-bold">Delete account?</h2>
           <p className="mt-3 text-[15px] font-semibold leading-relaxed text-ink/90">Are you sure you want to delete your account? This action can not be undone.</p>
           <button onClick={deleteAccount} disabled={deleting}
-            className="mt-8 w-full rounded-2xl border border-line/15 py-4 text-sm font-semibold text-pink-500 transition-colors hover:bg-white/5 disabled:opacity-50">
+            className="mt-8 w-full rounded-2xl border border-line/15 py-4 text-sm font-semibold text-danger transition-colors hover:bg-surface-2 disabled:opacity-50">
             {deleting ? "Deleting…" : "Delete"}
           </button>
           <button onClick={() => setConfirmDelete(false)} disabled={deleting}
@@ -142,7 +142,7 @@ export function ProfileView({ onBack, onToast, onSnapshot, onLogout }: {
 }
 
 const saveBtn = (enabled: boolean) =>
-  `mt-2 w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${enabled ? "bg-white text-black hover:bg-white/90" : "cursor-not-allowed bg-white/10 text-subtle"}`;
+  `mt-2 w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${enabled ? "bg-sun text-canvas hover:bg-ink" : "cursor-not-allowed bg-surface-2 text-subtle"}`;
 
 function DetailsPage({ profile, onBack, onSaved, onToast, onSnapshot }: {
   profile: ProfileData; onBack: () => void; onSaved: (p: ProfileData) => void; onToast: (m: string) => void; onSnapshot: (p: Progress) => void;
@@ -236,12 +236,12 @@ function DetailsPage({ profile, onBack, onSaved, onToast, onSnapshot }: {
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} className="hidden" aria-label="Upload a profile picture" />
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => fileRef.current?.click()} disabled={photoBusy}
-            className="flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-white/90 disabled:opacity-50">
+            className="flex items-center gap-2 rounded-full bg-sun px-5 py-2.5 text-sm font-bold text-canvas transition-colors hover:bg-ink disabled:opacity-50">
             {!profile.avatar && <Plus size={16} />}{photoBusy ? "Saving…" : profile.avatar ? "Change photo" : "Add photo"}
           </button>
           {profile.avatar && (
             <button type="button" onClick={removePhoto} disabled={photoBusy}
-              className="rounded-full border border-line/15 px-5 py-2.5 text-sm font-semibold text-pink-500 transition-colors hover:bg-white/5 disabled:opacity-50">
+              className="rounded-full border border-line/15 px-5 py-2.5 text-sm font-semibold text-danger transition-colors hover:bg-surface-2 disabled:opacity-50">
               Remove
             </button>
           )}
@@ -356,8 +356,8 @@ function PasswordPage({ onBack, onToast }: { onBack: () => void; onToast: (m: st
 function Switch({ on, onChange, name }: { on: boolean; onChange: (v: boolean) => void; name: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={name} onClick={() => onChange(!on)}
-      className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${on ? "bg-brand-600" : "bg-white/15"}`}>
-      <span className={`absolute top-1 h-6 w-6 rounded-full transition-all ${on ? "left-7 bg-white" : "left-1 bg-white/75"}`} />
+      className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${on ? "bg-mint" : "bg-surface-3"}`}>
+      <span className={`absolute top-1 h-6 w-6 rounded-full transition-all ${on ? "left-7 bg-canvas" : "left-1 bg-ink"}`} />
     </button>
   );
 }

@@ -50,7 +50,7 @@ export function SpeakButton({ text, language, className = "" }: { text: string; 
       <button type="button" onClick={say} aria-label={`Hear “${text}”`} className={`lift grid h-11 w-11 place-items-center rounded-full ${state === "speaking" ? "speaking" : ""} ${className}`}>
         {state === "speaking" ? <Bars /> : state === "none" ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
       </button>
-      <span role="status" className="max-w-24 text-right text-xs text-muted empty:hidden">{state === "none" ? `No ${language} voice in this browser` : ""}</span>
+      <span role="status" className="max-w-24 text-right text-xs opacity-80 empty:hidden">{state === "none" ? `No ${language} voice in this browser` : ""}</span>
     </span>
   );
 }

@@ -1,10 +1,13 @@
 "use client";
 
-import { PageHeader } from "@/components/ui/PageHeader";
-import { iconFor } from "@/components/ui/Glyph";
 import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { TabHeader } from "@/components/dashboard/TabHeader";
+import { TAB_TONE } from "@/components/dashboard/looks";
+import { TONE, type Tone } from "@/components/marketing/tones";
+import { iconFor } from "@/components/ui/Glyph";
 import { api } from "@/lib/api";
-import { COURSES, COURSE_GROUPS, COURSE_PHOTO, type Course } from "@/lib/courses";
+import { COURSES, COURSE_GROUPS, COURSE_PHOTO, courseById, type Course } from "@/lib/courses";
 
 // Static class names so Tailwind can see them; each course gets one by its position.
 // Calm brand tints (no rainbow): the icon or photo carries the variety.
@@ -51,33 +54,51 @@ export function CourseThumb({ course, covers, className = "" }: { course: Course
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" loading="lazy" draggable={false}
-          onError={(e) => { e.currentTarget.style.display = "none"; }} className="absolute inset-0 h-full w-full object-cover" />
+          onError={(e) => { e.currentTarget.style.display = "none"; }} className="zoom absolute inset-0 h-full w-full object-cover" />
       )}
     </span>
   );
 }
 
+// One colour per group; level courses change with their CEFR band (A, B, C).
+const BAND: Record<string, Tone> = { A: "mint", B: "azure", C: "violet" };
+const toneOf = (c: Course): Tone => (c.group === "level" ? BAND[c.badge?.[0] ?? "A"] : c.group === "lifestyle" ? "blush" : "sun");
+
 /** Courses: every course as a card. Picking one makes it the selected course and opens its learning path. */
 export function CoursesView({ selected, onSelect }: { selected: string; onSelect: (c: Course) => void }) {
   const covers = useCourseCovers();
+  const current = courseById(selected);
 
   return (
-    <div className="mx-auto w-full max-w-[760px]">
-      <PageHeader eyebrow="Curriculum" title="Courses" lead="Guided paths of words, sentences and dialogues. Pick one and it opens on Learn." />
+    <div className="mx-auto w-full max-w-[1240px]">
+      <TabHeader tone={TAB_TONE.courses} title="Courses" lead="Guided paths of words, sentences and dialogues. Pick one and it opens on Learn."
+        aside={(
+          <button onClick={() => onSelect(current)} className="lift bubble tail-br flex w-full items-center gap-4 bg-canvas p-3 pr-6 text-left text-ink hover:bg-surface-2">
+            <CourseThumb course={current} covers={covers} className="h-16 w-16 rounded-2xl" />
+            <span className="min-w-0">
+              <span className="block text-sm text-muted">Your course</span>
+              <span className="flex items-center gap-2 font-display text-lg font-extrabold leading-tight">{current.title} <ArrowRight size={18} aria-hidden="true" className="shrink-0" /></span>
+            </span>
+          </button>
+        )}>
+        {COURSE_GROUPS.map((g) => <a key={g.id} href={`#courses-${g.id}`} className="lift rounded-full bg-canvas px-3.5 py-2.5 text-sm font-bold text-ink hover:bg-ink hover:text-canvas sm:px-4">{g.title.replace(/ courses$/, "")}<span className="max-sm:sr-only"> courses</span></a>)}
+      </TabHeader>
 
       {COURSE_GROUPS.map((g) => (
-        <section key={g.id} className="mt-8" aria-label={g.title}>
-          <h2 className="text-sm font-semibold">{g.title}</h2>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+        <section key={g.id} id={`courses-${g.id}`} className="scroll-mt-4 pt-10" aria-label={g.title}>
+          <h2 className="font-display text-2xl font-extrabold tracking-tight">{g.title}</h2>
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {COURSES.filter((c) => c.group === g.id).map((c) => (
-              <li key={c.id}>
-                <button onClick={() => onSelect(c)} aria-label={`Open the ${c.title} course`} aria-current={c.id === selected ? "true" : undefined}
-                  className={`flex h-[116px] w-full gap-4 rounded-2xl border bg-surface p-3.5 text-left transition-colors hover:border-line/25 border-line/5 focus:outline-none focus-visible:border-line/25`}>
-                  <CourseThumb course={c} covers={covers} className="w-[70px] rounded-xl text-3xl" />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-[13px] font-semibold">{c.title}</span>
-                    <span className="mt-1 text-[11px] leading-snug text-muted">{c.desc}</span>
-                    {c.badge && <span className="mt-auto w-fit rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold">{c.badge}</span>}
+              <li key={c.id} className="reveal">
+                <button onClick={() => onSelect(c)} aria-current={c.id === selected ? "true" : undefined}
+                  className={`lift bubble tail-bl flex h-full w-full flex-col gap-3 p-2.5 text-left sm:p-3 ${TONE[toneOf(c)]}`}>
+                  <span className="relative block w-full">
+                    <CourseThumb course={c} covers={covers} className="bubble tail-tr aspect-[16/11] w-full" />
+                    {c.badge && <span className="absolute bottom-2 left-2 rounded-full bg-canvas px-2.5 py-1 text-xs font-bold text-ink">{c.badge}</span>}
+                  </span>
+                  <span className="block px-1.5 pb-1.5">
+                    <span className="block text-balance font-display text-base font-extrabold leading-tight sm:text-lg">{c.title}</span>
+                    <span className="mt-1.5 block text-pretty text-sm font-medium leading-snug">{c.desc}</span>
                   </span>
                 </button>
               </li>

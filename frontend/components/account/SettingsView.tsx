@@ -87,7 +87,7 @@ export function Picker({ title, options, current, searchable, onSave, onClose }:
         {shown.map((o) => (
           <li key={o.value}>
             <button onClick={() => setPicked(o.value)}
-              className={`flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-colors ${picked === o.value ? "border-white" : "border-line/10 hover:border-line/30"}`}>
+              className={`flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-colors ${picked === o.value ? "border-mint bg-mint/10" : "border-line/10 hover:border-line/30"}`}>
               {o.flag && <Flag code={o.flag} />}
               <span>
                 <span className="block text-sm font-semibold">{o.title}</span>
@@ -100,7 +100,7 @@ export function Picker({ title, options, current, searchable, onSave, onClose }:
       </ul>
 
       <button disabled={!changed} onClick={() => onSave(picked)}
-        className={`mt-5 w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${changed ? "bg-white text-black hover:bg-white/90" : "cursor-not-allowed bg-white/10 text-subtle"}`}>
+        className={`mt-5 w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${changed ? "bg-sun text-canvas hover:bg-ink" : "cursor-not-allowed bg-surface-2 text-subtle"}`}>
         Save
       </button>
     </Modal>

@@ -1,9 +1,11 @@
 "use client";
 
-import { PageHeader } from "@/components/ui/PageHeader";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarCheck, Gift, LayoutList, LifeBuoy, LogOut, Settings, SlidersHorizontal, User, type LucideIcon } from "lucide-react";
+import { CalendarCheck, Crown, Gift, LayoutList, LifeBuoy, LogOut, Settings, SlidersHorizontal, User, type LucideIcon } from "lucide-react";
+import { TabHeader } from "@/components/dashboard/TabHeader";
+import { TAB_TONE } from "@/components/dashboard/looks";
+import { TONE, type Tone } from "@/components/marketing/tones";
 import type { Progress } from "@/lib/api";
 import { admin } from "@/lib/admin";
 import { PersonalizationView } from "./PersonalizationView";
@@ -13,33 +15,33 @@ import { SettingsView } from "./SettingsView";
 import { SupportView } from "./SupportView";
 import { SubscriptionView } from "./SubscriptionView";
 
-type View = "menu" | "personalization" | "subscriptions" | "refer" | "profile" | "settings" | "support";
+export type AccountSection = "menu" | "personalization" | "subscriptions" | "refer" | "profile" | "settings" | "support";
 
 const FOOTER = [
   "Privacy Policy", "Terms and Conditions", "End User License Agreement",
   "Safety and Crisis Resources", "Cookie Preferences", "Do not sell/share my personal information",
 ];
 
-function Row({ icon: Icon, title, sub, onClick, danger }: {
-  icon: LucideIcon; title: string; sub: string; onClick: () => void; danger?: boolean;
-}) {
+/** One section of the account, as a tile with a coloured icon. */
+function Tile({ icon: Icon, tone, title, sub, onClick }: { icon: LucideIcon; tone: Tone; title: string; sub: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-white/5">
-      <Icon size={22} className={danger ? "text-pink-500" : ""} />
-      <span>
-        <span className={`block font-semibold ${danger ? "text-pink-500" : ""}`}>{title}</span>
-        <span className="text-xs text-muted">{sub}</span>
-      </span>
-    </button>
+    <li>
+      <button onClick={onClick} className="lift bubble tail-bl flex h-full w-full items-center gap-4 bg-surface p-4 text-left hover:bg-surface-2 sm:p-5">
+        <span aria-hidden="true" className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl rounded-bl-[0.3rem] ${TONE[tone]}`}><Icon size={24} /></span>
+        <span>
+          <span className="block font-display text-lg font-extrabold leading-tight">{title}</span>
+          <span className="mt-1 block text-sm leading-snug text-muted">{sub}</span>
+        </span>
+      </button>
+    </li>
   );
 }
-const card = "overflow-hidden rounded-2xl border border-line/5 bg-surface";
 
-export function AccountView({ s, onSettings, onLogout, onToast, onSnapshot }: {
-  s: Progress; onSettings: (patch: { language?: string; nativeLanguage?: string; level?: string }) => void; onLogout: () => void;
+export function AccountView({ start, s, onSettings, onLogout, onToast, onSnapshot }: {
+  start: AccountSection; s: Progress; onSettings: (patch: { language?: string; nativeLanguage?: string; level?: string }) => void; onLogout: () => void;
   onToast: (message: string) => void; onSnapshot: (p: Progress) => void;
 }) {
-  const [view, setView] = useState<View>("menu");
+  const [view, setView] = useState<AccountSection>(start);
   const router = useRouter();
   // only admins (ADMIN_EMAILS on the backend) see the Admin panel row
   const [isAdmin, setIsAdmin] = useState(false);
@@ -53,27 +55,42 @@ export function AccountView({ s, onSettings, onLogout, onToast, onSnapshot }: {
   if (view === "refer") return <ReferView onBack={back} onToast={onToast} />;
   if (view === "subscriptions") return <SubscriptionView onBack={back} onToast={onToast} onSnapshot={onSnapshot} />;
 
+  const name = s.name?.trim() || s.email.split("@")[0];
   return (
-    <div className="mx-auto max-w-[656px] pt-1">
-      <PageHeader eyebrow={s.email} title="Account" className="!mb-2" />
+    <div className="mx-auto max-w-[1000px]">
+      <TabHeader tone={TAB_TONE.account} title={name} lead={s.email}
+        compact aside={(
+          <span className="grid h-20 w-20 place-items-center overflow-hidden rounded-3xl rounded-br-[0.3rem] bg-canvas text-ink sm:h-28 sm:w-28">
+            {s.avatar
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={s.avatar} alt="Your profile picture" className="h-full w-full object-cover" />
+              : <User size={44} aria-hidden="true" />}
+          </span>
+        )}>
+        <span className="flex items-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm font-bold text-ink">
+          {s.premium && <Crown size={16} aria-hidden="true" className="fill-sun text-sun" />}{s.premium ? "Premium" : "Free plan"}
+        </span>
+        <span className="rounded-full bg-canvas px-4 py-2 text-sm font-bold text-ink">{s.language}, {s.level}</span>
+      </TabHeader>
 
-      <h2 className="mt-8 text-xl font-semibold">Account settings</h2>
-      <div className="mt-5 flex flex-col gap-4">
-        <div className={card}><Row icon={User} title="Profile" sub="Manage your profile details." onClick={() => setView("profile")} /></div>
-        <div className={card}><Row icon={SlidersHorizontal} title="Personalization" sub="Adapt the app for your needs." onClick={() => setView("personalization")} /></div>
-        <div className={`${card} divide-y divide-white/5`}>
-          <Row icon={Settings} title="Settings" sub="Manage your account settings." onClick={() => setView("settings")} />
-          <Row icon={CalendarCheck} title="Subscriptions" sub="Manage your subscriptions." onClick={() => setView("subscriptions")} />
-          <Row icon={Gift} title="Refer a friend" sub="Get 1 month Premium for free." onClick={() => setView("refer")} />
-          {isAdmin && <Row icon={LayoutList} title="Admin panel" sub="View and add learning content." onClick={() => router.push("/admin")} />}
-          <Row icon={LifeBuoy} title="Support" sub="Contact our support team." onClick={() => setView("support")} />
-          <Row icon={LogOut} title="Log out" sub="Log out from this profile." onClick={onLogout} danger />
-        </div>
-      </div>
+      <h2 className="sr-only">Account settings</h2>
+      <ul className="mt-3 grid gap-3 sm:mt-4 sm:grid-cols-2 sm:gap-4">
+        <Tile icon={User} tone="violet" title="Profile" sub="Name, picture, contact details and password." onClick={() => setView("profile")} />
+        <Tile icon={Settings} tone="azure" title="Settings" sub="Languages and your level." onClick={() => setView("settings")} />
+        <Tile icon={SlidersHorizontal} tone="mint" title="Personalization" sub="Tell us why and how you learn." onClick={() => setView("personalization")} />
+        <Tile icon={CalendarCheck} tone="sun" title="Subscriptions" sub="Your plan, and ways to change it." onClick={() => setView("subscriptions")} />
+        <Tile icon={Gift} tone="coral" title="Refer a friend" sub="Get 1 month Premium for free." onClick={() => setView("refer")} />
+        <Tile icon={LifeBuoy} tone="blush" title="Support" sub="Contact our support team." onClick={() => setView("support")} />
+        {isAdmin && <Tile icon={LayoutList} tone="azure" title="Admin panel" sub="Analytics and learning content." onClick={() => router.push("/admin")} />}
+      </ul>
 
-      <div className="mt-10 pb-6 text-center text-[11px] leading-5 text-muted">
-        {FOOTER.map((t) => <p key={t}>{t}</p>)}
-      </div>
+      <button onClick={onLogout} className="lift mt-6 inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-danger/50 px-6 font-bold text-danger hover:border-danger hover:bg-danger hover:text-canvas">
+        <LogOut size={18} aria-hidden="true" /> Log out
+      </button>
+
+      <ul className="mt-10 flex flex-wrap gap-x-5 gap-y-1 pb-6 text-xs text-muted">
+        {FOOTER.map((t) => <li key={t}>{t}</li>)}
+      </ul>
     </div>
   );
 }

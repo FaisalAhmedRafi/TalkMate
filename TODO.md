@@ -36,6 +36,9 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 ## Design (premium UI pass, 2026-11-22)
 - [x] Semantic colour tokens, fonts, focus/reduced-motion base, no emoji in the UI, Home/tabs/grids/landing restyled (branch `design/premium-ui`)
 - [x] Public site redesign: photo and greeting hero, stacked steps, mode grid, language photo wall, guides, privacy, phone menu (2026-12-24)
+- [x] Dashboard redesign: Home, Learn, Courses, Explore, Progress and Account, tab transitions, keyboard focus in pop-ups (2026-12-24)
+- [ ] Bring the mode pages (`/sentence`, `/word`, `/roleplay`, ...) to the same look: they still have the calmer 2026-11-22 design
+- [ ] Delete the unused `GeneratePanel`, `PhotoPanel` and `components/ui/PageHeader.tsx`
 - [ ] Have a Spanish speaker check the sample chat and rating in `app/page.tsx` (`ChatDemo`, `RatingDemo`)
 - [ ] Listen to the tap-to-hear greetings and phrases on real devices (Chrome, Edge, Safari, Android): voices come from the browser, and a language without one shows "No <language> voice in this browser"
 - [ ] Practice screens (Chat, Call, Debate, Roleplay, Characters, Sentence/Word practice) only got the token and background pass: give their headers, bubbles and feedback panels the same care as Home

@@ -9,7 +9,7 @@ import { SubPage } from "./SubPage";
 const PLANS = [1, 3, 12, 24]; // months, same list as the backend
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 const monthsLabel = (n: number) => `${n} ${n === 1 ? "Month" : "Months"}`;
-const outline = "w-full rounded-2xl border border-line/10 py-5 text-sm font-semibold transition-colors hover:bg-white/5 disabled:opacity-50";
+const outline = "w-full rounded-2xl border border-line/10 py-5 text-sm font-semibold transition-colors hover:bg-surface-2 disabled:opacity-50";
 
 export function SubscriptionView({ onBack, onToast, onSnapshot }: {
   onBack: () => void; onToast: (message: string) => void; onSnapshot: (p: Progress) => void;
@@ -60,7 +60,7 @@ export function SubscriptionView({ onBack, onToast, onSnapshot }: {
           <p className="text-muted">
             {sub.premium ? "Premium is on from the earlier demo unlock, so there is no plan to manage yet." : "You don't have a subscription."}
           </p>
-          <button onClick={start} disabled={busy} className="mt-6 w-full rounded-full bg-pink-500 py-4 text-sm font-semibold hover:bg-pink-400 disabled:opacity-50">
+          <button onClick={start} disabled={busy} className="lift mt-6 w-full rounded-full bg-sun py-4 font-bold text-canvas hover:bg-ink disabled:opacity-50">
             {busy ? "Please wait…" : "Get Premium (demo)"}
           </button>
         </div>
@@ -68,18 +68,18 @@ export function SubscriptionView({ onBack, onToast, onSnapshot }: {
 
       {sub && status !== "none" && (
         <div className="mx-auto max-w-[400px]">
-          <div className="relative flex h-[250px] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-[#d92a6c] to-[#c41f5e] p-6">
-            <ChevronsRight aria-hidden size={230} strokeWidth={3} className="absolute -right-10 -top-2 text-subtle" />
-            <span className="relative flex items-center gap-2 text-sm font-semibold"><Star size={14} fill="white" /> Premium</span>
-            <p className="relative mt-1 text-3xl font-semibold">{monthsLabel(sub.months ?? 1)}</p>
-            <p className="relative mt-6 text-xs text-muted">
+          <div className="bubble tail-br relative flex h-[250px] flex-col overflow-hidden bg-brand-600 p-6">
+            <ChevronsRight aria-hidden size={230} strokeWidth={3} className="absolute -right-10 -top-2 text-brand-500" />
+            <span className="relative flex items-center gap-2 text-sm font-semibold"><Star size={15} aria-hidden="true" className="fill-sun text-sun" /> Premium</span>
+            <p className="relative mt-1 font-display text-4xl font-extrabold">{monthsLabel(sub.months ?? 1)}</p>
+            <p className="relative mt-6 text-sm">
               {status === "active" && <>Next scheduled payment: <b className="text-ink">{endDate && fmt(endDate)}</b></>}
               {status === "paused" && <>Paused. Access until: <b className="text-ink">{endDate && fmt(endDate)}</b></>}
               {status === "canceled" && <>Cancelled. Access until: <b className="text-ink">{endDate && fmt(endDate)}</b></>}
             </p>
             {status !== "canceled" && (
               <button onClick={() => { setMonths(sub.months ?? 1); setPlanOpen(true); }}
-                className="relative mt-auto self-end rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Change plan</button>
+                className="lift relative mt-auto min-h-11 self-end rounded-full bg-sun px-5 text-sm font-bold text-canvas hover:bg-ink">Change plan</button>
             )}
           </div>
 
@@ -109,14 +109,14 @@ export function SubscriptionView({ onBack, onToast, onSnapshot }: {
           <div className="mt-4 space-y-2" role="radiogroup" aria-label="Plan length">
             {PLANS.map((m) => (
               <button key={m} role="radio" aria-checked={months === m} onClick={() => setMonths(m)}
-                className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-sm font-semibold ${months === m ? "border-brand-500 bg-brand-500/10" : "border-line/10 hover:bg-white/5"}`}>
+                className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-sm font-semibold ${months === m ? "border-mint bg-mint/10" : "border-line/10 hover:bg-surface-2"}`}>
                 {monthsLabel(m)}
-                {months === m && <span className="h-3 w-3 rounded-full bg-brand-500" />}
+                {months === m && <span className="h-3 w-3 rounded-full bg-mint" />}
               </button>
             ))}
           </div>
           <button disabled={busy} onClick={() => act(() => api.account.changePlan(months), "Plan changed")}
-            className="mt-5 w-full rounded-full bg-brand-600 py-3 text-sm font-semibold hover:bg-brand-500 disabled:opacity-50">Save plan</button>
+            className="mt-5 w-full rounded-full bg-sun py-3 text-sm font-bold text-canvas transition-colors hover:bg-ink disabled:opacity-50">Save plan</button>
         </Modal>
       )}
 
@@ -127,9 +127,9 @@ export function SubscriptionView({ onBack, onToast, onSnapshot }: {
             You keep Premium until {endDate ? fmt(endDate) : "the end of this period"}. After that you lose access to all advanced modes.
           </p>
           <div className="mt-5 flex gap-3">
-            <button onClick={() => setCancelOpen(false)} className="flex-1 rounded-full bg-white/10 py-3 text-sm font-semibold hover:bg-white/20">Keep Premium</button>
+            <button onClick={() => setCancelOpen(false)} className="flex-1 rounded-full bg-surface-3 py-3 text-sm font-semibold transition-colors hover:bg-ink hover:text-canvas">Keep Premium</button>
             <button disabled={busy} onClick={() => act(api.account.cancel, "Subscription cancelled")}
-              className="flex-1 rounded-full bg-pink-500 py-3 text-sm font-semibold hover:bg-pink-400 disabled:opacity-50">Cancel it</button>
+              className="flex-1 rounded-full bg-danger py-3 text-sm font-bold text-canvas transition-colors hover:bg-ink disabled:opacity-50">Cancel it</button>
           </div>
         </Modal>
       )}

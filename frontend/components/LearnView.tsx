@@ -1,181 +1,132 @@
 "use client";
 
-import { PageHeader } from "@/components/ui/PageHeader";
-import { IconTile } from "@/components/ui/Glyph";
-import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { BookOpen, Check, ChevronDown } from "lucide-react";
-import { Modal } from "@/components/Modal";
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Lock, Play } from "lucide-react";
 import { CourseThumb, useCourseCovers } from "@/components/CoursesView";
-import { api, type DialogueTopicInfo, type SentenceSkill, type WordStar } from "@/lib/api";
-import { COURSES, COURSE_GROUPS, pathFor, titleize, type Course, type CourseItem, type Unit } from "@/lib/courses";
+import { Go } from "@/components/dashboard/Go";
+import { Ring } from "@/components/dashboard/Ring";
+import { TabHeader } from "@/components/dashboard/TabHeader";
+import { MODE_LOOK, TAB_TONE } from "@/components/dashboard/looks";
+import type { CoursePath, PathUnit, Step } from "@/components/dashboard/useCoursePath";
+import { TONE } from "@/components/marketing/tones";
+import { MODE_ICON } from "@/components/ui/Glyph";
+import { COURSES, COURSE_GROUPS, type Course } from "@/lib/courses";
 
-const MODE_OF = { "Word Mode": "word", "Sentence Mode": "sentence", "Dialogue Mode": "dialogue" } as const;
-type Step = { n: number; mode: "Word Mode" | "Sentence Mode" | "Dialogue Mode"; href: string; emoji: string; cover?: string | null; title: string; done: boolean };
+type Props = { course: Course; path: CoursePath; premium: boolean; onSelectCourse: (c: Course) => void; onLocked: (mode: string) => void };
 
-/** Learn: the learning path of the selected course. Each unit is up to three exercises (Word, Sentence and Dialogue Mode). */
-export function LearnView({ course, premium, onSelectCourse, onLocked }: {
-  course: Course; premium: boolean; onSelectCourse: (c: Course) => void; onLocked: (mode: string) => void;
-}) {
-  const [words, setWords] = useState<Record<string, WordStar>>({});
-  const [skills, setSkills] = useState<Record<string, SentenceSkill>>({});
-  const [topics, setTopics] = useState<Record<string, DialogueTopicInfo>>({});
-  const [extras, setExtras] = useState<CourseItem[]>([]); // elements added in the Admin panel that belong to a course
-  const [removed, setRemoved] = useState<Set<string>>(new Set()); // "word:friend": built-in elements an admin deleted
-  const [unitCovers, setUnitCovers] = useState<Record<string, string | null>>({});
-  const courseCovers = useCourseCovers(); // photos for the course picker, same ones as the Courses tab
-  const [picker, setPicker] = useState(false);
-  const [guide, setGuide] = useState<number | null>(null); // index of the unit whose book button is open
-  const pickerRef = useRef<HTMLDivElement>(null);
+/** Learn: the learning path of the selected course. A finished exercise takes the colour of its mode, so the path fills with colour. */
+export function LearnView({ course, path, premium, onSelectCourse, onLocked }: Props) {
+  const { units, next, percent, done, total, ready } = path;
+  return (
+    <div className="mx-auto w-full max-w-[1000px]">
+      <TabHeader tone={TAB_TONE.learn} title={course.title} lead="Every unit has a word, a sentence and a dialogue. Finish them in order, or jump to the one you need."
+        compact aside={(
+          <Ring value={percent} size={136} small={92} thick={13} label="Course progress" text={`${done} of ${total} exercises done`}>
+            <span className="block font-display text-xl font-extrabold leading-none sm:text-3xl">{percent}%</span>
+            <span className="mt-1 hidden text-xs font-semibold sm:block">{done} of {total}</span>
+          </Ring>
+        )}>
+        {ready && next && (
+          <Go href={next.step.href} locked={!premium} onLocked={() => onLocked(next.step.modeTitle)}
+            className="lift inline-flex min-h-12 items-center gap-2 rounded-full bg-canvas px-5 font-bold text-ink hover:bg-ink hover:text-canvas sm:px-6">
+            {premium ? <Play size={17} aria-hidden="true" className="fill-current" /> : <Lock size={17} aria-hidden="true" />} {done ? "Continue" : "Start"}
+          </Go>
+        )}
+        <CoursePicker course={course} onSelect={onSelectCourse} />
+      </TabHeader>
 
-  // Check marks come from the progress already saved in the three modes. A mode that fails to load just shows no check marks.
+      <ol className="relative mt-8 flex flex-col gap-4 before:absolute before:bottom-24 before:left-[1.4375rem] before:top-6 before:w-0.5 before:bg-surface-3 sm:before:left-[1.6875rem]">
+        {units.map((u) => <UnitRow key={`${course.id}-${u.n}`} u={u} next={ready ? next?.step ?? null : null} premium={premium} onLocked={onLocked} />)}
+      </ol>
+    </div>
+  );
+}
+
+function UnitRow({ u, next, premium, onLocked }: { u: PathUnit; next: Step | null; premium: boolean; onLocked: (mode: string) => void }) {
+  const finished = u.steps.every((s) => s.done);
+  const current = !!next && u.steps.includes(next);
+  return (
+    <li className="reveal relative grid grid-cols-[3rem_minmax(0,1fr)] gap-3 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-4">
+      <span aria-hidden="true" className={`grid h-12 w-12 place-items-center rounded-2xl rounded-br-[0.3rem] font-display text-lg font-extrabold sm:h-14 sm:w-14 sm:text-xl ${finished ? TONE.mint : current ? TONE.sun : "bg-surface-3 text-ink"}`}>
+        {finished ? <Check size={24} strokeWidth={3} /> : u.n}
+      </span>
+      <section aria-label={`Unit ${u.n}: ${u.title}`} className="bubble tail-tl flex flex-col gap-4 bg-surface p-3 md:flex-row md:p-4">
+        <div className="bubble tail-bl relative h-28 shrink-0 overflow-hidden bg-surface-2 md:h-auto md:w-44">
+          {u.cover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={u.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1 px-1 pb-1 md:px-0">
+          <h2 className="font-display text-xl font-extrabold leading-tight"><span className="sr-only">Unit {u.n}: </span>{u.title}</h2>
+          <ul className="mt-3 grid gap-2.5 sm:grid-cols-3">
+            {u.steps.map((s) => <StepTile key={s.href} s={s} next={s === next} premium={premium} onLocked={onLocked} />)}
+          </ul>
+        </div>
+      </section>
+    </li>
+  );
+}
+
+function StepTile({ s, next, premium, onLocked }: { s: Step; next: boolean; premium: boolean; onLocked: (mode: string) => void }) {
+  const tone = TONE[MODE_LOOK[s.mode].tone];
+  const Icon = MODE_ICON[s.mode];
+  return (
+    <li>
+      <Go href={s.href} locked={!premium} onLocked={() => onLocked(s.modeTitle)}
+        className={`lift flex h-full w-full items-center gap-3 rounded-2xl rounded-bl-[0.3rem] p-3 text-left sm:flex-col sm:items-stretch sm:justify-between sm:gap-4 ${s.done ? tone : next ? TONE.sun : "bg-surface-2 hover:bg-surface-3"}`}>
+        <span className="flex items-center justify-between gap-2">
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${s.done || next ? "bg-canvas text-ink" : tone}`}><Icon size={19} aria-hidden="true" /></span>
+          {next && <span className="hidden rounded-full bg-canvas px-3 py-1 text-xs font-bold text-ink sm:inline">Next</span>}
+          {s.done && <Check size={20} strokeWidth={3} aria-hidden="true" className="hidden sm:block" />}
+          {!premium && !s.done && !next && <Lock size={15} aria-hidden="true" className="hidden text-muted sm:block" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-pretty text-[0.9375rem] font-bold leading-snug">{s.title}</span>
+          <span className={`mt-0.5 block text-[0.8125rem] font-medium ${s.done || next ? "" : "text-muted"}`}>{s.modeTitle}{s.done && <span className="sr-only">, finished</span>}</span>
+        </span>
+        {(s.done || next) && <span className="shrink-0 text-xs font-bold sm:hidden" aria-hidden="true">{s.done ? <Check size={20} strokeWidth={3} /> : "Next"}</span>}
+      </Go>
+    </li>
+  );
+}
+
+/** "Change course": every course in one list, opened next to its button. */
+function CoursePicker({ course, onSelect }: { course: Course; onSelect: (c: Course) => void }) {
+  const covers = useCourseCovers(); // same photos as the Courses tab
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    let live = true;
-    Promise.allSettled([api.word.units(), api.sentence.units(), api.dialogue.topics()]).then(([w, s, d]) => {
-      if (!live) return;
-      if (w.status === "fulfilled") setWords(Object.fromEntries(w.value.units.flatMap((x) => x.words).map((x) => [x.id, x])));
-      if (s.status === "fulfilled") setSkills(Object.fromEntries(s.value.units.flatMap((x) => x.skills).map((x) => [x.id, x])));
-      if (d.status === "fulfilled") setTopics(Object.fromEntries(d.value.topics.map((x) => [x.id, x])));
-    });
-    api.content.courseItems().then((r) => { if (live) { setExtras(r.items); setRemoved(new Set((r.removed ?? []).map((x) => `${x.mode}:${x.id}`))); } }).catch(() => {}); // no extras is fine
-    return () => { live = false; };
-  }, []);
-
-  // One photo per unit, searched by the unit title and shared by its three exercises (12 titles max per call).
-  const titlesKey = pathFor(course, extras).map((u) => u.title).join("|");
-  useEffect(() => {
-    let live = true;
-    setUnitCovers({});
-    const titles = titlesKey.split("|").filter(Boolean);
-    const chunks: string[][] = [];
-    for (let i = 0; i < titles.length; i += 12) chunks.push(titles.slice(i, i + 12));
-    Promise.allSettled(chunks.map((c) => api.word.unitCovers(c))).then((rs) => {
-      if (!live) return;
-      const merged: Record<string, string | null> = {};
-      for (const r of rs) if (r.status === "fulfilled") Object.assign(merged, r.value.covers);
-      setUnitCovers(merged);
-    });
-    return () => { live = false; };
-  }, [titlesKey]);
-
-  useEffect(() => {
-    if (!picker) return;
-    const off = (e: MouseEvent) => { if (!pickerRef.current?.contains(e.target as Node)) setPicker(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPicker(false); };
+    if (!open) return;
+    const off = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("mousedown", off); window.addEventListener("keydown", esc);
     return () => { document.removeEventListener("mousedown", off); window.removeEventListener("keydown", esc); };
-  }, [picker]);
-
-  const units = useMemo(() => pathFor(course, extras).map((raw: Unit) => {
-    // exercises an admin deleted from the built-in content disappear from the path
-    const u: Unit = { ...raw, word: raw.word && !removed.has(`word:${raw.word}`) ? raw.word : null, sentence: raw.sentence && !removed.has(`sentence:${raw.sentence}`) ? raw.sentence : null, dialogue: raw.dialogue && !removed.has(`dialogue:${raw.dialogue}`) ? raw.dialogue : null };
-    const w = u.word ? words[u.word] : undefined, s = u.sentence ? skills[u.sentence] : undefined, d = u.dialogue ? topics[u.dialogue] : undefined;
-    const cover = unitCovers[u.title]; // same photo for all three exercises of the unit
-    const all: Omit<Step, "n">[] = [];
-    if (u.word) all.push({ mode: "Word Mode", href: `/word/${u.word}`, emoji: w?.emoji ?? "🃏", cover, title: titleize(u.word), done: !!w?.passed });
-    if (u.sentence) all.push({ mode: "Sentence Mode", href: `/sentence/${u.sentence}`, emoji: s?.emoji ?? "🗣️", cover, title: s?.title ?? titleize(u.sentence), done: !!s?.passed });
-    if (u.dialogue) all.push({ mode: "Dialogue Mode", href: `/dialogue/${u.dialogue}`, emoji: d?.emoji ?? "💭", cover, title: d?.title ?? titleize(u.dialogue), done: !!d?.passed });
-    const steps: Step[] = all.map((s, i) => ({ ...s, n: i + 1 }));
-    return { title: u.title, steps };
-  }).filter((u) => u.steps.length > 0), [course, extras, removed, words, skills, topics, unitCovers]);
-
-  const total = units.reduce((n, u) => n + u.steps.length, 0);
-  const done = units.reduce((n, u) => n + u.steps.filter((s) => s.done).length, 0);
-  const percent = total ? Math.round((done / total) * 100) : 0;
+  }, [open]);
 
   return (
-    <div className="mx-auto w-full max-w-[560px]">
-      <PageHeader eyebrow="Your course" title="Learning path" lead="Three short exercises per unit: a word, a sentence and a dialogue." className="!mb-6" />
-
-      <div ref={pickerRef} className="relative mt-4">
-        <button onClick={() => setPicker((v) => !v)} aria-haspopup="listbox" aria-expanded={picker} aria-label="Change course"
-          className="flex items-center gap-3 rounded-xl px-2 py-1.5 text-[13px] font-semibold hover:bg-white/5">
-          <CourseThumb course={course} covers={courseCovers} className="h-9 w-9 rounded-full text-lg" />
-          {course.title}
-          <ChevronDown size={14} className={`transition-transform ${picker ? "rotate-180" : ""}`} />
-        </button>
-        {picker && (
-          <div role="listbox" aria-label="Courses" className="absolute left-0 top-full z-20 mt-2 max-h-[60vh] w-[280px] overflow-y-auto rounded-2xl border border-line/10 bg-surface p-2 shadow-2xl">
-            {COURSE_GROUPS.map((g) => (
-              <div key={g.id} className="mb-1">
-                <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-subtle">{g.title}</p>
-                {COURSES.filter((c) => c.group === g.id).map((c) => (
-                  <button key={c.id} role="option" aria-selected={c.id === course.id} onClick={() => { setPicker(false); onSelectCourse(c); }}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] font-semibold hover:bg-white/5 ${c.id === course.id ? "bg-white/10" : ""}`}>
-                    <CourseThumb course={c} covers={courseCovers} className="h-7 w-7 rounded-full text-sm" />
-                    <span className="flex-1">{c.title}</span>
-                    {c.badge && <span className="text-[10px] text-muted">{c.badge}</span>}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-      <hr className="mt-4 border-line/10" />
-
-      <div className="mt-5 flex items-center gap-2" aria-label={`Course progress ${percent}%`}>
-        <span className="z-[1] rounded-full bg-white px-3 py-1.5 text-xs font-bold text-black">{percent}%</span>
-        <div className="-ml-4 h-1 flex-1 overflow-hidden rounded-full bg-brand-300/60">
-          <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${percent}%` }} />
-        </div>
-      </div>
-
-      {units.map((u, ui) => (
-        <section key={ui} className="mt-8" aria-label={`Unit ${ui + 1}: ${u.title}`}>
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold text-brand-300">Unit {ui + 1}</p>
-              <h2 className="mt-1 text-base font-semibold">{u.title}</h2>
+    <div ref={box} className="relative">
+      <button onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open}
+        className="lift inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-canvas/40 px-5 font-bold hover:border-canvas hover:bg-canvas hover:text-ink">
+        Change course <ChevronDown size={17} aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div role="listbox" aria-label="Courses" className="grow-in absolute left-0 top-full z-20 mt-2 max-h-[55vh] w-[min(20rem,calc(100vw-5rem))] overflow-y-auto rounded-3xl rounded-tl-[0.3rem] bg-surface-2 p-2 text-ink shadow-2xl">
+          {COURSE_GROUPS.map((g) => (
+            <div key={g.id} role="group" aria-label={g.title} className="mb-1">
+              <p aria-hidden="true" className="px-3 pb-1 pt-2 text-sm font-semibold text-muted">{g.title}</p>
+              {COURSES.filter((c) => c.group === g.id).map((c) => (
+                <button key={c.id} role="option" aria-selected={c.id === course.id} onClick={() => { setOpen(false); onSelect(c); }}
+                  className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold hover:bg-surface-3 ${c.id === course.id ? "bg-surface-3" : ""}`}>
+                  <CourseThumb course={c} covers={covers} className="h-9 w-9 rounded-xl" />
+                  <span className="flex-1">{c.title}</span>
+                  {c.id === course.id ? <Check size={17} aria-hidden="true" className="text-mint" /> : c.badge && <span className="text-xs font-medium text-muted">{c.badge}</span>}
+                </button>
+              ))}
             </div>
-            <button onClick={() => setGuide(ui)} aria-label={`About unit ${ui + 1}`}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-ink/90 hover:bg-white/20"><BookOpen size={14} /></button>
-          </div>
-          <ul className="mt-3 flex flex-col gap-3">
-            {u.steps.map((s, i) => {
-              const row = (
-                <>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line/10 bg-surface-2">
-                    {s.cover
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={s.cover} alt="" loading="lazy" className="h-full w-full object-cover" />
-                      : <IconTile seed={s.href} title={s.title} mode={MODE_OF[s.mode]} size={40} rounded="rounded-full" />}
-                  </span>
-                  <span className="flex-1">
-                    <span className="block text-[13px] font-semibold">Exercise {s.n}</span>
-                    <span className="block text-[11px] text-muted">{s.mode}</span>
-                  </span>
-                  {s.done && <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-brand-600"><Check size={14} strokeWidth={3} /></span>}
-                </>
-              );
-              const cls = "flex w-full items-center gap-4 rounded-xl border border-line/5 bg-surface px-3 py-3 text-left transition-colors hover:border-line/20";
-              return (
-                <li key={s.n} className="relative">
-                  {i < u.steps.length - 1 && <span aria-hidden="true" className="absolute left-[29px] top-full h-3 w-px bg-white/10" />}
-                  {premium
-                    ? <Link href={s.href} aria-label={`Unit ${ui + 1}, exercise ${s.n}, ${s.mode}${s.done ? ", completed" : ""}`} className={cls}>{row}</Link>
-                    : <button onClick={() => onLocked(s.mode)} className={cls}>{row}</button>}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-
-      {guide !== null && (
-        <Modal onClose={() => setGuide(null)} label={`Unit ${guide + 1}`}>
-          <p className="text-xs font-semibold text-brand-300">Unit {guide + 1}</p>
-          <h2 className="mt-1 text-xl font-semibold">{units[guide].title}</h2>
-          <ul className="mt-5 flex flex-col gap-2">
-            {units[guide].steps.map((s) => (
-              <li key={s.n} className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5 text-[13px]">
-                <IconTile seed={s.href} title={s.title} mode={MODE_OF[s.mode]} size={32} rounded="rounded-lg" />
-                <span className="flex-1"><span className="block font-semibold">{s.title}</span><span className="block text-[11px] text-muted">Exercise {s.n} · {s.mode}</span></span>
-                {s.done && <Check size={16} className="text-success" />}
-              </li>
-            ))}
-          </ul>
-        </Modal>
+          ))}
+        </div>
       )}
     </div>
   );

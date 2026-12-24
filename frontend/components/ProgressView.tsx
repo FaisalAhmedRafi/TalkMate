@@ -1,83 +1,30 @@
 "use client";
 
-import { PageHeader } from "@/components/ui/PageHeader";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import {
-  ArrowRight, Award, CalendarDays, Check, ChevronDown, Clock, Flame, Info,
-  MessageCircle, Rocket, Share2, Star, Timer, Trophy, type LucideIcon,
+  Award, CalendarCheck, Check, Clock, Flame, Lock, MessageCircle, MessageSquareText, Rocket, Share2, Star, Timer, Trophy, type LucideIcon,
 } from "lucide-react";
-import { Modal } from "./Modal";
-import { api, type Progress, type Stats } from "@/lib/api";
-import { addDays, localDay, parseDay, shortDate, startOfWeek, ymd } from "@/lib/dates";
-
-const XP_PER_LEVEL = 50; // keep in sync with the dashboard
-const STUDY_SECONDS = 180; // keep in sync with the backend
-
-const fmtTime = (seconds: number) => {
-  if (seconds < 60) return `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
-  const m = Math.round(seconds / 60);
-  if (m < 60) return `${m} ${m === 1 ? "minute" : "minutes"}`;
-  const h = Math.floor(m / 60);
-  return `${h} h ${m % 60} min`;
-};
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-const Card = ({ children }: { children: React.ReactNode }) => (
-  <section className="rounded-card border border-line/5 bg-surface p-7">{children}</section>
-);
-const CardHead = ({ title, sub, right }: { title: string; sub?: string; right?: React.ReactNode }) => (
-  <div className="border-b border-line/5 pb-5">
-    <div className="flex items-center justify-between">
-      <h2 className="font-display text-xl font-bold">{title}</h2>
-      {right}
-    </div>
-    {sub && <p className="mt-2 text-[15px] text-muted">{sub}</p>}
-  </div>
-);
+import { PracticeChart } from "@/components/dashboard/PracticeChart";
+import { Ring } from "@/components/dashboard/Ring";
+import { TabHeader } from "@/components/dashboard/TabHeader";
+import { TAB_TONE, tierOf } from "@/components/dashboard/looks";
+import { TONE, type Tone } from "@/components/marketing/tones";
+import type { Progress, Stats } from "@/lib/api";
+import { addDays, localDay, startOfWeek, ymd } from "@/lib/dates";
+import { STUDY_SECONDS, fmtTime, levelOf, levelPercent, plural, xpToNext } from "@/lib/progress";
 
 const ICONS: Record<string, LucideIcon> = {
   first_step: Rocket, warm_up: Timer, on_a_roll: Flame, week: Trophy,
   chatterbox: MessageCircle, hour: Clock, level5: Star,
 };
 const HEX = { clipPath: "polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%)" };
+const WEEKS = 5; // shown in the streak calendar
+const btn = "lift inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-bold";
 
-export function ProgressView({ s, onOpenFeedback }: { s: Progress; onOpenFeedback: () => void }) {
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [range, setRange] = useState<"7" | "28" | "all">("7");
-  const [calOpen, setCalOpen] = useState(false);
-  const [allOpen, setAllOpen] = useState(false);
+/** Progress: level, practice time per day, streak calendar and achievements. */
+export function ProgressView({ s, stats, error, onOpenFeedback }: { s: Progress; stats: Stats | null; error: string | null; onOpenFeedback: () => void }) {
   const [shared, setShared] = useState(false);
-
-  useEffect(() => {
-    api.progress.stats().then(setStats).catch((e) => setError(e instanceof Error ? e.message : "Couldn't load stats"));
-  }, [s.messages, s.streak]);
-
-  const secondsByDay = useMemo(() => new Map((stats?.days ?? []).map((d) => [d.day, d.seconds])), [stats]);
-  const today = new Date();
-
-  const series = useMemo(() => {
-    let start = addDays(today, range === "7" ? -6 : range === "28" ? -27 : -6);
-    if (range === "all" && stats?.days[0]) {
-      const first = parseDay(stats.days[0].day);
-      if (first < start) start = first;
-    }
-    const out: { day: string; min: number }[] = [];
-    for (let d = start; ymd(d) <= ymd(today); d = addDays(d, 1)) {
-      out.push({ day: ymd(d), min: (secondsByDay.get(ymd(d)) ?? 0) / 60 });
-    }
-    return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [range, stats, secondsByDay]);
-
-  const level = Math.floor(s.xp / XP_PER_LEVEL) + 1;
-  const xpLeft = XP_PER_LEVEL - (s.xp % XP_PER_LEVEL);
-  const levelPct = ((s.xp % XP_PER_LEVEL) / XP_PER_LEVEL) * 100;
-
-  const weeks = calOpen ? 5 : 1;
-  const firstMonday = addDays(startOfWeek(today), -7 * (weeks - 1));
-  const todayKey = localDay();
-
+  const level = levelOf(s.xp), left = xpToNext(s.xp), tier = tierOf(level);
   const share = async () => {
     const text = `I'm level ${level} on TalkMate!`;
     try {
@@ -86,192 +33,100 @@ export function ProgressView({ s, onOpenFeedback }: { s: Progress; onOpenFeedbac
     } catch {}
   };
 
-  const unlocked = stats?.achievements.filter((a) => a.unlocked) ?? [];
-  const rangeLabel = range === "all"
-    ? "All time"
-    : `Last ${range} days: ${shortDate(parseDay(series[0]?.day ?? todayKey))} - ${shortDate(today)}`;
+  const tiles: { icon: LucideIcon; tone: Tone; big: string; small: string }[] = [
+    { icon: Timer, tone: "mint", big: stats ? fmtTime(stats.totalSeconds) : "…", small: "Total practice time" },
+    { icon: Clock, tone: "azure", big: stats ? fmtTime(stats.activeDays ? Math.round(stats.totalSeconds / stats.activeDays) : 0) : "…", small: "Average on a day you practise" },
+    { icon: CalendarCheck, tone: "blush", big: stats ? plural(stats.studiedDays, "day") : "…", small: "Reached the 3-minute goal" },
+    { icon: Flame, tone: "coral", big: plural(s.streak, "day"), small: `Current streak. Longest: ${s.longest}` },
+  ];
 
   return (
-    <div className="mx-auto max-w-[1070px] pt-2">
-      <PageHeader eyebrow="Your stats" title="Progress" lead="Practice time, streaks, level and achievements." className="!mb-0" />
-      {error && <p role="alert" className="mt-4 rounded-xl border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{error}</p>}
+    <div className="mx-auto w-full max-w-[1240px]">
+      <TabHeader tone={TAB_TONE.progress} title={`Level ${level}`} lead={`${left} XP more takes you to level ${level + 1}. Every message, sentence and lesson adds XP.`}
+        compact aside={(
+          <Ring value={levelPercent(s.xp)} size={136} small={92} thick={13} label={`Progress to level ${level + 1}`} text={`${left} XP left`}>
+            <span className="block font-display text-xl font-extrabold leading-none sm:text-3xl">{s.xp}</span>
+            <span className="block text-xs font-semibold sm:mt-1">XP<span className="hidden sm:inline"> in total</span></span>
+          </Ring>
+        )}>
+        <button onClick={onOpenFeedback} className={`${btn} bg-canvas text-ink hover:bg-ink hover:text-canvas`}><MessageSquareText size={18} aria-hidden="true" /> Daily feedback</button>
+        <button onClick={share} className={`${btn} border-2 border-canvas/40 hover:border-canvas hover:bg-canvas hover:text-ink`}>
+          {shared ? <Check size={18} aria-hidden="true" /> : <Share2 size={18} aria-hidden="true" />} <span role="status">{shared ? "Copied" : "Share level"}</span>
+        </button>
+        <span className="flex items-center gap-2 text-sm font-bold"><span aria-hidden="true" className={`h-5 w-5 rounded-full bg-gradient-to-br ring-2 ring-canvas ${tier.medal}`} />{tier.name} tier</span>
+      </TabHeader>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-6">
-          <button onClick={onOpenFeedback}
-            className="group flex items-center justify-between gap-4 rounded-card border border-accent/25 bg-gradient-to-r from-accent-soft to-surface px-6 py-6 text-left transition-colors hover:border-accent/50">
-            <span>
-              <span className="block font-display text-xl font-bold">Daily feedback</span>
-              <span className="mt-1 block text-sm text-muted">A short review of what you practised today.</span>
-            </span>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-canvas transition-transform group-hover:translate-x-0.5"><ArrowRight size={20} aria-hidden="true" /></span>
-          </button>
+      {error && <p role="alert" className="mt-4 rounded-2xl bg-danger/15 px-5 py-4 text-sm text-ink">{error}</p>}
 
-          <Card>
-            <CardHead title="Stats" sub="Your personal learning data." />
-            <ul className="mt-2 divide-y divide-white/5">
-              {[
-                { icon: Timer, big: stats ? fmtTime(stats.totalSeconds) : "…", small: "Total learning time." },
-                { icon: Clock, big: stats ? fmtTime(stats.activeDays ? Math.round(stats.totalSeconds / stats.activeDays) : 0) : "…", small: "Average practice time." },
-                { icon: CalendarDays, big: stats ? `${plural(stats.studiedDays, "day")} studied` : "…", small: "Number of practice sessions completed." },
-              ].map(({ icon: Icon, big, small }) => (
-                <li key={small} className="flex items-center gap-4 py-5">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/5"><Icon size={22} /></span>
-                  <span><span className="block text-xl font-semibold">{big}</span><span className="text-[15px] text-muted">{small}</span></span>
-                </li>
-              ))}
-            </ul>
-          </Card>
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-4">
+        {tiles.map(({ icon: Icon, tone, big, small }, i) => (
+          <li key={small} className={`bubble flex flex-col gap-5 p-5 ${i % 2 ? "tail-br" : "tail-bl"} ${TONE[tone]}`}>
+            <Icon size={24} aria-hidden="true" />
+            <p><span className="block font-display text-2xl font-extrabold leading-tight">{big}</span><span className="mt-1 block text-sm font-medium leading-snug">{small}</span></p>
+          </li>
+        ))}
+      </ul>
 
-          <Card>
-            <CardHead title="Current streak" sub="Practice at least 3 minutes a day to complete a session." />
-            <div className="flex items-center justify-between py-6">
-              <span className="text-xl font-semibold">Ongoing streak</span>
-              <span className="rounded-full bg-brand-700 px-4 py-3 text-sm font-semibold">{plural(s.streak, "day")}</span>
-            </div>
-            <div className="flex items-center justify-between border-t border-line/5 pt-6">
-              <span className="text-xl font-semibold">Longest streak</span>
-              <span className="rounded-full bg-white/10 px-4 py-3 text-sm font-semibold">{plural(s.longest, "day")}</span>
-            </div>
-          </Card>
-
-          <Card>
-            <CardHead title="Streak calendar" right={
-              <button onClick={() => setCalOpen((o) => !o)} aria-expanded={calOpen} aria-label="Show more weeks"
-                className="flex items-center gap-3 rounded-full">
-                <span className="flex items-center gap-1 rounded-full bg-black/30 px-3 py-2 text-sm text-muted">
-                  <Flame size={16} className="text-sky-400" />{s.streak}
-                </span>
-                <ChevronDown size={20} className={`transition-transform ${calOpen ? "rotate-180" : ""}`} />
-              </button>
-            } />
-            <div className="mt-6 grid grid-cols-7 gap-y-3 text-center">
-              {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d} className="text-lg font-semibold">{d}</span>)}
-              {Array.from({ length: weeks * 7 }, (_, i) => {
-                const d = addDays(firstMonday, i);
-                const key = ymd(d);
-                const secs = secondsByDay.get(key) ?? 0;
-                const studied = secs >= STUDY_SECONDS;
-                return (
-                  <span key={key} title={secs ? fmtTime(secs) : "No practice"}
-                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-lg font-semibold ${
-                      studied ? "bg-brand-600" : ""} ${key === todayKey ? "ring-2 ring-white/60" : ""} ${key > todayKey ? "text-subtle" : ""}`}>
-                    {studied ? <Check size={18} /> : d.getDate()}
-                  </span>
-                );
-              })}
-            </div>
-          </Card>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHead title="Overall practice time" sub="Aggregated amount of your practice time." />
-            <div className="mt-5 grid grid-cols-3 gap-2" role="tablist" aria-label="Time range">
-              {([["7", "7 days"], ["28", "28 days"], ["all", "All time"]] as const).map(([k, label]) => (
-                <button key={k} role="tab" aria-selected={range === k} onClick={() => setRange(k)}
-                  className={`rounded-full py-2 text-xs font-semibold ${range === k ? "bg-brand-600" : "bg-white/5 hover:bg-white/10"}`}>{label}</button>
-              ))}
-            </div>
-            <AreaChart values={series.map((p) => p.min)} labels={series.map((p) => `${shortDate(parseDay(p.day))}: ${fmtTime(Math.round(p.min * 60))}`)} />
-            <p className="border-t border-line/5 pt-4 text-xs text-muted">{rangeLabel}</p>
-          </Card>
-
-          <section className="rounded-card border border-brand-400/20 bg-gradient-to-br from-brand-900 to-surface p-6">
-            <div className="flex items-center justify-between border-b border-line/10 pb-5">
-              <div>
-                <h2 className="font-display text-xl font-bold">Level {level}</h2>
-                <p className="mt-2 text-[15px] text-muted">Your current level.</p>
-              </div>
-              <button onClick={share} aria-label="Share your level" title={shared ? "Copied" : "Share"} className="self-start text-ink hover:text-ink">
-                {shared ? <Check size={20} /> : <Share2 size={20} />}
-              </button>
-            </div>
-            <p className="mt-5 text-lg font-semibold">XP left till the next level: {xpLeft} XP</p>
-            <p className="mt-3 border-b border-line/10 pb-5 text-[15px] text-muted">Keep on learning!</p>
-            <div className="mt-5 flex items-center gap-3 rounded-xl bg-surface-2 px-5 py-4 text-brand-200">
-              <span className="text-xl font-semibold">{level}</span>
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-3">
-                <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${levelPct}%` }} />
-              </div>
-              <span className="text-xl font-semibold text-brand-300">{level + 1}</span>
-            </div>
-          </section>
-
-          <Card>
-            <CardHead title="Certificates" sub="Complete courses or reach practice goals to earn certificates."
-              right={<span title="Certificates arrive with Courses, which are not built yet"><Info size={20} /></span>} />
-            <div className="flex flex-col items-center py-8 text-center">
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-400/30"><Award size={44} className="text-brand-300" /></span>
-              <p className="mt-5 font-semibold">No certificates yet</p>
-              <p className="mt-1 text-sm text-muted">Your certificates will appear here.</p>
-            </div>
-          </Card>
-
-          <Card>
-            <CardHead title="Achievements" sub="Complete achievement tasks to unlock badges." />
-            <p className="mt-5 font-semibold">Your achievements</p>
-            <div className="mt-5 grid grid-cols-4 gap-3">
-              {Array.from({ length: 4 }, (_, i) => {
-                const a = unlocked[i];
-                const Icon = a ? ICONS[a.id] ?? Star : null;
-                return (
-                  <div key={i} className="flex flex-col items-center gap-2">
-                    <span style={HEX} className={`flex h-24 w-full items-center justify-center ${a ? "bg-amber-400 text-ink" : "bg-white/5"}`}>
-                      {Icon && <Icon size={32} />}
-                    </span>
-                    {a && <span className="text-center text-sm font-semibold">{a.name}</span>}
-                  </div>
-                );
-              })}
-            </div>
-            <button onClick={() => setAllOpen(true)} className="mt-6 w-full rounded-xl bg-white/10 py-4 font-semibold hover:bg-white/20">See all</button>
-          </Card>
-        </div>
+      <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <PracticeChart stats={stats} />
+        <Calendar stats={stats} />
       </div>
 
-      {allOpen && (
-        <Modal onClose={() => setAllOpen(false)} label="All achievements">
-          <h2 className="text-xl font-semibold">Achievements</h2>
-          <ul className="mt-4 space-y-3">
-            {(stats?.achievements ?? []).map((a) => {
-              const Icon = ICONS[a.id] ?? Star;
-              return (
-                <li key={a.id} className={`flex items-center gap-4 ${a.unlocked ? "" : "opacity-50"}`}>
-                  <span style={HEX} className={`flex h-14 w-14 shrink-0 items-center justify-center ${a.unlocked ? "bg-amber-400 text-ink" : "bg-white/10"}`}><Icon size={22} /></span>
-                  <span><span className="block font-semibold">{a.name}</span><span className="text-sm text-muted">{a.description}</span></span>
-                </li>
-              );
-            })}
-          </ul>
-        </Modal>
-      )}
+      <section aria-labelledby="achievements" className="bubble tail-br mt-3 bg-surface p-5 sm:mt-4 sm:p-7">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="achievements" className="font-display text-xl font-extrabold">Achievements</h2>
+          {stats && <p className="text-sm text-muted">{stats.achievements.filter((a) => a.unlocked).length} of {stats.achievements.length} unlocked</p>}
+        </div>
+        <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-4 xl:grid-cols-7">
+          {(stats?.achievements ?? []).map((a) => {
+            const Icon = a.unlocked ? ICONS[a.id] ?? Star : Lock;
+            return (
+              <li key={a.id} className="flex flex-col items-center text-center">
+                <span aria-hidden="true" style={HEX} className={`grid h-20 w-[5.5rem] place-items-center ${a.unlocked ? TONE.sun : "bg-surface-3 text-muted"}`}><Icon size={a.unlocked ? 32 : 22} /></span>
+                <span className={`mt-3 font-bold leading-snug ${a.unlocked ? "" : "text-muted"}`}>{a.name}{!a.unlocked && <span className="sr-only"> (locked)</span>}</span>
+                <span className="mt-1 text-pretty text-[0.8125rem] leading-snug text-muted">{a.description}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section aria-labelledby="certificates" className="bubble tail-bl mt-3 flex items-center gap-4 bg-surface p-5 sm:mt-4 sm:p-7">
+        <span aria-hidden="true" className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl rounded-bl-[0.3rem] ${TONE.violet}`}><Award size={28} /></span>
+        <div>
+          <h2 id="certificates" className="font-display text-xl font-extrabold">Certificates</h2>
+          <p className="mt-0.5 text-sm text-muted">No certificates yet. They will appear here once courses can be completed for one.</p>
+        </div>
+      </section>
     </div>
   );
 }
 
-function AreaChart({ values, labels }: { values: number[]; labels: string[] }) {
-  const W = 460, H = 190, pad = 8;
-  const max = Math.max(...values, 1);
-  const n = values.length;
-  const pts = values.map((v, i) => [n === 1 ? W / 2 : (i / (n - 1)) * W, H - pad - (v / max) * (H - 2 * pad)]);
-  const line = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-  const empty = values.every((v) => v === 0);
+function Calendar({ stats }: { stats: Stats | null }) {
+  const today = localDay();
+  const seconds = new Map((stats?.days ?? []).map((d) => [d.day, d.seconds]));
+  const first = addDays(startOfWeek(new Date()), -7 * (WEEKS - 1));
   return (
-    <div className="relative my-6">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-48 w-full" role="img" aria-label="Practice minutes per day">
-        <defs>
-          <linearGradient id="practiceFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="rgb(var(--brand-500))" /><stop offset="1" stopColor="rgb(var(--brand-500))" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d={`${line} L${W},${H} L0,${H} Z`} fill="url(#practiceFill)" />
-        <path d={line} fill="none" stroke="rgb(var(--brand-400))" strokeWidth="2" />
-        {pts.map((p, i) => (
-          <circle key={i} cx={p[0]} cy={p[1]} r={6} fill="transparent"><title>{labels[i]}</title></circle>
-        ))}
-      </svg>
-      {empty && <p className="absolute inset-x-0 top-1/3 text-center text-sm text-muted">No practice in this period yet</p>}
-    </div>
+    <section aria-labelledby="calendar" className="bubble tail-tr flex flex-col bg-surface p-5 sm:p-7">
+      <h2 id="calendar" className="font-display text-xl font-extrabold">Streak calendar</h2>
+      <p className="mt-1 text-sm text-muted">Practise at least 3 minutes a day to fill it in.</p>
+      <ul className="my-auto grid grid-cols-7 gap-y-2.5 pt-6 text-center text-sm font-semibold" aria-label="The last five weeks">
+        {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <li key={d} aria-hidden="true" className="text-xs text-muted">{d}</li>)}
+        {Array.from({ length: WEEKS * 7 }, (_, i) => {
+          const d = addDays(first, i), key = ymd(d), secs = seconds.get(key) ?? 0;
+          const studied = secs >= STUDY_SECONDS;
+          return (
+            <li key={key} title={secs ? fmtTime(secs) : "No practice"}
+              className={`mx-auto grid h-9 w-9 place-items-center rounded-full ${studied ? TONE.coral : secs ? "border-2 border-coral/70" : ""} ${key === today ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : ""} ${key > today ? "text-subtle" : ""}`}>
+              {studied ? <><Check size={18} strokeWidth={3} aria-hidden="true" /><span className="sr-only">{d.getDate()}: goal reached</span></> : <>{d.getDate()}{secs > 0 && <span className="sr-only">: some practice</span>}</>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-coral" />Goal reached</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border-2 border-coral/70" />Some practice</span>
+      </p>
+    </section>
   );
 }

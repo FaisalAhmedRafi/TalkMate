@@ -68,6 +68,18 @@
     border-radius: 0.32em 0.32em 0.32em 0.06em; background: rgb(var(--sun)); color: rgb(var(--canvas));
   }
 
+  /* Progress ring: a native <progress> drawn as a circle in the current text colour (components/dashboard/Ring.tsx, which sets --pct and --thick). */
+  .dial {
+    appearance: none; display: block; width: 100%; height: 100%; border: 0; border-radius: 50%;
+    background: conic-gradient(currentColor calc(var(--pct) * 1%), color-mix(in srgb, currentColor 18%, transparent) 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--thick)), #000 calc(100% - var(--thick) + 0.5px));
+  }
+  .dial::-webkit-progress-bar, .dial::-webkit-progress-value { display: none; }
+  .dial::-moz-progress-bar { background: none; }
+  @media (forced-colors: active) {
+    .dial { forced-color-adjust: none; background: conic-gradient(CanvasText calc(var(--pct) * 1%), GrayText 0); }
+  }
+
   /* Sound bars on the "tap to hear" bubbles. */
   .eq { display: inline-flex; align-items: center; gap: 3px; height: 1.125rem; }
   .eq > i { width: 3px; height: 100%; border-radius: 9999px; background: currentColor; transform: scaleY(var(--h)); }
@@ -87,10 +99,16 @@
     .lift:hover { transform: translateY(-3px); }
     .lift:active { transform: scale(0.97); transition-duration: 0.1s; }
     .zoom { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-    a:hover .zoom, a:focus-visible .zoom { transform: scale(1.07); }
+    :is(a, button):hover .zoom, :is(a, button):focus-visible .zoom { transform: scale(1.07); }
     .swell { transition: transform 0.4s cubic-bezier(0.34, 1.5, 0.64, 1); transform-origin: 0 100%; }
     a:hover .swell, a:focus-visible .swell { transform: scale(1.09); }
     .speaking .eq > i { animation: eq 0.45s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -0.13s); }
+
+    .grow-in { animation: grow-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards; transform-origin: var(--grow-from, 0 0); }
+    .nav-pill { transition: transform 0.45s cubic-bezier(0.34, 1.35, 0.64, 1), background-color 0.3s; }
+    .dial { transition: --pct 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s; }
+    .grow { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 50% 100%; }
+    @starting-style { .dial { --pct: 0 !important; } .grow { transform: scaleY(0); } }
 
     .site-menu { transition: opacity 0.2s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), display 0.3s allow-discrete, overlay 0.3s allow-discrete; opacity: 0; transform: translateY(-0.5rem) scale(0.97); transform-origin: 100% 0; }
     .site-menu:popover-open { opacity: 1; transform: none; }
@@ -119,6 +137,7 @@
   }
   /* Entrances move and scale but never fade, so nothing stays hidden if an animation cannot run. */
   @keyframes pop { from { transform: translateY(1.5rem) scale(0.7); } }
+  @keyframes grow-in { from { transform: scale(0.92) translateY(-0.5rem); } }
   @keyframes say { from { transform: rotate(-9deg) scale(0.4); } }
   @keyframes reveal { from { transform: translateY(3rem) scale(0.93); } }
   @keyframes drift { to { transform: translateY(var(--drift)); } }
@@ -127,6 +146,15 @@
   @keyframes wave { from { transform: scaleY(0.12); } }
   @keyframes eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
 }
+
+@property --pct { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* Dashboard tabs: the old one leaves, the new one slides in from the side it sits on in the navigation. */
+::view-transition-old(.tab-out) { animation: tab-out 0.14s ease-in both; }
+::view-transition-new(.tab-next) { animation: tab-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; --from: 3rem; }
+::view-transition-new(.tab-prev) { animation: tab-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; --from: -3rem; }
+@keyframes tab-out { to { opacity: 0; } }
+@keyframes tab-in { from { opacity: 0; transform: translateX(var(--from)); } }
 
 /* A language photo grows into the header of its own page (React <ViewTransition>). */
 ::view-transition-group(.morph) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
