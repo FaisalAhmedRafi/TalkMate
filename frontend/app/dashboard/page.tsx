@@ -15,7 +15,6 @@ import { NAV, Sidebar, TabBar, TopBar } from "@/components/dashboard/Nav";
 import { useCoursePath } from "@/components/dashboard/useCoursePath";
 import { courseById, loadCourseId, saveCourseId, type Course } from "@/lib/courses";
 import { api, clearToken, getToken, type Progress, type Stats } from "@/lib/api";
-import { LANGUAGE_PAGES } from "@/lib/languages";
 
 const TABS = [...NAV.map((n) => n.id), "account"]; // in navigation order: the page slides the same way
 const EMPTY: Progress = {
@@ -47,8 +46,10 @@ export default function Dashboard() {
         if (p.needsDetails) { router.replace("/complete-profile"); return; } // a Google account that has not added country and phone yet
         setS(p); setLoaded(true);
         // other pages link here with ?tab=learn / ?tab=progress, and a reload keeps the open tab
-        const tab = new URLSearchParams(window.location.search).get("tab");
+        const query = new URLSearchParams(window.location.search);
+        const tab = query.get("tab");
         if (tab && TABS.includes(tab)) setActive(tab);
+        if (tab === "account" && query.get("section") === "settings") setAccount((a) => ({ start: "settings", n: a.n + 1 })); // the language button on the mode pages
       })
       .catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load your progress"));
   }, [router]);
@@ -101,14 +102,13 @@ export default function Dashboard() {
 
   const displayName = s.name?.trim() || s.email.split("@")[0] || "Account";
   const learner = { targetLanguage: s.language, nativeLanguage: s.nativeLanguage, level: s.level };
-  const slug = LANGUAGE_PAGES.find((l) => l.name === s.language)?.slug ?? "english";
 
   // the outer ViewTransition fades the whole dashboard out when a mode opens, the inner one slides the tabs
   return (
     <ViewTransition default="none" exit="tab-out">
     <div className="min-h-screen bg-canvas text-ink">
       <Sidebar active={active} onNav={goTo} onHome={() => goTo("home")} language={s.language} level={s.level}
-        photo={`/site/lang/${slug}.jpg`} onLanguage={() => goTo("account", "settings")} />
+        onLanguage={() => goTo("account", "settings")} />
       <TabBar active={active} onNav={goTo} />
 
       <main ref={main} tabIndex={-1} className="px-4 pb-28 pt-4 outline-none md:pb-12 md:pl-[104px] md:pr-6 lg:pl-[256px] lg:pr-8 lg:pt-6">

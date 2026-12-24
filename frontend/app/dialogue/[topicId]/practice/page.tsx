@@ -2,10 +2,12 @@
 import { IconTile } from "@/components/ui/Glyph";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CornerUpRight, Loader2, Mic, MessageSquareText, RotateCw, Settings, Square, Volume2, VolumeX, X } from "lucide-react";
+import { CornerUpRight, MessageSquareText } from "lucide-react";
 import { ErrorText, Modal } from "@/components/Modal";
-import { Logo } from "@/components/sentence/SentenceShell";
-import { Stars } from "@/components/PronunciationReview";
+import { ColoredSentence, Review } from "@/components/PronunciationReview";
+import { toneOf } from "@/components/mode/ModeShell";
+import { LessonResult, Stage } from "@/components/mode/Stage";
+import { HearButton, LoadFailed, MAIN_BTN, MicButton, NoListening, NoVoice, Preparing, QUIET_BTN, VoiceControls } from "@/components/mode/parts";
 import { useDialogue } from "@/components/dialogue/DialogueProvider";
 import { api, type DialogueSession, type PronunciationResult } from "@/lib/api";
 import { dialogueKey, useDialogueId } from "@/lib/dialogue";
@@ -17,7 +19,8 @@ import { cancelSpeech, hasVoiceFor, speak } from "@/lib/speech";
 type Res = PronunciationResult | "skipped" | null; // null = not spoken yet
 type Saved = { average: number; passed: boolean } | null;
 
-const roundBtn = "flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-ink transition-colors hover:bg-white/20 disabled:opacity-40";
+const roundBtn = "grid h-14 w-14 place-items-center rounded-full bg-surface-2 text-ink transition-colors hover:bg-surface-3 disabled:opacity-40";
+const lineSize = (text: string) => (text.length > 70 ? "text-lg sm:text-xl" : "text-xl sm:text-2xl");
 
 // Step 3: the practice screen. The partner speaks, the learner reads their answer out loud and gets a rating.
 export default function DialoguePracticePage() {
@@ -35,7 +38,6 @@ export default function DialoguePracticePage() {
   const [speaking, setSpeaking] = useState<"partner" | "you" | null>(null);
   const [noVoice, setNoVoice] = useState(false);
   const [prefs, setPrefs] = useState<SentencePrefs>({ autoplay: true, slow: false, showTranslation: true });
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [summary, setSummary] = useState(false);
   const [saved, setSaved] = useState<Saved>(null);
@@ -154,206 +156,86 @@ export default function DialoguePracticePage() {
   const close = () => { cancelSpeech(); router.push(`/dialogue/${topicId}`); };
 
   const busy = mic !== "idle";
-  const pct = session ? ((idx + (result ? 1 : 0)) / session.turns.length) * 100 : 0;
-
-  // the practice card: neutral until spoken, green when it passed, pink when it needs another try
-  const card = !scored ? "border border-line/10 bg-white/5" : passed ? "bg-emerald-100" : "bg-rose-100";
+  const done = results.filter((r) => r && r !== "skipped").length;
   const label = mic === "listening" ? (live || "Listening… tap to stop")
     : mic === "evaluating" ? "Checking your pronunciation…"
     : !scored ? "Read it out loud"
     : passed ? SCORE_LABEL[scored.score] + "!" : "Try again, read it out loud";
 
-  return (
-    <div className="flex min-h-screen flex-col bg-canvas">
-      <header className="relative flex items-center justify-between border-b border-line/5 bg-surface px-5 py-4">
-        <Logo />
-        <h1 className="absolute left-1/2 -translate-x-1/2 text-base font-semibold">Dialogue Mode</h1>
-        <div className="relative flex items-center gap-4">
-          <button onClick={() => { updatePrefs({ autoplay: !prefs.autoplay }); cancelSpeech(); }}
-            aria-label={prefs.autoplay ? "Turn off automatic audio" : "Turn on automatic audio"} className="text-ink/90 hover:text-ink">
-            {prefs.autoplay ? <Volume2 size={20} /> : <VolumeX size={20} />}
-          </button>
-          <button onClick={() => setSettingsOpen((o) => !o)} aria-label="Settings" className="text-ink/90 hover:text-ink"><Settings size={20} /></button>
-          <button onClick={close} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line/10 hover:bg-white/5"><X size={16} /></button>
-          {settingsOpen && (
-            <div className="absolute right-0 top-12 z-20 w-60 rounded-xl border border-line/10 bg-surface p-3 text-sm shadow-xl">
-              {([["slow", "Slow speech"], ["showTranslation", "Show translation"]] as const).map(([k, l]) => (
-                <label key={k} className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 hover:bg-white/5">
-                  {l}
-                  <input type="checkbox" checked={prefs[k]} onChange={(e) => updatePrefs({ [k]: e.target.checked })} className="h-4 w-4 accent-brand-500" />
-                </label>
-              ))}
-            </div>
-          )}
-        </div>
-        {session && !summary && (
-          <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/5"><div className="h-full bg-brand-600 transition-all" style={{ width: `${pct}%` }} /></div>
-        )}
-      </header>
-
-      <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col px-5 py-8">
-        {loadError ? (
-          <div className="m-auto text-center">
-            <ErrorText text={loadError} />
-            <div className="mt-4 flex justify-center gap-3">
-              <button onClick={() => load()} className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold hover:bg-brand-500">Try again</button>
-              <button onClick={close} className="rounded-full bg-white/10 px-5 py-2 text-sm font-semibold">Back</button>
-            </div>
-          </div>
-        ) : !session ? (
-          <div className="m-auto flex flex-col items-center gap-3 text-muted">
-            <Loader2 className="animate-spin" />
-            <p className="text-sm">Writing your dialogue…</p>
-          </div>
-        ) : summary ? (
-          <Summary session={session} results={results} saved={saved} saveError={saveError}
-            onAgain={() => { started.current = true; load(); }}
-            onNew={() => { started.current = true; load(true); }}
-            onBack={() => router.push("/dialogue")} />
-        ) : (
-          <>
-            {/* the other speaker */}
-            <div className="flex flex-col items-center">
-              <span className="rounded-full ring-2 ring-line/10"><IconTile seed={session.partner.role} title={session.partner.role} mode="dialogue" size={72} rounded="rounded-full" /></span>
-              <p className="mt-2 text-xs font-semibold">{session.partner.role}</p>
-            </div>
-            <section className="mt-3 rounded-2xl border border-line/10 px-5 py-5 text-center">
-              <p className="text-[15px] font-semibold leading-snug" lang={lang}>{turn!.partner}</p>
-              {prefs.showTranslation && <p className="mt-2 text-[11px] text-muted">{turn!.partnerTranslation}</p>}
-              <ReplayButton onClick={() => play("partner")} active={speaking === "partner"} label="Replay what they said" />
-            </section>
-
-            <div className="mt-auto pt-8">
-              {noVoice && <p className="mb-3 rounded-lg bg-amber-500/15 px-3 py-2 text-sm text-amber-200">Your browser has no {progress.language} voice installed, so the audio may not play.</p>}
-              {!canListen && <p className="mb-3 rounded-lg bg-amber-500/15 px-3 py-2 text-sm text-amber-200">Speech recognition isn&apos;t supported in this browser. Use Chrome or Edge to practise speaking.</p>}
-              <ErrorText text={error} />
-
-              {/* the learner's line */}
-              <p className="mb-2 mt-3 min-h-[16px] text-center text-[11px] font-semibold text-ink" aria-live="polite">{label}</p>
-              <section className={`rounded-2xl px-5 py-5 text-center ${card}`}>
-                <p className={`text-[15px] font-semibold leading-snug ${!scored ? "text-ink" : passed ? "text-emerald-700" : "text-rose-600"}`} lang={lang}>
-                  {scored ? scored.words.map((w, i) => (
-                    <span key={i} className={w.ok ? (passed ? "text-emerald-700" : "text-danger") : "text-rose-600 underline decoration-rose-400 underline-offset-4"}>
-                      {w.text}{scored.spaced && i < scored.words.length - 1 ? " " : ""}
-                    </span>
-                  )) : turn!.you}
-                </p>
-                {prefs.showTranslation && <p className={`mt-2 text-[11px] ${scored ? "text-black/55" : "text-muted"}`}>{turn!.youTranslation}</p>}
-                <ReplayButton onClick={() => play("you")} active={speaking === "you"} label="Hear how to say it" light={!!scored} />
+return (
+    <>
+      <Stage mode="dialogue" title={session?.title ?? "Dialogue Mode"} onClose={close} at={session && !summary ? idx + 1 : undefined} of={session?.turns.length}
+        controls={<VoiceControls prefs={prefs} onPrefs={updatePrefs} onStop={cancelSpeech} />}>
+        {loadError ? <LoadFailed text={loadError} onRetry={() => load()} onBack={close} />
+          : !session ? <Preparing text="Writing your dialogue…" />
+          : summary ? (
+            <LessonResult empty={done === 0 ? { title: "Nothing practised", text: "You skipped every line, so nothing was saved." } : null}
+              saved={saved} saveError={saveError} passedTitle="Dialogue completed!" need={`You need an average of ${PASS_SCORE}.0 to complete this dialogue.`} lang={lang}
+              lines={session.turns.map((t, i) => { const r = results[i]; return { text: t.you, score: r && r !== "skipped" ? r.score : null }; })}>
+              <button onClick={() => { started.current = true; load(); }} className={QUIET_BTN}>Practise again</button>
+              <button onClick={() => { started.current = true; load(true); }} className={QUIET_BTN}>New dialogue</button>
+              <button onClick={() => router.push("/dialogue")} className={MAIN_BTN}>Back to dialogues</button>
+            </LessonResult>
+          ) : (
+            <>
+              {/* the other speaker */}
+              <div className="flex items-center gap-3">
+                <IconTile seed={session.partner.role} title={session.partner.role} mode="dialogue" size={48} rounded="rounded-full" />
+                <p className="font-bold">{session.partner.role}</p>
+              </div>
+              <section key={`p${idx}`} className="pop bubble tail-tl mr-6 mt-2 bg-surface-2 p-5 sm:mr-20 sm:p-7">
+                <p lang={lang} dir="auto" className={`font-display font-extrabold leading-snug ${lineSize(turn!.partner)}`}>{turn!.partner}</p>
+                {prefs.showTranslation && <p className="mt-2 text-muted">{turn!.partnerTranslation}</p>}
+                <HearButton speaking={speaking === "partner"} onClick={() => play("partner")} label="Replay what they said" className="mt-4 bg-surface-3 text-ink hover:bg-line/20" />
               </section>
 
-              {scored && (
-                <div className="mt-3 rounded-2xl bg-surface-2 p-4 text-sm">
-                  <div className="flex items-center gap-3"><Stars n={scored.score} size={18} /><span className="font-semibold">{scored.score}/5</span></div>
-                  {scored.feedback && <p className="mt-2">{scored.feedback}</p>}
-                  {scored.tip && <p className="mt-1 text-muted"><span className="font-semibold text-ink">Tip:</span> {scored.tip}</p>}
-                  <p className="mt-2 text-xs text-muted">We heard: “{scored.heard}”</p>
-                </div>
-              )}
-              {result && (
-                <button onClick={() => advance(results)} disabled={busy}
-                  className="mt-3 w-full rounded-xl bg-brand-700 py-3.5 text-sm font-semibold hover:bg-brand-600 disabled:opacity-40">
-                  {last ? "Finish" : "Continue"}
-                </button>
-              )}
+              {/* the learner's line: in the mode's colour until it is spoken, then dark with green and red words */}
+              <section key={`y${idx}`} style={{ "--i": 3 } as React.CSSProperties} className={`pop bubble tail-br ml-6 mt-3 p-5 sm:ml-20 sm:p-7 ${scored ? "bg-surface" : toneOf("dialogue")}`}>
+                <p className="font-semibold">Your line</p>
+                <p lang={lang} dir="auto" className={`mt-1 font-display font-extrabold leading-snug ${lineSize(turn!.you)}`}>{scored ? <ColoredSentence r={scored} /> : turn!.you}</p>
+                {prefs.showTranslation && <p className={`mt-2 ${scored ? "text-muted" : "font-medium"}`}>{turn!.youTranslation}</p>}
+                <HearButton speaking={speaking === "you"} onClick={() => play("you")} label="Hear how to say it" className={`mt-4 ${scored ? "bg-surface-3 text-ink hover:bg-line/20" : "bg-canvas text-ink hover:bg-ink hover:text-canvas"}`}>Hear it</HearButton>
+              </section>
 
-              <div className="mt-6 flex items-center justify-center gap-10">
-                <button onClick={skip} disabled={busy || !!result} aria-label="Skip this line" className={`${roundBtn} ${result ? "invisible" : ""}`}><CornerUpRight size={18} /></button>
-                <button onClick={onMic} disabled={mic === "evaluating" || !canListen}
-                  aria-label={mic === "listening" ? "Stop recording" : scored ? "Try again" : "Start speaking"}
-                  className={`flex h-14 w-14 items-center justify-center rounded-full transition-colors disabled:opacity-40 ${mic === "listening" ? "animate-pulse bg-danger" : "bg-brand-700 hover:bg-brand-600"}`}>
-                  {mic === "evaluating" ? <Loader2 className="animate-spin" size={22} /> : mic === "listening" ? <Square size={18} fill="white" /> : <Mic size={22} />}
-                </button>
-                <button onClick={() => setHistoryOpen(true)} aria-label="Show the conversation so far" className={roundBtn}><MessageSquareText size={18} /></button>
+              {scored ? <div className="mt-3"><Review r={scored} last={last} onNext={() => advance(results)} busy={busy} /></div>
+                : result && <button onClick={() => advance(results)} className={`${MAIN_BTN} mt-3`}>{last ? "Finish" : "Next"}</button>}
+
+              <div className="mt-auto pt-6">
+                {noVoice && <NoVoice language={progress.language} />}
+                {!canListen && <NoListening />}
+                <ErrorText text={error} />
+                <p className="mb-4 min-h-6 text-center font-semibold" aria-live="polite">{label}</p>
+                <div className="flex items-center justify-center gap-6">
+                  <button onClick={skip} disabled={busy || !!result} aria-label="Skip this line" className={`${roundBtn} ${result ? "invisible" : ""}`}><CornerUpRight size={21} aria-hidden="true" /></button>
+                  <MicButton state={mic} disabled={mic === "evaluating" || !canListen} label={mic === "listening" ? "Stop recording" : scored ? "Try again" : "Start speaking"} onClick={onMic} />
+                  <button onClick={() => setHistoryOpen(true)} aria-label="Show the conversation so far" className={roundBtn}><MessageSquareText size={21} aria-hidden="true" /></button>
+                </div>
               </div>
-            </div>
-          </>
-        )}
-      </main>
+            </>
+          )}
+      </Stage>
 
       {historyOpen && session && (
         <Modal label="Conversation so far" onClose={() => setHistoryOpen(false)} wide>
-          <h2 className="text-base font-semibold">{session.title}</h2>
-          <ul className="mt-4 space-y-3">
+          <h2 className="pr-10 text-2xl font-extrabold">{session.title}</h2>
+          <ul className="mt-5 space-y-3">
             {session.turns.slice(0, idx + 1).flatMap((t, i) => [
-              <li key={`p${i}`} className="mr-10 rounded-2xl rounded-tl-sm bg-white/5 px-4 py-3 text-sm">
-                <p className="text-[11px] font-semibold text-muted">{session.partner.role}</p>
-                <p lang={lang}>{t.partner}</p>
-                {prefs.showTranslation && <p className="mt-1 text-xs text-muted">{t.partnerTranslation}</p>}
+              <li key={`p${i}`} className="bubble tail-tl mr-8 bg-surface-2 px-5 py-4">
+                <p className="text-sm font-semibold text-muted">{session.partner.role}</p>
+                <p lang={lang} dir="auto" className="mt-0.5 font-medium">{t.partner}</p>
+                {prefs.showTranslation && <p className="mt-1 text-sm text-muted">{t.partnerTranslation}</p>}
               </li>,
               ...(i < idx || result ? [
-                <li key={`y${i}`} className="ml-10 rounded-2xl rounded-tr-sm bg-brand-700/60 px-4 py-3 text-sm">
-                  <p className="text-[11px] font-semibold text-muted">You</p>
-                  <p lang={lang}>{t.you}</p>
-                  {prefs.showTranslation && <p className="mt-1 text-xs text-muted">{t.youTranslation}</p>}
+                <li key={`y${i}`} className={`bubble tail-br ml-8 px-5 py-4 ${toneOf("dialogue")}`}>
+                  <p className="text-sm font-semibold">You</p>
+                  <p lang={lang} dir="auto" className="mt-0.5 font-medium">{t.you}</p>
+                  {prefs.showTranslation && <p className="mt-1 text-sm">{t.youTranslation}</p>}
                 </li>,
               ] : []),
             ])}
           </ul>
         </Modal>
       )}
-    </div>
-  );
-}
-
-function ReplayButton({ onClick, active, label, light }: { onClick: () => void; active: boolean; label: string; light?: boolean }) {
-  return (
-    <button onClick={onClick} aria-label={label}
-      className={`mx-auto mt-3 flex h-7 w-7 items-center justify-center rounded-full transition-colors ${light ? "bg-black/10 text-black/70 hover:bg-black/20" : "bg-white/15 text-ink hover:bg-white/25"} ${active ? "animate-pulse" : ""}`}>
-      <RotateCw size={13} />
-    </button>
-  );
-}
-
-function Summary({ session, results, saved, saveError, onAgain, onNew, onBack }: {
-  session: DialogueSession; results: Res[]; saved: Saved; saveError: string | null;
-  onAgain: () => void; onNew: () => void; onBack: () => void;
-}) {
-  const done = results.filter((r): r is PronunciationResult => !!r && r !== "skipped");
-  return (
-    <div className="w-full">
-      <div className="rounded-2xl bg-surface-2 p-6 text-center">
-        {done.length === 0 ? (
-          <>
-            <h2 className="text-xl font-semibold">Nothing practised</h2>
-            <p className="mt-2 text-sm text-muted">You skipped every line, so nothing was saved.</p>
-          </>
-        ) : !saved && !saveError ? (
-          <p className="flex items-center justify-center gap-2 text-muted"><Loader2 className="animate-spin" size={18} /> Saving your result…</p>
-        ) : (
-          <>
-            {saved && (
-              <>
-                <h2 className="text-xl font-semibold">{saved.passed ? "Dialogue completed!" : "Keep practising"}</h2>
-                <div className="mt-3 flex items-center justify-center gap-3">
-                  <Stars n={Math.round(saved.average)} size={26} />
-                  <span className="text-lg font-semibold">{saved.average.toFixed(1)}/5</span>
-                </div>
-                {!saved.passed && <p className="mt-2 text-sm text-muted">You need an average of {PASS_SCORE}.0 to complete this dialogue.</p>}
-              </>
-            )}
-            <ErrorText text={saveError} />
-          </>
-        )}
-      </div>
-
-      <ul className="mt-4 space-y-2">
-        {session.turns.map((t, i) => {
-          const r = results[i];
-          return (
-            <li key={i} className="flex items-center justify-between gap-4 rounded-xl bg-surface-2 px-4 py-3 text-sm">
-              <span>{t.you}</span>
-              {r && r !== "skipped" ? <Stars n={r.score} size={14} /> : <span className="shrink-0 text-xs text-subtle">Skipped</span>}
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="mt-6 flex gap-3">
-        <button onClick={onAgain} className="flex-1 rounded-xl bg-white/10 py-3 text-sm font-semibold hover:bg-white/20">Practise again</button>
-        <button onClick={onBack} className="flex-1 rounded-xl bg-brand-700 py-3 text-sm font-semibold hover:bg-brand-600">Back to dialogues</button>
-      </div>
-      <button onClick={onNew} className="mt-3 w-full text-center text-sm font-semibold text-muted hover:text-ink">New dialogue</button>
-    </div>
+    </>
   );
 }

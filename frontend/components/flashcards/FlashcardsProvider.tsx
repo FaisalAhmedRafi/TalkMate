@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PracticeTimer } from "@/components/PracticeTimer";
+import { ModeLoading } from "@/components/mode/parts";
 import { api, getToken, type FlashTopics, type Progress } from "@/lib/api";
 
 type Ctx = {
@@ -41,14 +42,7 @@ export function FlashcardsProvider({ children }: { children: React.ReactNode }) 
       .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load your progress"));
   }, [router]);
 
-  if (!progress) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas text-muted">
-        <p>{error ?? "Loading…"}</p>
-        {error && <button onClick={() => location.reload()} className="rounded-full bg-white/10 px-4 py-2 text-sm text-ink">Try again</button>}
-      </div>
-    );
-  }
+  if (!progress) return <ModeLoading error={error} />;
 
   return (
     <FlashCtx.Provider value={{ progress, topics, topicsError, reloadTopics }}>

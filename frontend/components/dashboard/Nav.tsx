@@ -1,9 +1,12 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { BookOpen, Flame, GraduationCap, LayoutGrid, Library, TrendingUp, User, Zap } from "lucide-react";
 import { TONE } from "@/components/marketing/tones";
 import type { Progress } from "@/lib/api";
+import { LANGUAGE_PAGES } from "@/lib/languages";
 import { plural } from "@/lib/progress";
 import { TAB_TONE } from "./looks";
 
@@ -15,23 +18,30 @@ export const NAV = [
   { id: "progress", label: "Progress", icon: TrendingUp },
 ];
 
-type Props = { active: string; onNav: (id: string) => void };
+// On the dashboard itself "onNav" switches the tab; on the mode pages the same navigation is made of links.
+type Props = { active: string; onNav?: (id: string) => void };
+const hrefOf = (id: string) => (id === "home" ? "/dashboard" : `/dashboard?tab=${id}`);
+
+function NavItem({ id, onNav, children, ...rest }: { id: string; onNav?: () => void; children: ReactNode; className: string; title?: string; "aria-label"?: string; "aria-current"?: "page" }) {
+  return onNav ? <button onClick={onNav} {...rest}>{children}</button> : <Link href={hrefOf(id)} {...rest}>{children}</Link>;
+}
 // text on the active tab's coloured pill
 const onPill = (id: string) => (TAB_TONE[id] === "violet" ? "text-ink" : "text-canvas");
 
-export function Logo({ onHome, className = "", wordmark = "" }: { onHome: () => void; className?: string; wordmark?: string }) {
+export function Logo({ onHome, className = "", wordmark = "" }: { onHome?: () => void; className?: string; wordmark?: string }) {
   return (
-    <button onClick={onHome} aria-label="TalkMate home" className={`flex items-center gap-2 transition-opacity hover:opacity-80 ${className}`}>
+    <NavItem id="home" onNav={onHome} aria-label="TalkMate home" className={`flex items-center gap-2 transition-opacity hover:opacity-80 ${className}`}>
       <Image src="/logo/logo-mark.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
       <span className={`font-display text-lg font-bold tracking-tight ${wordmark}`}>TalkMate</span>
-    </button>
+    </NavItem>
   );
 }
 
 /** Tablet and desktop: one coloured pill slides behind the active section. "language" opens the language settings. */
-export function Sidebar({ active, onNav, onHome, language, level, photo, onLanguage }: Props & {
-  onHome: () => void; language: string; level: string; photo: string; onLanguage: () => void;
+export function Sidebar({ active, onNav, onHome, language, level, onLanguage }: Props & {
+  onHome?: () => void; language: string; level: string; onLanguage?: () => void;
 }) {
+  const photo = `/site/lang/${LANGUAGE_PAGES.find((l) => l.name === language)?.slug ?? "english"}.jpg`;
   const at = NAV.findIndex((n) => n.id === active);
   return (
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-[84px] flex-col bg-canvas px-3 py-6 md:flex lg:w-[236px] lg:px-5">
@@ -40,21 +50,21 @@ export function Sidebar({ active, onNav, onHome, language, level, photo, onLangu
         <span aria-hidden="true" style={{ transform: `translateY(${Math.max(0, at) * 52}px)${at < 0 ? " scale(0)" : ""}` }}
           className={`nav-pill bubble tail-bl absolute inset-x-0 top-0 h-12 ${TONE[TAB_TONE[at < 0 ? "home" : active]]}`} />
         {NAV.map(({ id, label, icon: Icon }) => (
-          <button key={id} onClick={() => onNav(id)} title={label} aria-label={label} aria-current={active === id ? "page" : undefined}
+          <NavItem key={id} id={id} onNav={onNav && (() => onNav(id))} title={label} aria-label={label} aria-current={active === id ? "page" : undefined}
             className={`relative flex h-12 items-center justify-center gap-3 rounded-2xl text-[0.9375rem] font-semibold transition-colors duration-200 lg:justify-start lg:px-4 ${active === id ? onPill(id) : "text-muted hover:bg-surface-2 hover:text-ink"}`}>
             <Icon size={20} aria-hidden="true" />
             <span className="hidden lg:inline">{label}</span>
-          </button>
+          </NavItem>
         ))}
       </nav>
-      <button onClick={onLanguage} title={`${language}, ${level}`} aria-label={`You are learning ${language}, ${level} level. Change it`}
+      <NavItem id="account&section=settings" onNav={onLanguage} title={`${language}, ${level}`} aria-label={`You are learning ${language}, ${level} level. Change it`}
         className="lift mt-auto flex items-center justify-center gap-3 rounded-2xl bg-surface p-2 text-left hover:bg-surface-2 lg:justify-start">
         <Image src={photo} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl object-cover" />
         <span className="hidden min-w-0 lg:block">
           <span className="block truncate text-sm font-semibold">{language}</span>
           <span className="block text-xs text-muted">{level}</span>
         </span>
-      </button>
+      </NavItem>
     </aside>
   );
 }
@@ -69,11 +79,11 @@ export function TabBar({ active, onNav }: Props) {
           <span className={`h-8 w-14 rounded-2xl rounded-bl-[0.3rem] transition-colors duration-300 ${TONE[TAB_TONE[at < 0 ? "home" : active]]}`} />
         </span>
         {NAV.map(({ id, label, icon: Icon }) => (
-          <button key={id} onClick={() => onNav(id)} aria-current={active === id ? "page" : undefined}
+          <NavItem key={id} id={id} onNav={onNav && (() => onNav(id))} aria-current={active === id ? "page" : undefined}
             className={`relative flex flex-col items-center gap-1 px-1 pb-2 pt-2 text-[11px] font-semibold transition-colors ${active === id ? "text-ink" : "text-muted active:text-ink"}`}>
             <span className={`flex h-8 items-center transition-colors ${active === id ? onPill(id) : ""}`}><Icon size={20} aria-hidden="true" /></span>
             {label}
-          </button>
+          </NavItem>
         ))}
       </div>
     </nav>
@@ -81,7 +91,7 @@ export function TabBar({ active, onNav }: Props) {
 }
 
 /** Top of the page: logo on phones, streak and XP, and the account button in the right corner. */
-export function TopBar({ s, name, active, onNav, onHome }: Props & { s: Progress; name: string; onHome: () => void }) {
+export function TopBar({ s, name, active, onNav, onHome }: { active: string; onNav: (id: string) => void; s: Progress; name: string; onHome: () => void }) {
   return (
     <div className="mb-5 flex items-center gap-2 sm:gap-3 lg:mb-6">
       <Logo onHome={onHome} className="mr-auto md:hidden" wordmark="hidden min-[400px]:inline" />

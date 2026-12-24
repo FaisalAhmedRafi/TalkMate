@@ -1,10 +1,11 @@
 "use client";
-import { CoverFallback } from "@/components/ui/Glyph";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Flag, Loader2, Settings, Volume2, VolumeX, X } from "lucide-react";
-import { ErrorText } from "@/components/Modal";
-import { Logo } from "@/components/sentence/SentenceShell";
+import { Check, Flag, RotateCcw } from "lucide-react";
+import { TONE } from "@/components/marketing/tones";
+import { Cover, toneOf } from "@/components/mode/ModeShell";
+import { Stage } from "@/components/mode/Stage";
+import { HearButton, LoadFailed, MAIN_BTN, NoVoice, PhotoCredit, Preparing, QUIET_BTN, VoiceControls } from "@/components/mode/parts";
 import { useFlashcards } from "@/components/flashcards/FlashcardsProvider";
 import { api, type FlashCard, type FlashDeck, type FlashStatus } from "@/lib/api";
 import { useTopicId } from "@/lib/flashcards";
@@ -40,7 +41,6 @@ export default function FlashcardDeckPage() {
   const [noVoice, setNoVoice] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const [prefs, setPrefs] = useState<SentencePrefs>({ autoplay: true, slow: false, showTranslation: true });
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const startedFor = useRef<string | null>(null);
   const rewarded = useRef(false); // +10 XP once per visit, not for every extra practice round
 
@@ -147,143 +147,80 @@ export default function FlashcardDeckPage() {
   };
   const close = () => { stopVoice(); router.push("/flashcards"); };
 
-  const pct = n ? ((pos + 1) / n) * 100 : 0;
   const knownNow = queue.filter((c) => session[keyOf(c)] === "known").length;
   const learningNow = queue.filter((c) => session[keyOf(c)] === "learning");
 
-  return (
-    <div className="flex min-h-screen flex-col bg-canvas">
-      <header className="relative flex items-center justify-between border-b border-line/5 bg-surface px-5 py-4">
-        <Logo />
-        <h1 className="absolute left-1/2 -translate-x-1/2 text-base font-semibold">{deck?.title ?? "Flashcards"}</h1>
-        <div className="relative flex items-center gap-4">
-          <button onClick={() => { updatePrefs({ autoplay: !prefs.autoplay }); stopVoice(); }}
-            aria-label={prefs.autoplay ? "Turn off automatic audio" : "Turn on automatic audio"} className="text-ink/90 hover:text-ink">
-            {prefs.autoplay ? <Volume2 size={20} /> : <VolumeX size={20} />}
-          </button>
-          <button onClick={() => setSettingsOpen((o) => !o)} aria-label="Settings" className="text-ink/90 hover:text-ink"><Settings size={20} /></button>
-          <button onClick={close} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line/10 hover:bg-white/5"><X size={16} /></button>
-          {settingsOpen && (
-            <div className="absolute right-0 top-12 z-20 w-60 rounded-xl border border-line/10 bg-surface p-3 text-sm shadow-xl">
-              {([["slow", "Slow speech"], ["showTranslation", "Show translation"]] as const).map(([k, label]) => (
-                <label key={k} className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 hover:bg-white/5">
-                  {label}
-                  <input type="checkbox" checked={prefs[k]} onChange={(e) => updatePrefs({ [k]: e.target.checked })} className="h-4 w-4 accent-brand-500" />
-                </label>
-              ))}
-            </div>
-          )}
-        </div>
-      </header>
+const answerBtn = "lift flex min-h-16 flex-1 items-center justify-center gap-2.5 rounded-3xl px-4 font-display text-lg font-extrabold hover:bg-ink hover:text-canvas";
 
-      <main className="mx-auto flex w-full max-w-[1156px] flex-1 flex-col px-5 py-6">
-        {loadError ? (
-          <div className="m-auto text-center">
-            <ErrorText text={loadError} />
-            <div className="mt-4 flex justify-center gap-3">
-              <button onClick={() => load(false)} className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold hover:bg-brand-500">Try again</button>
-              <button onClick={close} className="rounded-full bg-white/10 px-5 py-2 text-sm font-semibold">Back</button>
-            </div>
-          </div>
-        ) : !deck ? (
-          <div className="m-auto flex flex-col items-center gap-3 text-muted">
-            <Loader2 className="animate-spin" />
-            <p className="text-sm">{review ? "Gathering your cards…" : "Getting your flashcards ready…"}</p>
-          </div>
-        ) : n === 0 ? (
-          <div className="m-auto max-w-sm text-center">
-            <h2 className="text-xl font-semibold">Nothing to review yet</h2>
-            <p className="mt-2 text-sm text-muted">Cards you mark &quot;Learning&quot; or flag in a topic will show up here.</p>
-            <button onClick={close} className="mt-6 rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold hover:bg-brand-600">Back to flashcards</button>
+  return (
+    <Stage mode="flashcards" title={deck?.title ?? "Flashcards"} onClose={close} at={card && !summary ? pos + 1 : undefined} of={n}
+      controls={<VoiceControls prefs={prefs} onPrefs={updatePrefs} onStop={stopVoice} />}>
+      {loadError ? <LoadFailed text={loadError} onRetry={() => load(false)} onBack={close} />
+        : !deck ? <Preparing text={review ? "Gathering your cards…" : "Getting your flashcards ready…"} />
+        : n === 0 ? (
+          <div className="pop bubble tail-bl m-auto max-w-md bg-surface p-8 sm:p-10">
+            <h2 className="font-display text-3xl font-extrabold">Nothing to review yet</h2>
+            <p className="mt-3 leading-relaxed text-muted">Cards you mark “Learning” or flag in a topic will show up here.</p>
+            <button onClick={close} className={`${MAIN_BTN} mt-6`}>Back to flashcards</button>
           </div>
         ) : summary ? (
-          <div className="mx-auto mt-6 w-full max-w-xl">
-            <div className="rounded-2xl bg-surface-2 p-6 text-center">
-              <h2 className="text-xl font-semibold">{learningNow.length === 0 ? "All done!" : "Nice work!"}</h2>
-              <p className="mt-3 text-3xl font-semibold">{knownNow}<span className="text-subtle">/{n}</span></p>
-              <p className="mt-1 text-sm text-muted">cards you know</p>
+          <div className="my-auto py-4">
+            <div className={`pop bubble tail-bl p-7 sm:p-10 ${TONE[learningNow.length === 0 ? "mint" : "sun"]}`}>
+              <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-5xl">{learningNow.length === 0 ? "All done!" : "Nice work!"}</h2>
+              <p className="mt-3 text-xl font-semibold">You know {knownNow} of {n} {n === 1 ? "card" : "cards"}.</p>
             </div>
             {learningNow.length > 0 && (
-              <ul className="mt-4 space-y-2">
+              <ul className="mt-3 space-y-2">
                 {learningNow.map((c) => (
-                  <li key={keyOf(c)} className="flex items-center justify-between gap-4 rounded-xl bg-surface-2 px-4 py-3 text-sm">
-                    <span className="font-semibold" lang={lang}>{c.term}</span>
-                    <span className="text-muted">{c.translation}</span>
+                  <li key={keyOf(c)} className="flex items-center justify-between gap-4 rounded-2xl bg-surface px-5 py-4">
+                    <span lang={lang} className="font-bold">{c.term}</span>
+                    <span className="text-right text-muted">{c.translation}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <div className="mt-6 flex flex-col gap-3">
-              {learningNow.length > 0 && <button onClick={practiseLearning} className="rounded-xl bg-brand-700 py-3 text-sm font-semibold hover:bg-brand-600">Practise the {learningNow.length} learning card{learningNow.length > 1 ? "s" : ""}</button>}
-              <div className="flex gap-3">
-                {!review && <button onClick={newWords} className="flex-1 rounded-xl bg-white/10 py-3 text-sm font-semibold hover:bg-white/20">New words</button>}
-                <button onClick={close} className="flex-1 rounded-xl bg-white/10 py-3 text-sm font-semibold hover:bg-white/20">Back to flashcards</button>
-              </div>
+            <div className="mt-5 flex flex-wrap gap-3 [&>*]:flex-1">
+              {learningNow.length > 0 && <button onClick={practiseLearning} className={`${MAIN_BTN} !flex-[1_1_100%]`}>Practise the {learningNow.length} learning card{learningNow.length > 1 ? "s" : ""}</button>}
+              {!review && <button onClick={newWords} className={QUIET_BTN}>New words</button>}
+              <button onClick={close} className={QUIET_BTN}>Back to flashcards</button>
             </div>
           </div>
         ) : card && (
-          <>
-            {/* progress: the bar fills as you go and the bubble shows where you are */}
-            <div className="relative mt-2 h-8" aria-label={`Card ${pos + 1} of ${n}`}>
-              <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-brand-300/60" />
-              <div className="absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-brand-700 transition-all" style={{ width: `${pct}%` }} />
-              <span className="absolute top-0 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-black transition-all"
-                style={{ left: `${pct}%`, transform: `translateX(-${pct}%)` }}>
-                {pos + 1}<span className="font-normal text-black/50"> / {n}</span>
-              </span>
-            </div>
-
-            <div className="relative mt-4 flex justify-center">
-              <button onClick={toggleFlag} aria-pressed={!!flags[keyOf(card)]} aria-label={flags[keyOf(card)] ? "Remove flag" : "Flag this card for the Daily review"}
-                className="absolute right-0 top-0 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
-                <Flag size={16} className={flags[keyOf(card)] ? "fill-amber-400 text-amber-400" : "text-ink/90"} />
-              </button>
-
-              <div className="relative mt-3 w-full max-w-[328px]">
-                <div className="absolute inset-x-6 -top-2 h-4 rounded-t-3xl border border-line/5 bg-canvas" aria-hidden="true" />
-                <div className="relative rounded-2xl border border-line/10 bg-surface p-8 text-center">
-                  {card.image && !imgFailed ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={card.image.url} alt="" onError={() => setImgFailed(true)} className="mx-auto h-[202px] w-full rounded-2xl object-cover" />
-                  ) : (
-                    <CoverFallback seed={deck.topicId} title={deck.title} mode="flashcards" size={56} className="mx-auto h-[202px] w-full rounded-2xl" />
-                  )}
-                  <h2 className="mt-6 text-xl font-semibold" lang={lang}>{card.term}</h2>
-                  {prefs.showTranslation && <p className="mt-1 text-sm text-muted">{card.translation}</p>}
-                  <button onClick={() => say(card.term)} aria-label="Play the word"
-                    className={`mx-auto mt-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 ${speaking ? "animate-pulse text-brand-300" : ""}`}>
-                    <Volume2 size={14} />
+          <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
+            <div className="relative my-auto">
+              {pos < n - 1 && <span aria-hidden="true" className="absolute inset-x-5 -bottom-2.5 top-10 rounded-3xl bg-surface-3" />}
+              <article key={keyOf(card)} className="pop bubble tail-bl relative overflow-hidden bg-surface">
+                <div className="relative aspect-[16/10] bg-surface-2">
+                  <Cover src={imgFailed ? null : card.image?.url} seed={deck.topicId} title={deck.title} mode="flashcards" eager size={72} />
+                  <button onClick={toggleFlag} aria-pressed={!!flags[keyOf(card)]} aria-label={flags[keyOf(card)] ? "Remove flag" : "Flag this card for the Daily review"}
+                    className={`absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full transition-colors ${flags[keyOf(card)] ? "bg-sun text-canvas" : "bg-canvas text-ink hover:bg-ink hover:text-canvas"}`}>
+                    <Flag size={19} aria-hidden="true" className={flags[keyOf(card)] ? "fill-canvas" : ""} />
                   </button>
+                  <h2 lang={lang} dir="auto" className={`bubble tail-bl absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] px-5 py-3 font-display font-extrabold leading-tight ${card.term.length > 14 ? "text-2xl" : "text-3xl sm:text-4xl"} ${toneOf("flashcards")}`}>{card.term}</h2>
+                </div>
+                <div className="p-5 sm:p-6">
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="text-lg font-semibold">{prefs.showTranslation ? card.translation : ""}</p>
+                    <HearButton speaking={speaking} onClick={() => say(card.term)} label="Play the word">Hear it</HearButton>
+                  </div>
                   {card.example && (
-                    <button onClick={() => say(card.example)} aria-label="Play the example sentence" className="mt-5 block w-full text-center">
-                      <span className="block text-[13px] font-semibold leading-snug" lang={lang}>{card.example}</span>
-                      {prefs.showTranslation && card.exampleTranslation && <span className="mt-1 block text-xs font-normal text-muted">{card.exampleTranslation}</span>}
+                    <button onClick={() => say(card.example)} aria-label="Play the example sentence" className="mt-4 block w-full rounded-2xl rounded-tl-[0.3rem] bg-surface-2 px-4 py-3 text-left transition-colors hover:bg-surface-3">
+                      <span lang={lang} dir="auto" className="block font-semibold leading-snug">{card.example}</span>
+                      {prefs.showTranslation && card.exampleTranslation && <span className="mt-1 block text-sm text-muted">{card.exampleTranslation}</span>}
                     </button>
                   )}
                 </div>
-                {card.image && !imgFailed && (
-                  <p className="mt-2 text-center text-[11px] text-subtle">
-                    Photo by <a href={card.image.creditUrl} target="_blank" rel="noreferrer" className="underline">{card.image.credit}</a> on{" "}
-                    <a href={card.image.sourceUrl ?? "https://www.pexels.com"} target="_blank" rel="noreferrer" className="underline">{card.image.source ?? "Pexels"}</a>
-                  </p>
-                )}
-              </div>
+              </article>
             </div>
-            {noVoice && <p className="mx-auto mt-4 max-w-[328px] rounded-lg bg-amber-500/15 px-3 py-2 text-sm text-amber-200">Your browser has no {progress.language} voice installed, so the audio may not play.</p>}
+            {card.image && !imgFailed && <div className="pt-3"><PhotoCredit image={card.image} /></div>}
+            {noVoice && <div className="mt-4"><NoVoice language={progress.language} /></div>}
 
-            <div className="mt-auto flex justify-center gap-4 pb-6 pt-10">
-              <button onClick={() => answer("learning")}
-                className="flex h-16 w-[196px] items-center justify-center gap-2 rounded-2xl border border-line/20 text-xs font-semibold hover:bg-white/5">
-                <X size={14} className="text-orange-400" /> Learning
-              </button>
-              <button onClick={() => answer("known")}
-                className="flex h-16 w-[196px] items-center justify-center gap-2 rounded-2xl border border-line/20 text-xs font-semibold hover:bg-white/5">
-                <Check size={14} className="text-success" /> I know it
-              </button>
+            <div className="mt-6 flex gap-3">
+              <button onClick={() => answer("learning")} className={`${answerBtn} bg-surface-3`}><RotateCcw size={20} aria-hidden="true" /> Learning</button>
+              <button onClick={() => answer("known")} className={`${answerBtn} ${TONE.mint}`}><Check size={22} strokeWidth={3} aria-hidden="true" /> I know it</button>
             </div>
-          </>
+          </div>
         )}
-      </main>
-    </div>
+    </Stage>
   );
 }

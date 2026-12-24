@@ -22,7 +22,7 @@ export function CharacterPortrait({ id, emoji, hue, cover, emojiClass = "text-6x
   const Icon = iconFor(id, "characters");
   const small = emojiClass.includes("text-lg");
   return (
-    <div className="flex h-full w-full items-center justify-center text-ink/85" style={{ background: tileBackground(hue) }} aria-hidden="true">
+    <div className="flex h-full w-full items-center justify-center text-ink" style={{ background: tileBackground(hue) }} aria-hidden="true">
       <Icon size={small ? 18 : 48} strokeWidth={1.5} />
     </div>
   );

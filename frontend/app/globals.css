@@ -84,6 +84,18 @@
   .eq { display: inline-flex; align-items: center; gap: 3px; height: 1.125rem; }
   .eq > i { width: 3px; height: 100%; border-radius: 9999px; background: currentColor; transform: scaleY(var(--h)); }
 
+  /* A small panel under its button (components/mode/parts.tsx, Drop). Where the browser cannot tie it to the button it sits in the top corner. */
+  .drop { inset: 5rem 1rem auto auto; margin: 0; }
+  @supports (position-area: block-end) {
+    .drop { inset: auto; margin: 0.5rem 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block; }
+  }
+
+  /* Soft circles around the tutor on a call; they breathe while the tutor speaks. */
+  .halo > i { position: absolute; inset: 0; border-radius: 50%; background: currentColor; opacity: 0.09; transform: scale(calc(1 + var(--n) * 0.13)); }
+
+  /* Units below the first screen are laid out and painted when they come near. */
+  .later { content-visibility: auto; contain-intrinsic-size: auto none auto 18rem; }
+
   .site-menu:popover-open { display: block; }
   .site-menu::backdrop { background: rgb(var(--canvas) / 0.6); }
 
@@ -110,9 +122,12 @@
     .grow { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 50% 100%; }
     @starting-style { .dial { --pct: 0 !important; } .grow { transform: scaleY(0); } }
 
-    .site-menu { transition: opacity 0.2s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), display 0.3s allow-discrete, overlay 0.3s allow-discrete; opacity: 0; transform: translateY(-0.5rem) scale(0.97); transform-origin: 100% 0; }
-    .site-menu:popover-open { opacity: 1; transform: none; }
-    @starting-style { .site-menu:popover-open { opacity: 0; transform: translateY(-0.5rem) scale(0.97); } }
+    .speaking .halo > i { animation: halo 0.7s ease-in-out infinite alternate; animation-delay: calc(var(--n) * 0.14s); }
+    .rec { animation: rec 1.1s ease-out infinite; }
+
+    .drop, .site-menu { transition: opacity 0.2s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), display 0.3s allow-discrete, overlay 0.3s allow-discrete; opacity: 0; transform: translateY(-0.5rem) scale(0.97); transform-origin: 100% 0; }
+    :is(.drop, .site-menu):popover-open { opacity: 1; transform: none; }
+    @starting-style { :is(.drop, .site-menu):popover-open { opacity: 0; transform: translateY(-0.5rem) scale(0.97); } }
 
     @supports (interpolate-size: allow-keywords) {
       .faq { interpolate-size: allow-keywords; }
@@ -144,6 +159,8 @@
   @keyframes ribbon { from { transform: translateX(-2%); } to { transform: translateX(-28%); } }
   @keyframes tuck { to { transform: scale(calc(1 - (2 - var(--i)) * 0.045)); } }
   @keyframes wave { from { transform: scaleY(0.12); } }
+  @keyframes halo { to { transform: scale(calc(1.04 + var(--n) * 0.22)); } }
+  @keyframes rec { from { box-shadow: 0 0 0 0 rgb(var(--danger) / 0.6); } to { box-shadow: 0 0 0 1.25rem rgb(var(--danger) / 0); } }
   @keyframes eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
 }
 

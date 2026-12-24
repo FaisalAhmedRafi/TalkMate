@@ -1,61 +1,46 @@
 "use client";
-import { IconTile } from "@/components/ui/Glyph";
+import { ViewTransition } from "react";
 import Link from "next/link";
-import { Check, ChevronRight } from "lucide-react";
-import { SentenceShell } from "@/components/sentence/SentenceShell";
+import { ArrowRight, Check } from "lucide-react";
+import { Cover, ModeHome, UnitCard } from "@/components/mode/ModeShell";
 import { useSentence } from "@/components/sentence/SentenceProvider";
-import { ErrorText } from "@/components/Modal";
 
-// Page 0: every unit and its skills, with overall progress.
+const SENTENCE_LEAD = "Learn everyday phrases by saying them. Hear a sentence, read it out loud and see which words came through.";
+
+// Page 0: every unit and its three skills, with overall progress.
 export default function SentenceUnitsPage() {
-  const { units, unitsError, reloadUnits } = useSentence();
-  const percent = units?.percent ?? 0;
+  const { units, unitsError, reloadUnits, progress } = useSentence();
+  const next = units?.units.flatMap((u) => u.skills).find((k) => !k.passed);
 
   return (
-    <SentenceShell title="Sentence Mode" backHref="/dashboard">
-      <p className="mt-3 text-[13px] text-ink/90">
-        The Sentence Mode is a unique way to learn everyday phrases. This interactive mode creates an engaging
-        learning environment, helping you improve your pronunciation skills.
-      </p>
-      <hr className="mt-4 border-line/10" />
-
-      <div className="mt-5 flex items-center gap-2" aria-label={`Course progress ${percent}%`}>
-        <span className="z-[1] rounded-full bg-white px-3 py-1.5 text-xs font-bold text-black">{percent}%</span>
-        <div className="-ml-4 h-1 flex-1 overflow-hidden rounded-full bg-brand-300/60">
-          <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${percent}%` }} />
-        </div>
+    <ModeHome mode="sentence" progress={progress} lead={SENTENCE_LEAD} done={units?.passed ?? 0} total={units?.total ?? 0} unit="skills"
+      next={next && { href: `/sentence/${next.id}`, label: `Next: ${next.title}` }}
+      error={unitsError} onRetry={reloadUnits} loading={!units} credit="photos">
+      <div className="space-y-3 sm:space-y-4">
+        {units?.units.map((u) => (
+          <UnitCard key={u.number} mode="sentence" number={u.number} title={u.title} done={u.skills.filter((k) => k.passed).length} total={u.skills.length}>
+            {/* a row with a small picture on phones, a picture tile from sm */}
+            <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+              {u.skills.map((k) => (
+                <li key={k.id}>
+                  <Link href={`/sentence/${k.id}`} aria-label={`${k.title}${k.passed ? `, completed, best ${k.bestScore.toFixed(1)} of 5` : ""}`}
+                    className="group flex items-center gap-4 sm:relative sm:block sm:aspect-[4/3]">
+                    <ViewTransition name={`sentence-${k.id}`} share="morph" default="none">
+                      <span className="tail-bl relative block h-20 w-28 shrink-0 overflow-hidden rounded-2xl bg-surface-2 sm:absolute sm:inset-0 sm:h-auto sm:w-auto sm:rounded-3xl sm:rounded-bl-[0.3rem]">
+                        <Cover src={k.cover} seed={k.id} title={`${k.title} ${k.description ?? ""}`} mode="sentence" size={36} />
+                      </span>
+                    </ViewTransition>
+                    <span className="min-w-0 flex-1 font-display font-bold leading-tight sm:absolute sm:bottom-2 sm:left-2 sm:max-w-[calc(100%-1rem)] sm:rounded-2xl sm:rounded-bl-[0.3rem] sm:bg-canvas sm:px-3.5 sm:py-2.5">{k.title}</span>
+                    {k.passed ? (
+                      <span className="flex items-center gap-1 rounded-full bg-mint px-3 py-1.5 text-sm font-bold leading-none text-canvas sm:absolute sm:right-2 sm:top-2"><Check size={15} strokeWidth={3} aria-hidden="true" /> {k.bestScore.toFixed(1)}</span>
+                    ) : <ArrowRight size={20} aria-hidden="true" className="mr-1 text-muted sm:hidden" />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </UnitCard>
+        ))}
       </div>
-
-      <ErrorText text={unitsError} />
-      {unitsError && <button onClick={reloadUnits} className="mt-3 rounded-full bg-white/10 px-4 py-2 text-sm">Try again</button>}
-      {!units && !unitsError && <p className="mt-8 text-muted">Loading units…</p>}
-
-      {units?.units.map((u) => (
-        <section key={u.number} className="mt-8">
-          <p className="text-xs font-semibold text-brand-300">Unit {u.number}</p>
-          <h2 className="mt-1 text-base font-semibold">{u.title}</h2>
-          <ul className="mt-3 flex flex-col gap-2">
-            {u.skills.map((k) => (
-              <li key={k.id}>
-                <Link
-                  href={`/sentence/${k.id}`}
-                  className="flex items-center gap-4 rounded-xl border border-line/5 bg-surface px-4 py-3 transition-colors hover:border-line/20"
-                >
-                  <IconTile seed={k.id} title={`${k.title} ${k.description ?? ""}`} mode="sentence" size={40} />
-                  <span className="flex-1 text-[13px] font-semibold">{k.title}</span>
-                  {k.passed ? (
-                    <span className="flex items-center gap-1 text-xs font-semibold text-success">
-                      <Check size={14} /> {k.bestScore.toFixed(1)}/5
-                    </span>
-                  ) : (
-                    <ChevronRight size={16} className="text-subtle" />
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </SentenceShell>
+    </ModeHome>
   );
 }

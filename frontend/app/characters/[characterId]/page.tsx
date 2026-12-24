@@ -1,10 +1,11 @@
 "use client";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { SentenceShell } from "@/components/sentence/SentenceShell";
-import { useCharacters } from "@/components/characters/CharactersProvider";
 import { CharacterPortrait } from "@/components/characters/CharacterPortrait";
-import { CHARACTERS_INTRO, CHARACTER_MODE_TEXT, useCharacterId } from "@/lib/characters";
+import { useCharacters } from "@/components/characters/CharactersProvider";
+import { ModeIntro, SavedNote } from "@/components/mode/ModeShell";
+import { DARK_BTN } from "@/components/mode/parts";
+import { useCharacterId } from "@/lib/characters";
 
 // Step 2: the chosen character's picture, who they are, and Start.
 export default function CharacterIntroPage() {
@@ -21,38 +22,16 @@ export default function CharacterIntroPage() {
   const start = (restart = false) => router.push(`/characters/${characterId}/practice${restart ? "?restart=1" : ""}`);
 
   return (
-    <SentenceShell title="Characters" backHref="/characters">
-      <p className="mt-3 text-[13px] text-ink/90">{CHARACTERS_INTRO}</p>
-      <hr className="mt-4 border-line/10" />
-
-      {listError ? (
-        <p className="mt-8 text-muted">{listError}</p>
-      ) : !c ? (
-        <p className="mt-8 text-muted">Loading…</p>
-      ) : (
-        <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-line/10 bg-surface p-4 sm:flex-row">
-          <div className="h-64 shrink-0 overflow-hidden rounded-xl sm:h-[412px] sm:w-[310px]">
-            <CharacterPortrait id={c.id} emoji={c.emoji} hue={c.hue} cover={c.cover} emojiClass="text-7xl" />
-          </div>
-          <div className="flex flex-1 flex-col">
-            <h1 className="text-lg font-semibold">{c.name}</h1>
-            <p className="mt-3 text-[13px] text-ink/90">{CHARACTER_MODE_TEXT}</p>
-            <p className="mt-3 text-[13px] text-muted">{c.about}</p>
-            <p className="mt-3 text-xs text-muted">{progress.language} · {progress.level} · Feedback in {progress.nativeLanguage}</p>
-            <div className="mt-6 sm:mt-auto">
-              <button onClick={() => start()} className="w-full rounded-xl bg-brand-700 py-3.5 text-sm font-semibold hover:bg-brand-600">
-                {c.saved > 0 ? "Continue" : "Start"}
-              </button>
-              {c.saved > 0 && (
-                <p className="mt-1.5 text-center text-[11px] text-muted">
-                  {c.saved} {c.saved === 1 ? "message" : "messages"} saved ·{" "}
-                  <button onClick={() => start(true)} className="font-semibold underline hover:text-ink">Start over</button>
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </SentenceShell>
+    <ModeIntro mode="characters" progress={progress} id={characterId} backLabel="All characters" title={c?.name} error={listError}
+      picture={c && <div className="absolute inset-0"><CharacterPortrait id={c.id} emoji={c.emoji} hue={c.hue} cover={c.cover} emojiClass="text-7xl" /></div>}
+      facts={[progress.language, progress.level, `Feedback in ${progress.nativeLanguage}`]}
+      actions={(
+        <>
+          <button onClick={() => start()} className={`${DARK_BTN} w-full sm:w-auto sm:px-12`}>{c && c.saved > 0 ? "Continue" : "Start talking"}</button>
+          <SavedNote count={c?.saved ?? 0} onRestart={() => start(true)} />
+        </>
+      )}>
+      <p>{c?.about}</p>
+    </ModeIntro>
   );
 }

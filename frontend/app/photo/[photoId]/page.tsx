@@ -1,9 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { ViewTransition, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUp, Check, Loader2, Mic, Square, Star, Volume2, X } from "lucide-react";
 import { ErrorText } from "@/components/Modal";
-import { Logo } from "@/components/sentence/SentenceShell";
+import { Stars } from "@/components/PronunciationReview";
+import { TONE } from "@/components/marketing/tones";
+import { Composer } from "@/components/mode/Composer";
+import { toneOf } from "@/components/mode/ModeShell";
+import { Stage } from "@/components/mode/Stage";
+import { HearButton, MAIN_BTN, NoListening, Preparing, QUIET_BTN } from "@/components/mode/parts";
 import { usePhoto } from "@/components/photo/PhotoProvider";
 import { api, type PhotoJudgement } from "@/lib/api";
 import { SPEECH_LANG } from "@/lib/modes";
@@ -29,6 +33,7 @@ export default function PhotoPage() {
   const [error, setError] = useState<string | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
   const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [canListen, setCanListen] = useState(true);
   const recRef = useRef<any>(null);
 
@@ -41,6 +46,7 @@ export default function PhotoPage() {
   useEffect(() => () => { recRef.current?.abort?.(); cancelSpeech(); }, []);
 
   const close = () => router.push("/photo");
+  const hear = () => { if (!judged) return; setSpeaking(true); speak(judged.result.better, lang, 0.95, () => setSpeaking(false)); };
 
   const toggleMic = () => {
     if (listening) return recRef.current?.stop();
@@ -84,149 +90,97 @@ export default function PhotoPage() {
   };
 
   const res = judged?.result;
-  const split = !!(res && judged); // after judging: your input on the left, the AI's output on the right
+  const card = "rounded-3xl bg-surface p-5 sm:p-6";
 
-  return (
-    <div className="flex min-h-screen flex-col bg-canvas">
-      <header className="relative flex items-center justify-between border-b border-line/5 bg-surface px-5 py-4">
-        <Logo />
-        <h1 className="absolute left-1/2 -translate-x-1/2 text-base font-semibold">Photo Mode</h1>
-        <button onClick={close} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line/10 hover:bg-white/5"><X size={16} /></button>
-      </header>
-
-      <main className={`mx-auto flex w-full flex-1 flex-col px-5 py-6 ${split ? "max-w-[1100px]" : "max-w-[684px]"}`}>
-        <p className="text-center text-sm font-semibold text-ink">Describe what you see</p>
-
-        {!units && <p className="m-auto text-muted">Loading…</p>}
-        {units && !photo && (
-          <div className="m-auto text-center">
-            <ErrorText text="That photo doesn't exist." />
-            <button onClick={close} className="mt-4 rounded-full bg-white/10 px-5 py-2 text-sm font-semibold">Back to photos</button>
-          </div>
-        )}
-
-        {photo && (
-          <div className={split ? "mt-5 grid items-start gap-5 md:grid-cols-2" : ""}>
-            {/* Left: what the learner entered */}
-            <div className={split ? "rounded-2xl border border-line/10 bg-surface p-4" : ""}>
-              {split && <h2 className="text-xs font-bold uppercase tracking-wide text-muted">Your input</h2>}
-              <div className={`${split ? "mt-3" : "mt-5"} overflow-hidden rounded-2xl bg-black/30`}>
-                {imgFailed ? (
-                  <p className="px-6 py-16 text-center text-sm text-muted">
-                    The picture is missing. Add it as <code>frontend/public{photo.image}</code>.
-                  </p>
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo.image} alt="Photo to describe" onError={() => setImgFailed(true)} className={`${split ? "max-h-[260px]" : "max-h-[420px]"} w-full object-cover`} />
-                )}
+return (
+    <Stage mode="photo" title="Photo Mode" onClose={close} wide>
+      {!units ? <Preparing text="Loading…" /> : !photo ? (
+        <div className="m-auto text-center">
+          <ErrorText text="That photo doesn't exist." />
+          <button onClick={close} className={`${MAIN_BTN} mt-5`}>Back to photos</button>
+        </div>
+      ) : (
+        // before judging: the picture and the text box; after it: the learner's input on the left, the AI's output on the right
+        <div className={judged ? "grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : "flex flex-1 flex-col"}>
+          <div className={judged ? "lg:sticky lg:top-24" : "my-auto text-center"}>
+            {!judged && <h2 className="mb-4 font-display text-2xl font-extrabold leading-tight sm:text-4xl">What do you see?</h2>}
+            {imgFailed ? (
+              <p className="bubble tail-bl bg-surface px-6 py-16 text-center text-muted">The picture is missing. Add it as <code>frontend/public{photo.image}</code>.</p>
+            ) : (
+              <ViewTransition name={`photo-${photoId}`} share="morph" default="none">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo.image} alt="Photo to describe" onError={() => setImgFailed(true)} className={`bubble tail-bl max-w-full ${judged ? "max-h-[26rem] w-full object-cover" : "mx-auto max-h-[54dvh] w-auto"}`} />
+              </ViewTransition>
+            )}
+            {judged && (
+              <div className={`pop bubble tail-tr mt-3 p-5 ${toneOf("photo")}`}>
+                <h2 className="text-sm font-semibold">Your description</h2>
+                <p lang={lang} dir="auto" className="mt-1 whitespace-pre-wrap break-words text-lg font-medium leading-relaxed">{judged.description}</p>
               </div>
-              {split && judged && (
-                <div className="mt-4">
-                  <h3 className="text-xs font-semibold text-muted">Your description</h3>
-                  <p className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-white/5 p-3 text-sm text-ink">{judged.description}</p>
-                </div>
-              )}
-            </div>
-
-            {res && judged && (
-              <section className="rounded-2xl border border-line/10 bg-surface p-5" aria-label="AI feedback">
-                <h2 className="mb-4 text-xs font-bold uppercase tracking-wide text-muted">AI output</h2>
-                <div className="flex items-center justify-between">
-                  <div className="flex gap-1" aria-label={`Score ${res.score} out of 5`}>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <Star key={n} size={22} className={n <= res.score ? "fill-yellow-400 text-yellow-400" : "text-subtle"} />
-                    ))}
-                  </div>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${judged.passed ? "bg-success/20 text-success" : "bg-yellow-500/20 text-yellow-200"}`}>
-                    {judged.passed ? "Photo completed" : `Keep practising (needs ${PASS_SCORE})`}
-                  </span>
-                </div>
-                <p className="mt-4 text-sm text-ink">{res.summary}</p>
-
-                {res.corrections.length > 0 && (
-                  <div className="mt-5">
-                    <h2 className="text-xs font-bold uppercase tracking-wide text-muted">Corrections</h2>
-                    <ul className="mt-2 space-y-3">
-                      {res.corrections.map((c, i) => (
-                        <li key={i} className="rounded-xl bg-white/5 p-3 text-sm">
-                          {c.original && <p className="text-danger line-through decoration-red-300/50">{c.original}</p>}
-                          <p className="mt-1 flex items-start gap-1.5 text-success"><Check size={15} className="mt-0.5 shrink-0" />{c.corrected}</p>
-                          {c.explanation && <p className="mt-1 text-muted">{c.explanation}</p>}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {res.better && (
-                  <div className="mt-5">
-                    <h2 className="text-xs font-bold uppercase tracking-wide text-muted">Better version</h2>
-                    <div className="mt-2 rounded-xl bg-white/5 p-3 text-sm">
-                      <p className="flex items-start gap-2">
-                        <span className="flex-1">{res.better}</span>
-                        <button onClick={() => speak(res.better, lang, 0.95)} aria-label="Listen" className="text-muted hover:text-ink"><Volume2 size={17} /></button>
-                      </p>
-                      {res.betterTranslation && <p className="mt-1 text-muted">{res.betterTranslation}</p>}
-                    </div>
-                  </div>
-                )}
-
-                {res.words.length > 0 && (
-                  <div className="mt-5">
-                    <h2 className="text-xs font-bold uppercase tracking-wide text-muted">New words</h2>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {res.words.map((w, i) => (
-                        <span key={i} className="rounded-full bg-brand-500/20 px-3 py-1 text-sm">
-                          {w.word}{w.translation && <span className="text-muted"> · {w.translation}</span>}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <button onClick={() => { setJudged(null); setError(null); }} className="rounded-xl border border-line/20 px-5 py-3 text-sm font-semibold hover:bg-white/5">Try again</button>
-                  {next && <button onClick={() => router.push(`/photo/${next}`)} className="rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold hover:bg-brand-600">Next photo</button>}
-                  <button onClick={close} className="rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold hover:bg-white/15">Back to photos</button>
-                </div>
-              </section>
             )}
           </div>
-        )}
-      </main>
 
-      {photo && !judged && (
-        <footer className="sticky bottom-0 bg-surface-2 px-5 pb-6 pt-3">
-          <div className="mx-auto w-full max-w-[684px]">
-            <ErrorText text={error} />
-            <div className="mt-2 flex items-center gap-3">
-              <div className="flex h-16 flex-1 items-center rounded-full border border-line/15 bg-surface pl-6 pr-2">
-                <input
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
-                  maxLength={1000}
-                  disabled={busy}
-                  placeholder="Aa"
-                  aria-label={`Describe the photo in ${progress.language}`}
-                  className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-subtle"
-                />
-                <button onClick={submit} disabled={busy || text.trim().length < 2} aria-label="Send"
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 hover:bg-brand-500 disabled:opacity-30">
-                  {busy ? <Loader2 size={18} className="animate-spin" /> : <ArrowUp size={18} />}
-                </button>
+          {res && judged ? (
+            <section aria-label="AI feedback" className="space-y-3">
+              <div className={`pop bubble tail-tl p-6 sm:p-8 ${TONE[judged.passed ? "mint" : "sun"]}`}>
+                <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">{judged.passed ? "Photo completed" : "Keep practising"}</h2>
+                <p className="mt-3 flex flex-wrap items-center gap-3">
+                  <Stars n={res.score} size={30} on="fill-canvas text-canvas" off="fill-canvas/20 text-canvas/20" />
+                  {!judged.passed && <span className="font-semibold">You need {PASS_SCORE} of 5.</span>}
+                </p>
+                <p className="mt-4 font-medium leading-relaxed">{res.summary}</p>
               </div>
-              {canListen && (
-                <button onClick={toggleMic} disabled={busy} aria-label={listening ? "Stop listening" : "Speak your description"}
-                  className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full ${listening ? "bg-danger hover:bg-danger" : "bg-brand-500/40 hover:bg-brand-500/60"}`}>
-                  {listening ? <Square size={20} /> : <Mic size={22} />}
-                </button>
+
+              {res.better && (
+                <div className={card}>
+                  <h3 className="text-lg font-extrabold">Better version</h3>
+                  <p lang={lang} dir="auto" className="mt-2 text-lg font-medium leading-relaxed">{res.better}</p>
+                  {res.betterTranslation && <p className="mt-1 text-muted">{res.betterTranslation}</p>}
+                  <HearButton speaking={speaking} onClick={hear} className="mt-4 bg-surface-3 text-ink hover:bg-line/20">Listen</HearButton>
+                </div>
               )}
+              {res.corrections.length > 0 && (
+                <div className={card}>
+                  <h3 className="text-lg font-extrabold">Corrections</h3>
+                  <ul className="mt-3 space-y-5">
+                    {res.corrections.map((c, i) => (
+                      <li key={i}>
+                        {c.original && <p lang={lang} dir="auto" className="text-muted line-through decoration-danger decoration-2">{c.original}</p>}
+                        <p lang={lang} dir="auto" className="mt-1.5 w-fit rounded-2xl rounded-bl-[0.3rem] bg-mint px-4 py-2.5 font-bold leading-snug text-canvas">{c.corrected}</p>
+                        {c.explanation && <p className="mt-2 leading-relaxed">{c.explanation}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {res.words.length > 0 && (
+                <div className={card}>
+                  <h3 className="text-lg font-extrabold">New words</h3>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {res.words.map((w, i) => (
+                      <li key={i} className="rounded-2xl rounded-bl-[0.3rem] bg-surface-3 px-4 py-2"><span lang={lang} className="font-bold">{w.word}</span>{w.translation && <span className="block text-sm text-muted">{w.translation}</span>}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-3 pt-2 [&>*]:flex-1">
+                <button onClick={() => { setJudged(null); setError(null); }} className={QUIET_BTN}>Try again</button>
+                <button onClick={close} className={QUIET_BTN}>Back to photos</button>
+                {next && <button onClick={() => router.push(`/photo/${next}`)} className={MAIN_BTN}>Next photo</button>}
+              </div>
+            </section>
+          ) : (
+            <div className="sticky bottom-0 mx-auto w-full max-w-3xl bg-canvas pb-1 pt-5">
+              {!canListen && <NoListening />}
+              {error && <div className="mb-3 [&>p]:mt-0"><ErrorText text={error} /></div>}
+              <Composer value={text} onChange={setText} onSend={submit} label={`Describe the photo in ${progress.language}`} placeholder={`Describe it in ${progress.language}`} lang={lang}
+                maxLength={1000} disabled={busy} busy={busy} listening={listening} onMic={toggleMic} canListen={canListen} micAlways />
+              <p role="status" className="min-h-6 pt-2 text-center text-sm text-muted">{busy ? "Reading your description…" : ""}</p>
             </div>
-            {busy && <p className="mt-3 text-center text-xs text-muted">Judging your description…</p>}
-          </div>
-        </footer>
+          )}
+        </div>
       )}
-    </div>
+    </Stage>
   );
 }

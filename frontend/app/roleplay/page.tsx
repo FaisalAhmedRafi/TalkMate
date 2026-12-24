@@ -1,49 +1,25 @@
 "use client";
-import { CoverFallback } from "@/components/ui/Glyph";
 import { useEffect } from "react";
-import Link from "next/link";
-import { Check } from "lucide-react";
-import { SentenceShell } from "@/components/sentence/SentenceShell";
+import { Cover, ModeHome, PictureTile, TileGrid } from "@/components/mode/ModeShell";
 import { useRoleplay } from "@/components/roleplay/RoleplayProvider";
-import { ErrorText } from "@/components/Modal";
 import { ROLEPLAY_INTRO } from "@/lib/roleplay";
 
-// Step 1: a grid of scenarios, each a picture with its title and a category pill. Picking one opens its intro page.
+// Step 1: a grid of scenarios, each a picture with its title and category. Picking one opens its intro page.
 export default function RoleplayScenariosPage() {
-  const { scenarios, scenariosError, reloadScenarios } = useRoleplay();
+  const { scenarios, scenariosError, reloadScenarios, progress } = useRoleplay();
 
   useEffect(() => { reloadScenarios(); }, [reloadScenarios]); // fresh check marks after a chat
 
   return (
-    <SentenceShell title="Roleplays" backHref="/dashboard">
-      <p className="mt-3 text-[13px] text-ink/90">{ROLEPLAY_INTRO}</p>
-      <hr className="mt-4 border-line/10" />
-
-      <ErrorText text={scenariosError} />
-      {scenariosError && <button onClick={reloadScenarios} className="mt-3 rounded-full bg-white/10 px-4 py-2 text-sm">Try again</button>}
-      {!scenarios && !scenariosError && <p className="mt-8 text-muted">Loading roleplays…</p>}
-
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        {scenarios?.scenarios.map((s) => (
-          <Link key={s.id} href={`/roleplay/${s.id}`} aria-label={`${s.title}, ${s.category}${s.practiced ? ", practised" : ""}`}
-            className="group relative block aspect-[7/5] overflow-hidden rounded-2xl border border-line/10 bg-surface">
-            {s.cover ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={s.cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-            ) : (
-              <CoverFallback seed={s.id} title={s.title} mode="roleplay" size={44} className="h-full w-full" />
-            )}
-            {/* darkened top edge keeps the white title readable on any picture */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/70 to-transparent" />
-            <span lang="en" style={{ hyphens: "auto" }} className="absolute left-3 right-3 top-3 text-[15px] font-semibold leading-tight drop-shadow sm:text-base">{s.title}</span>
-            <span className="absolute bottom-3 left-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium leading-none text-canvas">{s.category}</span>
-            {s.practiced && (
-              <span className="absolute bottom-3 right-3 flex h-7 w-7 items-center justify-center rounded-full border border-brand-400 bg-white text-brand-600"><Check size={16} strokeWidth={3} /></span>
-            )}
-          </Link>
+    <ModeHome mode="roleplay" progress={progress} lead={ROLEPLAY_INTRO} done={scenarios?.practiced ?? 0} total={scenarios?.total ?? 0} unit="roleplays"
+      error={scenariosError} onRetry={reloadScenarios} loading={!scenarios} credit="photos">
+      <TileGrid>
+        {scenarios?.scenarios.map((s, i) => (
+          <PictureTile key={s.id} mode="roleplay" id={s.id} i={i} title={s.title} tag={s.category} done={s.practiced} label={`${s.title}, ${s.category}${s.practiced ? ", practised" : ""}`}>
+            <Cover src={s.cover} seed={s.id} title={s.title} mode="roleplay" />
+          </PictureTile>
         ))}
-      </div>
-      {scenarios && <p className="mt-6 text-center text-[11px] text-subtle">Photos from <a href="https://pixabay.com" target="_blank" rel="noreferrer" className="underline">Pixabay</a> and <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a></p>}
-    </SentenceShell>
+      </TileGrid>
+    </ModeHome>
   );
 }

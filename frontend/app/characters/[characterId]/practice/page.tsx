@@ -1,22 +1,18 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Info, Languages, Loader2, Mic, MoreVertical, RotateCw, Send, Square, Volume2, VolumeX, X } from "lucide-react";
-import { ErrorText, Modal } from "@/components/Modal";
-import { Logo } from "@/components/sentence/SentenceShell";
+import { LayoutGrid, RotateCcw } from "lucide-react";
+import { Switch } from "@/components/mode/parts";
+import { MenuItem, TalkScreen, type Tr } from "@/components/mode/TalkScreen";
+import type { Review } from "@/components/mode/Feedback";
 import { useCharacters } from "@/components/characters/CharactersProvider";
 import { CharacterPortrait } from "@/components/characters/CharacterPortrait";
-import { FeedbackEmpty, FeedbackList, ReviewBadge, type Review } from "@/components/characters/ReviewPanels";
 import { api, type CharacterFeedback, type CharacterStart, type Msg } from "@/lib/api";
 import { useCharacterId } from "@/lib/characters";
 import { loadPrefs, savePrefs, type SentencePrefs } from "@/lib/sentence";
 import { SPEECH_LANG } from "@/lib/modes";
 import { cancelSpeech, createRecognition, hasVoiceFor, speak } from "@/lib/speech";
 
-// Both maps (reviews, translations) are keyed by the message's index in `msgs`
-type Tr = { text?: string; loading?: boolean; open: boolean };
-
-const roundBtn = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-ink/90 transition-colors hover:bg-white/20 disabled:opacity-40";
 
 // Step 3: the conversation. The character talks in the language being learned; the right panel reviews each of the learner's messages.
 export default function CharacterPracticePage() {
@@ -39,13 +35,8 @@ export default function CharacterPracticePage() {
   const [speaking, setSpeaking] = useState<string | null>(null); // "m<i>" for a bubble, "r<i>" for a corrected line
   const [noVoice, setNoVoice] = useState(false);
   const [prefs, setPrefs] = useState<SentencePrefs>({ autoplay: true, slow: false, showTranslation: true });
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [infoOpen, setInfoOpen] = useState(false);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const started = useRef(false);
   const recRef = useRef<any>(null);
-  const end = useRef<HTMLDivElement>(null);
-  const panelEnd = useRef<HTMLDivElement>(null);
 
   const updatePrefs = (patch: Partial<SentencePrefs>) => setPrefs((p) => { const n = { ...p, ...patch }; savePrefs(n); return n; });
 
@@ -111,9 +102,6 @@ export default function CharacterPracticePage() {
     }, 800);
     return () => clearTimeout(t);
   }, [intro, busy, msgs, reviews, tr, characterId]);
-
-  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy]);
-  useEffect(() => { panelEnd.current?.scrollIntoView({ behavior: "smooth" }); }, [reviews]);
 
   // warn when the browser has no voice for this language
   useEffect(() => {
@@ -202,151 +190,37 @@ export default function CharacterPracticePage() {
   };
 
   const restart = () => {
-    setMenuOpen(false);
     if (msgs.length > 1 && !window.confirm(`Start over with ${name}? The conversation so far will be cleared.`)) return;
     cancelSpeech(); setSpeaking(null);
     load(true);
   };
   const close = () => { cancelSpeech(); router.push(`/characters/${characterId}`); };
 
-  const userCount = msgs.filter((m) => m.role === "user").length;
   const name = intro?.name ?? info?.name ?? "…";
   const portrait = intro ?? info;
 
-  const panel = (
-    <FeedbackList msgs={msgs} reviews={reviews} speaking={speaking} lang={lang} learnerLang={progress.nativeLanguage}
-      onSpeak={speakText} onRetry={(i) => review(i, msgs[i].content)} end={panelEnd} />
-  );
-
-  return (
-    <div className="flex h-dvh flex-col bg-canvas">
-      <header className="relative flex shrink-0 items-center justify-between border-b border-line/5 bg-surface px-5 py-4">
-        <Logo />
-        <h1 className="absolute left-1/2 -translate-x-1/2 text-base font-semibold">Characters</h1>
-        <button onClick={close} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line/10 hover:bg-white/5"><X size={16} /></button>
-      </header>
-
-      <main className="mx-auto flex min-h-0 w-full max-w-[1180px] flex-1 gap-6 px-4 py-6 sm:px-6">
-        {/* chat */}
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-line/10 bg-surface">
-          <div className="relative flex shrink-0 items-center justify-between border-b border-line/5 px-5 py-4">
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <div className="h-9 w-9 overflow-hidden rounded-full">
-                  {portrait && <CharacterPortrait id={characterId} emoji={portrait.emoji} hue={portrait.hue} cover={info?.cover} emojiClass="text-lg !pt-0" />}
-                </div>
-                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface bg-success" />
-              </div>
-              <span className="text-sm font-semibold">{name}</span>
-            </div>
-            <div className="flex items-center gap-5 text-ink">
-              <button onClick={() => setInfoOpen(true)} aria-label={`About ${name}`} className="hover:text-ink"><Info size={20} /></button>
-              <button onClick={() => { updatePrefs({ autoplay: !prefs.autoplay }); cancelSpeech(); setSpeaking(null); }}
-                aria-label={prefs.autoplay ? "Turn off automatic audio" : "Turn on automatic audio"} className="hover:text-ink">
-                {prefs.autoplay ? <Volume2 size={20} /> : <VolumeX size={20} />}
-              </button>
-              <button onClick={() => setMenuOpen((o) => !o)} aria-label="More options" className="hover:text-ink"><MoreVertical size={20} /></button>
-            </div>
-            {menuOpen && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
-                <div className="absolute right-4 top-14 z-20 w-60 rounded-xl border border-line/10 bg-surface-2 p-2 text-sm shadow-xl">
-                  <label className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 hover:bg-white/5">
-                    Slow speech
-                    <input type="checkbox" checked={prefs.slow} onChange={(e) => updatePrefs({ slow: e.target.checked })} className="h-4 w-4 accent-brand-500" />
-                  </label>
-                  <button onClick={() => { setMenuOpen(false); setFeedbackOpen(true); }} className="block w-full rounded-lg px-3 py-2 text-left hover:bg-white/5 lg:hidden">Message feedback</button>
-                  <button onClick={restart} disabled={!intro} className="block w-full rounded-lg px-3 py-2 text-left hover:bg-white/5 disabled:opacity-40">Restart conversation</button>
-                  <button onClick={close} className="block w-full rounded-lg px-3 py-2 text-left hover:bg-white/5">Change character</button>
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-5">
-            {loadError ? (
-              <div className="m-auto py-16 text-center">
-                <ErrorText text={loadError} />
-                <div className="mt-4 flex justify-center gap-3">
-                  <button onClick={() => load()} className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold hover:bg-brand-500">Try again</button>
-                  <button onClick={close} className="rounded-full bg-white/10 px-5 py-2 text-sm font-semibold">Back</button>
-                </div>
-              </div>
-            ) : !intro ? (
-              <div className="flex flex-col items-center gap-3 py-16 text-muted">
-                <Loader2 className="animate-spin" />
-                <p className="text-sm">{name} is getting ready…</p>
-              </div>
-            ) : (
-              msgs.map((m, i) => m.role === "assistant" ? (
-                <div key={i} className="flex items-start gap-3">
-                  <div className="max-w-[80%] rounded-2xl bg-white/5 px-4 py-3 text-sm font-medium leading-relaxed">
-                    <p className="whitespace-pre-wrap" lang={lang}>{m.content}</p>
-                    {tr[i]?.open && (
-                      <p className="mt-2 border-t border-line/10 pt-2 text-xs text-muted">
-                        {tr[i].loading ? <span className="inline-flex items-center gap-2"><Loader2 size={12} className="animate-spin" /> Translating…</span> : tr[i].text}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex gap-2 pt-1">
-                    <button onClick={() => speakText(`m${i}`, m.content)} aria-label="Replay this message" className={`${roundBtn} ${speaking === `m${i}` ? "animate-pulse" : ""}`}><RotateCw size={14} /></button>
-                    <button onClick={() => toggleTranslate(i)} aria-label="Translate this message" className={`${roundBtn} ${tr[i]?.open ? "bg-brand-600 hover:bg-brand-500" : ""}`}><Languages size={14} /></button>
-                  </div>
-                </div>
-              ) : (
-                <div key={i} className="flex flex-col items-end gap-1">
-                  <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl bg-brand-600 px-4 py-3 text-sm font-medium leading-relaxed" lang={lang}>{m.content}</div>
-                  <ReviewBadge r={reviews[i]} onOpen={() => { if (!window.matchMedia("(min-width: 1024px)").matches) setFeedbackOpen(true); }} />
-                </div>
-              ))
-            )}
-            {busy && <div className="w-fit rounded-2xl bg-white/5 px-4 py-3 text-sm text-muted">{name} is typing…</div>}
-            <div ref={end} />
-          </div>
-
-          <div className="shrink-0 px-5 pb-5">
-            {noVoice && <p className="mb-3 rounded-lg bg-amber-500/15 px-3 py-2 text-sm text-amber-200">Your browser has no {progress.language} voice installed, so the audio may not play.</p>}
-            <ErrorText text={error} />
-            <div className="mt-3 flex items-center gap-3">
-              <input
-                value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(text)}
-                readOnly={listening} disabled={!intro} lang={lang} aria-label="Your message"
-                placeholder={listening ? "Listening… tap the square to stop" : "Aa"}
-                className="h-14 min-w-0 flex-1 rounded-full border border-line/20 bg-transparent px-6 text-sm outline-none placeholder:text-muted focus:border-brand-500 disabled:opacity-50"
-              />
-              {text.trim() && !listening ? (
-                <button onClick={() => send(text)} disabled={busy} aria-label="Send"
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-600 hover:bg-brand-500 disabled:opacity-50"><Send size={20} /></button>
-              ) : (
-                <button onClick={listen} disabled={busy || !intro} aria-label={listening ? "Stop recording" : "Speak"}
-                  className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50 ${listening ? "animate-pulse bg-danger" : "bg-white/15 hover:bg-white/25"}`}>
-                  {listening ? <Square size={18} fill="white" /> : <Mic size={22} />}
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* feedback on the learner's messages (a modal below lg) */}
-        <aside className="hidden min-h-0 w-[340px] shrink-0 flex-col rounded-2xl border border-line/10 bg-surface lg:flex">
-          {userCount === 0 ? <FeedbackEmpty /> : panel}
-        </aside>
-      </main>
-
-      {infoOpen && (
-        <Modal label={`About ${name}`} onClose={() => setInfoOpen(false)}>
-          <h2 className="text-lg font-semibold">{name}</h2>
-          <p className="mt-2 text-sm text-ink/90">{intro?.about ?? info?.about}</p>
+return (
+    <TalkScreen mode="characters" title="Characters" name={name}
+      avatar={portrait && <CharacterPortrait id={characterId} emoji={portrait.emoji} hue={portrait.hue} cover={info?.cover} emojiClass="text-lg !pt-0" />}
+      onClose={close} sound={prefs.autoplay} onSound={() => { updatePrefs({ autoplay: !prefs.autoplay }); cancelSpeech(); setSpeaking(null); }}
+      menu={(
+        <>
+          <Switch label="Slow speech" on={prefs.slow} onChange={(slow) => updatePrefs({ slow })} />
+          <MenuItem icon={RotateCcw} title="Restart conversation" onClick={restart} disabled={!intro} />
+          <MenuItem icon={LayoutGrid} title="Change character" onClick={close} />
+        </>
+      )}
+      info={{ label: `About ${name}`, body: (
+        <>
+          <h2 className="pr-10 text-2xl font-extrabold">{name}</h2>
+          <p className="mt-3 leading-relaxed">{intro?.about ?? info?.about}</p>
           <p className="mt-4 text-sm text-muted">{name} is an AI playing this role, so the stories and opinions are made up for practice.</p>
-          <p className="mt-2 text-xs text-muted">{progress.language} · {progress.level} · Feedback in {progress.nativeLanguage}</p>
-        </Modal>
-      )}
-      {feedbackOpen && (
-        <Modal label="Message feedback" onClose={() => setFeedbackOpen(false)} wide>
-          <h2 className="text-lg font-semibold">Message feedback</h2>
-          <div className="mt-3 flex max-h-[65vh] min-h-[200px] flex-col">{userCount === 0 ? <FeedbackEmpty /> : panel}</div>
-        </Modal>
-      )}
-    </div>
+          <p className="mt-4 text-sm text-muted">{progress.language}, {progress.level}. Feedback in {progress.nativeLanguage}.</p>
+        </>
+      ) }}
+      loading={intro ? null : `${name} is getting ready…`} loadError={loadError} onReload={() => load()}
+      msgs={msgs} reviews={reviews} tr={tr} speaking={speaking} lang={lang} language={progress.language} nativeLanguage={progress.nativeLanguage} noVoice={noVoice}
+      onSpeak={speakText} onTranslate={toggleTranslate} onRetryReview={(i) => review(i, msgs[i].content)}
+      busy={busy} error={error} text={text} onText={setText} onSend={send} listening={listening} onListen={listen} />
   );
 }

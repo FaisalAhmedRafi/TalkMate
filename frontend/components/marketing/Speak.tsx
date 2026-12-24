@@ -23,7 +23,7 @@ function useSay(text: string, language: string) {
 
 const BARS = [0.4, 0.8, 0.55, 1, 0.45];
 
-function Bars() {
+export function Bars() {
   return <span className="eq" aria-hidden="true">{BARS.map((h, i) => <i key={i} style={{ "--h": h, "--n": i } as React.CSSProperties} />)}</span>;
 }
 

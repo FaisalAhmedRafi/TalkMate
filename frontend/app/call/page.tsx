@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, History, Info, Languages, Loader2, MessageSquare, Mic, MoreVertical, PhoneCall, RotateCw, Settings, Sparkles, Speech, Square, UserRound, X } from "lucide-react";
+import { History, Info, Languages, MessageSquareText, MoreVertical, PhoneCall, RotateCw, Settings, Sparkles, Speech, UserRound, X, type LucideIcon } from "lucide-react";
 import { ErrorText, Modal } from "@/components/Modal";
-import { Logo } from "@/components/sentence/SentenceShell";
 import { useCall } from "@/components/call/CallProvider";
-import { CallHistoryModal, CallSettings, NewCallConfirm } from "@/components/call/CallDialogs";
-import { TutorPicker } from "@/components/chat/ChatDialogs";
+import { ConfirmNew, HistoryDialog, TalkSettings, TutorPicker } from "@/components/mode/Dialogs";
+import { FeedbackEmpty, FeedbackList, type Review as ReviewOf } from "@/components/mode/Feedback";
+import { toneOf } from "@/components/mode/ModeShell";
+import { Drop, LoadFailed, MAIN_BTN, MicButton, NoVoice, Preparing, QUIET_BTN, ROUND_DARK } from "@/components/mode/parts";
+import { MenuItem } from "@/components/mode/TalkScreen";
 import { api, type CallAdvanced, type CallFeedback, type CallSaved, type Msg } from "@/lib/api";
 import { DEFAULT_CALL_PREFS, loadCallPrefs, saveCallPrefs, type CallPrefs } from "@/lib/call";
 import { SPEEDS, tutorImg } from "@/lib/chat";
@@ -14,7 +16,7 @@ import { SPEECH_LANG } from "@/lib/modes";
 import { cancelSpeech, createRecognition, hasVoiceFor, speak } from "@/lib/speech";
 
 // Reviews are keyed by the message's index in `msgs`
-type Review = { state: "loading" } | { state: "error"; error: string } | { state: "done"; data: CallFeedback };
+type Review = ReviewOf<CallFeedback>;
 type Adv = { state: "loading" } | { state: "error"; error: string } | { state: "done"; data: CallAdvanced };
 type Tr = { text?: string; loading?: boolean };
 type Dialog = null | "history" | "tutor" | "confirm" | "settings";
@@ -25,7 +27,15 @@ const fmt = (s: number) => {
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 };
 
-const ctrl = "flex h-11 w-11 items-center justify-center rounded-full text-ink/90 transition-colors hover:bg-white/10 disabled:opacity-40";
+/** One of the small controls beside the microphone, with its name under it. */
+function Control({ icon: Icon, name, label, on, onClick, disabled }: { icon: LucideIcon; name: string; label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={on} className="group flex w-14 flex-col items-center gap-1 text-xs font-semibold disabled:opacity-40 sm:w-16">
+      <span className={`grid h-12 w-12 place-items-center rounded-full transition-colors ${on ? "bg-mint text-canvas" : "bg-surface-2 group-hover:bg-surface-3"}`}><Icon size={20} aria-hidden="true" /></span>
+      {name}
+    </button>
+  );
+}
 const hasUser = (m: Msg[]) => m.some((x) => x.role === "user");
 
 // Call Mode: an audio-only phone call with an AI tutor. The right panel reviews what the learner said.
@@ -52,7 +62,6 @@ export default function CallPage() {
   const [captionOn, setCaptionOn] = useState(false); // the translate control: the tutor's last line + its translation
   const [noVoice, setNoVoice] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [infoOpen, setInfoOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -68,7 +77,6 @@ export default function CallPage() {
   const loadedLang = useRef<string | null>(null);
   const callStart = useRef(0);
   const recRef = useRef<any>(null);
-  const panelEnd = useRef<HTMLDivElement>(null);
 
   const updatePrefs = (patch: Partial<CallPrefs>) => setPrefs((p) => { const n = { ...p, ...patch }; saveCallPrefs(n); return n; });
 
@@ -156,8 +164,6 @@ export default function CallPage() {
     const t = setTimeout(() => { if (!switching.current) saveNow(); }, 800);
     return () => clearTimeout(t);
   }, [connected, busy, msgs, reviews, tr, tutor, saveNow]);
-
-  useEffect(() => { panelEnd.current?.scrollIntoView({ behavior: "smooth" }); }, [reviews, heard, listening]);
 
   // warn when the browser has no voice for this language
   useEffect(() => {
@@ -285,11 +291,11 @@ export default function CallPage() {
   };
 
   const newCall = () => {
-    setDialog(null); setMenuOpen(false);
+    setDialog(null);
     return swap(() => connect()); // the old call goes to the history
   };
   // a call where nothing was said has nothing to keep, so no question is asked
-  const requestNewCall = () => { setMenuOpen(false); if (hasUser(msgs)) setDialog("confirm"); else newCall(); };
+  const requestNewCall = () => { if (hasUser(msgs)) setDialog("confirm"); else newCall(); };
 
   const openHistory = (id: string) => {
     setDialog(null);
@@ -324,175 +330,111 @@ export default function CallPage() {
   const captionVisible = (captionOn || !voiceOn) && lastTutor >= 0;
   const status = !connected ? "Connecting…" : listening ? "Listening…" : busy ? `${tutor} is thinking…` : null;
 
-  const panel = (
-    <ReviewList msgs={msgs} reviews={reviews} hearing={hearing} lang={lang}
-      onSpeak={(i, t) => { setHearing(`r${i}`); speak(t, lang, SPEEDS[prefs.speed], () => setHearing((c) => (c === `r${i}` ? null : c))); }}
-      onRetry={(i) => review(i, msgs[i].content)} />
-  );
-  const live = listening && (
-    <div className="mx-4 mb-4 rounded-xl border border-dashed border-line/15 bg-black/40 px-4 py-4 text-sm font-semibold text-muted" lang={lang}>
-      {heard || "Listening…"}
-    </div>
-  );
+  const feedback = userCount === 0 && !listening
+    ? <FeedbackEmpty title="Get feedback on what you say" text="Tap the mic and speak. The AI checks each thing you say and shows you how to say it better." />
+    : (
+      <FeedbackList msgs={msgs} reviews={reviews} speaking={hearing} lang={lang} nativeLanguage={progress.nativeLanguage} live={listening ? heard || "Listening…" : null}
+        onSpeak={(id, t) => { setHearing(id); speak(t, lang, SPEEDS[prefs.speed], () => setHearing((c) => (c === id ? null : c))); }}
+        onRetry={(i) => review(i, msgs[i].content)} />
+    );
   const advancedButton = (
-    <div className="shrink-0 p-4 pt-2">
-      <button onClick={() => { advanced(); }} disabled={userCount === 0 || adv?.state === "loading"}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line/15 text-sm font-semibold text-brand-200 transition-colors hover:bg-white/5 disabled:opacity-40">
-        <Sparkles size={16} /> Advanced feedback
-      </button>
-    </div>
+    <button onClick={() => { setFeedbackOpen(false); advanced(); }} disabled={userCount === 0 || adv?.state === "loading"} className={`${QUIET_BTN} w-full`}>
+      <Sparkles size={18} aria-hidden="true" /> Advanced feedback
+    </button>
   );
 
-  const menuItem = "flex w-full items-start gap-5 px-6 py-5 text-left transition-colors hover:bg-white/5";
-  const items = [
-    { icon: PhoneCall, title: "Start a new call", sub: "End the current call and start a new one.", act: requestNewCall, accent: false, small: false },
-    { icon: History, title: "See call history", sub: "You can view and manage your previous calls.", act: () => { setMenuOpen(false); setDialog("history"); }, accent: false, small: false },
-    { icon: UserRound, title: "Change AI tutor", sub: "You can pick a different personal AI tutor.", act: () => { setMenuOpen(false); setDialog("tutor"); }, accent: true, small: false },
-    { icon: Settings, title: "Settings", sub: "Manage your call settings.", act: () => { setMenuOpen(false); setDialog("settings"); }, accent: false, small: false },
-    // the feedback panel is a side column from lg up; below that it opens from here
-    { icon: MessageSquare, title: "Message feedback", sub: "See how your last sentences can be improved.", act: () => { setMenuOpen(false); setFeedbackOpen(true); }, accent: false, small: true },
-  ];
+return (
+    <div className="mx-auto flex h-dvh max-w-[1400px] gap-4 bg-canvas p-2 text-ink sm:p-4">
+      {/* the call */}
+      <section className={`bubble tail-bl flex min-h-0 min-w-0 flex-1 flex-col ${toneOf("call")}`}>
+        <header className="flex shrink-0 items-center gap-2 p-2.5 sm:gap-3 sm:p-4">
+          <button onClick={close} aria-label="Close" className={ROUND_DARK}><X size={20} aria-hidden="true" /></button>
+          <h1 className="min-w-0 flex-1 truncate font-display text-lg font-extrabold sm:text-xl">Call Mode</h1>
+          <button onClick={() => setInfoOpen(true)} aria-label="About Call Mode" className={ROUND_DARK}><Info size={20} aria-hidden="true" /></button>
+          <Drop dark label="More options" icon={<MoreVertical size={20} aria-hidden="true" />}>
+            <MenuItem className="lg:hidden" icon={MessageSquareText} title="Message feedback" sub="How to say it better" onClick={() => setFeedbackOpen(true)} />
+            <MenuItem icon={PhoneCall} title="Start a new call" sub="This one goes to your history" onClick={requestNewCall} />
+            <MenuItem icon={History} title="See call history" sub="Open or delete earlier calls" onClick={() => setDialog("history")} />
+            <MenuItem icon={UserRound} title="Change AI tutor" sub="Emma, Kai, Nina or Niko" onClick={() => setDialog("tutor")} />
+            <MenuItem icon={Settings} title="Settings" sub="Language and voice speed" onClick={() => setDialog("settings")} />
+          </Drop>
+        </header>
 
-  return (
-    <div className="flex h-dvh flex-col bg-canvas">
-      <header className="relative flex shrink-0 items-center justify-between border-b border-line/5 bg-surface px-5 py-4">
-        <Logo />
-        <h1 className="absolute left-1/2 -translate-x-1/2 text-base font-semibold">Call Mode</h1>
-        <button onClick={close} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line/10 hover:bg-white/5"><X size={16} /></button>
-      </header>
-
-      <main className="mx-auto flex min-h-0 w-full max-w-[1180px] flex-1 gap-6 px-4 py-6 sm:px-6">
-        {/* the call */}
-        <section className="relative flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-line/10 bg-surface">
-          <div className="relative mx-5 flex shrink-0 items-center justify-between border-b border-line/5 py-4">
-            <div className="flex items-center gap-3">
-              <div className="relative">
+        <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 text-center">
+          {loadError ? <div className="m-auto rounded-3xl bg-canvas p-5 text-ink"><LoadFailed text={loadError} onRetry={connect} onBack={close} /></div> : (
+            <div className={`m-auto flex w-full flex-col items-center ${captionVisible ? "py-6" : "py-10"}`}>
+              <div className={`relative ${captionVisible ? "h-20 w-20 sm:h-36 sm:w-36" : "h-40 w-40 sm:h-52 sm:w-52"} ${speaking ? "speaking" : ""}`}>
+                <span aria-hidden="true" className="halo absolute inset-0">{[1, 2, 3].map((n) => <i key={n} style={{ "--n": n } as React.CSSProperties} />)}</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={tutorImg(tutor)} alt="" className="h-10 w-10 rounded-full bg-ink object-cover" />
-                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface bg-success" />
+                <img src={tutorImg(tutor)} alt={tutor} className="relative h-full w-full rounded-full border-4 border-canvas bg-canvas object-cover" />
               </div>
-              <span className="text-sm font-semibold">{tutor}</span>
-            </div>
-            <button onClick={() => setMenuOpen((o) => !o)} aria-label={menuOpen ? "Close menu" : "More options"} aria-expanded={menuOpen} className="relative z-30 text-ink hover:text-ink">
-              {menuOpen ? <X size={22} /> : <MoreVertical size={22} />}
-            </button>
-            {menuOpen && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
-                <div className="absolute -right-2 top-0 z-20 w-[min(430px,calc(100vw-48px))] overflow-hidden rounded-2xl border border-line/10 bg-surface-2 pt-12 shadow-2xl">
-                  <ul className="divide-y divide-white/10">
-                    {items.map(({ icon: Icon, title, sub, act, accent, small }) => (
-                      <li key={title} className={small ? "lg:hidden" : ""}>
-                        <button onClick={act} className={`${menuItem} group hover:text-brand-300`}>
-                          <Icon size={24} className="mt-1 shrink-0" />
-                          <span>
-                            <span className="block text-lg font-semibold">{title}</span>
-                            <span className="mt-1 block text-sm text-muted group-hover:text-brand-300">{sub}</span>
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+              <p className={`font-display text-4xl font-extrabold leading-none sm:mt-14 sm:text-5xl ${captionVisible ? "mt-8" : "mt-14"}`}>{tutor}</p>
+              <p className="mt-2 text-xl font-bold tabular-nums sm:mt-3">{fmt(seconds)}</p>
+              <p className="mt-1 min-h-6 font-semibold" role="status">{status}</p>
+              {captionVisible && (
+                <div className="pop bubble tail-tl mt-5 w-full max-w-lg bg-canvas px-5 py-4 text-left leading-relaxed text-ink">
+                  <p lang={lang} dir="auto" className="whitespace-pre-wrap text-lg font-medium">{msgs[lastTutor].content}</p>
+                  {captionOn && <p className="mt-2 text-muted">{tr[lastTutor]?.text ?? "Translating…"}</p>}
                 </div>
-              </>
-            )}
-          </div>
-
-          <button onClick={() => setInfoOpen(true)} aria-label="About Call Mode"
-            className="absolute right-5 top-[76px] flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 text-ink hover:bg-amber-400">
-            <Info size={14} />
-          </button>
-
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center">
-            {loadError ? (
-              <div className="py-10">
-                <ErrorText text={loadError} />
-                <div className="mt-4 flex justify-center gap-3">
-                  <button onClick={connect} className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold hover:bg-brand-500">Try again</button>
-                  <button onClick={close} className="rounded-full bg-white/10 px-5 py-2 text-sm font-semibold">Back</button>
-                </div>
-              </div>
-            ) : (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={tutorImg(tutor)} alt={tutor} className={`h-32 w-32 rounded-full bg-ink object-cover ${speaking ? "ring-4 ring-brand-500/60 ring-offset-4 ring-offset-surface" : ""}`} />
-                <p className="mt-5 text-xl font-semibold">{tutor}</p>
-                <p className="mt-1 text-sm font-semibold tabular-nums">{fmt(seconds)}</p>
-                <p className="mt-2 h-5 text-xs text-muted" aria-live="polite">
-                  {status && <span className="inline-flex items-center gap-1.5">{!listening && <Loader2 size={12} className="animate-spin" />}{status}</span>}
-                </p>
-                {captionVisible && (
-                  <div className="mt-4 max-w-md rounded-xl bg-white/5 px-4 py-3 text-left text-sm leading-relaxed">
-                    <p className="whitespace-pre-wrap font-medium" lang={lang}>{msgs[lastTutor].content}</p>
-                    {captionOn && (
-                      <p className="mt-2 border-t border-line/10 pt-2 text-xs text-muted">
-                        {tr[lastTutor]?.text ?? <span className="inline-flex items-center gap-2"><Loader2 size={12} className="animate-spin" /> Translating…</span>}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          <div className="shrink-0 px-5 pb-6">
-            {noVoice && <p className="mx-auto mb-3 max-w-md rounded-lg bg-amber-500/15 px-3 py-2 text-center text-sm text-amber-200">Your browser has no {progress.language} voice installed, so {tutor} may not be heard.</p>}
-            {error && <div className="mx-auto max-w-md"><ErrorText text={error} /></div>}
-            <div className="mt-4 flex justify-center">
-              <div className="flex items-center gap-2 rounded-2xl border border-line/10 bg-canvas p-2">
-                <button onClick={toggleVoice} aria-pressed={voiceOn} aria-label={voiceOn ? `Turn off ${tutor}'s voice` : `Turn on ${tutor}'s voice`}
-                  className={`${ctrl} ${voiceOn ? "bg-white/15" : ""}`}><Speech size={18} /></button>
-                <button onClick={() => setCaptionOn((v) => !v)} aria-pressed={captionOn} disabled={!connected} aria-label={`Show ${tutor}'s words with a translation`}
-                  className={`${ctrl} ${captionOn ? "bg-white/15" : ""}`}><Languages size={18} /></button>
-                <button onClick={replay} disabled={lastTutor < 0} aria-label={`Hear ${tutor}'s last line again`}
-                  className={`${ctrl} ${speaking ? "animate-pulse" : ""}`}><RotateCw size={18} /></button>
-                <button onClick={listen} disabled={busy || !connected} aria-label={listening ? "Stop recording" : "Speak"}
-                  className={`flex h-12 w-12 items-center justify-center rounded-full text-ink transition-colors disabled:opacity-50 ${listening ? "animate-pulse bg-danger" : "bg-brand-600 hover:bg-brand-500"}`}>
-                  {listening ? <Square size={16} fill="white" /> : <Mic size={20} />}
-                </button>
-              </div>
+              )}
             </div>
+          )}
+        </div>
+
+        <div className="shrink-0 px-3 pb-4 sm:pb-6">
+          {(noVoice || error) && (
+            <div className="mx-auto mb-3 max-w-lg rounded-3xl bg-canvas p-3 [&>p]:m-0 [&>p+p]:mt-2">
+              {noVoice && <NoVoice language={progress.language} />}
+              <ErrorText text={error} />
+            </div>
+          )}
+          <div className="mx-auto flex w-fit items-center gap-1 rounded-[2.5rem] bg-canvas py-3 pl-3 pr-4 text-ink sm:gap-2 sm:pl-5">
+            <Control icon={Speech} name="Voice" on={voiceOn} onClick={toggleVoice} label={voiceOn ? `Turn off ${tutor}'s voice` : `Turn on ${tutor}'s voice`} />
+            <Control icon={Languages} name="Translate" on={captionOn} disabled={!connected} onClick={() => setCaptionOn((v) => !v)} label={`Show ${tutor}'s words with a translation`} />
+            <Control icon={RotateCw} name="Replay" disabled={lastTutor < 0} onClick={replay} label={`Hear ${tutor}'s last line again`} />
+            <span className="w-1 sm:w-2" />
+            <MicButton state={listening ? "listening" : "idle"} disabled={(busy || !connected) && !listening} label={listening ? "Stop recording" : "Speak"} onClick={listen} />
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* what the learner said, with corrections (a modal below lg) */}
-        <aside className="hidden min-h-0 w-[330px] shrink-0 flex-col rounded-2xl border border-line/10 bg-surface lg:flex">
-          {userCount === 0 && !listening ? <FeedbackEmpty /> : <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{panel}{live}<div ref={panelEnd} /></div>}
-          {advancedButton}
-        </aside>
-      </main>
+      {/* what the learner said, with corrections (a pop-up below lg) */}
+      <aside aria-label="Message feedback" className="bubble tail-tr hidden min-h-0 w-[22rem] shrink-0 flex-col overflow-hidden bg-surface lg:flex xl:w-[25rem]">
+        {feedback}
+        <div className="shrink-0 p-3">{advancedButton}</div>
+      </aside>
 
-      {dialog === "history" && <CallHistoryModal onOpen={openHistory} onNew={() => { setDialog(null); requestNewCall(); }} onClose={() => setDialog(null)} />}
-      {dialog === "tutor" && <TutorPicker current={tutor} onSave={changeTutor} onClose={() => setDialog(null)} hint="Your personal AI tutor will appear in call mode." />}
-      {dialog === "confirm" && <NewCallConfirm onYes={newCall} onCancel={() => setDialog(null)} />}
-      {dialog === "settings" && <CallSettings progress={progress} prefs={prefs} onPrefs={updatePrefs} onSettings={changeSettings} onClose={() => setDialog(null)} />}
+      {dialog === "history" && (
+        <HistoryDialog what="call" load={() => api.call.history().then((r) => r.calls)} remove={api.call.remove} detail={(c) => fmt(c.seconds)}
+          onOpen={openHistory} onNew={() => { setDialog(null); requestNewCall(); }} onClose={() => setDialog(null)} />
+      )}
+      {dialog === "tutor" && <TutorPicker what="call" current={tutor} onSave={changeTutor} onClose={() => setDialog(null)} />}
+      {dialog === "confirm" && <ConfirmNew what="call" onYes={newCall} onCancel={() => setDialog(null)} />}
+      {dialog === "settings" && <TalkSettings progress={progress} speed={prefs.speed} onSpeed={(speed) => updatePrefs({ speed })} onSettings={changeSettings} onClose={() => setDialog(null)} />}
       {infoOpen && (
         <Modal label="About Call Mode" onClose={() => setInfoOpen(false)}>
-          <h2 className="text-lg font-semibold">Call Mode</h2>
-          <p className="mt-2 text-sm text-ink/90">An audio-only phone call with {tutor}, your {progress.language} teacher. Tap the mic, say something, tap it again (or just pause) and {tutor} answers out loud.</p>
-          <ul className="mt-3 space-y-1.5 text-sm text-muted">
-            <li>• The panel on the right shows what you said, with a correction when it can be better.</li>
-            <li>• Use the translate button to see {tutor}&apos;s words and their {progress.nativeLanguage} translation.</li>
-            <li>• The loop button plays {tutor}&apos;s last line again. Voice speed is in Settings (⋮ menu).</li>
-            <li>• The ⋮ menu also starts a new call, shows your call history and changes your AI tutor.</li>
-            <li>• Speech recognition works in Chrome and Edge.</li>
+          <h2 className="pr-10 text-2xl font-extrabold">Call Mode</h2>
+          <p className="mt-3 leading-relaxed">An audio-only phone call with {tutor}, your {progress.language} teacher. Tap the mic, say something, tap it again (or just pause) and {tutor} answers out loud.</p>
+          <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted">
+            <li>The feedback panel shows what you said, with a correction when it can be better.</li>
+            <li>Translate shows {tutor}&apos;s words and their {progress.nativeLanguage} translation.</li>
+            <li>Replay plays {tutor}&apos;s last line again. Voice speed is in Settings, in the menu.</li>
+            <li>The menu also starts a new call, shows your call history and changes your AI tutor.</li>
+            <li>Speech recognition works in Chrome and Edge.</li>
           </ul>
-          <p className="mt-3 text-xs text-muted">{progress.language} · {progress.level} · Feedback in {progress.nativeLanguage}</p>
+          <p className="mt-4 text-sm text-muted">{progress.language}, {progress.level}. Feedback in {progress.nativeLanguage}.</p>
         </Modal>
       )}
       {feedbackOpen && (
         <Modal label="Message feedback" onClose={() => setFeedbackOpen(false)} wide>
-          <h2 className="text-lg font-semibold">Message feedback</h2>
-          <div className="mt-3 flex max-h-[65vh] min-h-[200px] flex-col overflow-y-auto">{userCount === 0 ? <FeedbackEmpty /> : panel}</div>
-          <button onClick={() => { setFeedbackOpen(false); advanced(); }} disabled={userCount === 0}
-            className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line/15 text-sm font-semibold text-brand-200 hover:bg-white/5 disabled:opacity-40">
-            <Sparkles size={16} /> Advanced feedback
-          </button>
+          <h2 className="pr-10 text-2xl font-extrabold">Message feedback</h2>
+          <div className="-mx-3 my-2 flex max-h-[60vh] flex-col">{feedback}</div>
+          {advancedButton}
         </Modal>
       )}
       {adv && (
         <Modal label="Advanced feedback" onClose={() => setAdv(null)} wide>
-          <h2 className="text-lg font-semibold">Advanced feedback</h2>
+          <h2 className="pr-10 text-2xl font-extrabold">Advanced feedback</h2>
           <AdvancedBody adv={adv} lang={lang} onRetry={advanced} />
         </Modal>
       )}
@@ -500,118 +442,41 @@ export default function CallPage() {
   );
 }
 
-/** Shown until the learner has said something: what the panel will do. */
-function FeedbackEmpty() {
-  return (
-    <div className="m-auto flex flex-col items-center px-6 text-center">
-      <div className="flex items-center gap-3 rounded-xl border border-dashed border-line/15 px-5 py-3">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-green-600 text-ink"><Check size={14} strokeWidth={3} /></span>
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-ink"><X size={13} /></span>
-      </div>
-      <p className="mt-6 text-sm font-semibold">Get feedback on what you say</p>
-      <p className="mt-2 text-xs text-muted">Tap the mic and speak. AI will check each thing you say and show you how to say it better.</p>
-    </div>
-  );
-}
-
-/** One block per thing the learner said: the words, then the wrong and the corrected line and a short explanation. */
-function ReviewList({ msgs, reviews, hearing, lang, onSpeak, onRetry }: {
-  msgs: Msg[]; reviews: Record<number, Review>; hearing: string | null; lang: string;
-  onSpeak: (i: number, text: string) => void; onRetry: (i: number) => void;
-}) {
-  return (
-    <div className="space-y-6 p-4">
-      {msgs.map((m, i) => {
-        const r = reviews[i];
-        if (m.role !== "user" || !r) return null;
-        const d = r.state === "done" ? r.data : null;
-        const fixed = d && !d.correct && d.corrected ? d.corrected : null;
-        return (
-          <article key={i}>
-            <div className="rounded-xl border border-dashed border-line/15 bg-black/40 px-4 py-4 text-sm font-semibold" lang={lang}>{m.content}</div>
-            {r.state === "loading" && <p className="mt-4 flex items-center gap-2 text-xs text-muted"><Loader2 size={14} className="animate-spin" /> Checking…</p>}
-            {r.state === "error" && (
-              <div className="mt-4">
-                <p className="text-xs text-danger">{r.error}</p>
-                <button onClick={() => onRetry(i)} className="mt-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold hover:bg-white/20">Try again</button>
-              </div>
-            )}
-            {d && (
-              <>
-                {!d.correct && (
-                  <div className="mt-4 flex w-fit max-w-full items-start gap-2 rounded-md border border-line/10 bg-white/5 px-2.5 py-1 text-sm text-muted" lang={lang}>
-                    <X size={14} className="mt-1 shrink-0" strokeWidth={3} /> <span>{m.content}</span>
-                  </div>
-                )}
-                {fixed ? (
-                  <button onClick={() => onSpeak(i, fixed)} aria-label="Hear the corrected sentence"
-                    className={`mt-2 flex w-fit max-w-full items-start gap-2 rounded-md bg-green-600 px-2.5 py-1 text-left text-sm font-semibold ${hearing === `r${i}` ? "animate-pulse" : ""}`} lang={lang}>
-                    <Check size={14} className="mt-1 shrink-0" strokeWidth={3} /> <span>{fixed}</span>
-                  </button>
-                ) : d.correct ? (
-                  <div className="mt-4 flex w-fit max-w-full items-start gap-2 rounded-md bg-green-600 px-2.5 py-1 text-sm font-semibold" lang={lang}>
-                    <Check size={14} className="mt-1 shrink-0" strokeWidth={3} /> <span>{m.content}</span>
-                  </div>
-                ) : (
-                  <p className="mt-4 flex items-center gap-2 text-xs font-semibold text-amber-400"><AlertTriangle size={14} /> Can be improved</p>
-                )}
-                {d.explanation && <p className="mt-3 text-xs leading-relaxed text-ink/90">{d.explanation}</p>}
-              </>
-            )}
-          </article>
-        );
-      })}
-    </div>
-  );
-}
-
+/** The review of the whole call: what went well, what to fix, what to practise next. */
 function AdvancedBody({ adv, lang, onRetry }: { adv: Adv; lang: string; onRetry: () => void }) {
-  if (adv.state === "loading") {
-    return <p className="mt-6 flex items-center gap-2 py-6 text-sm text-muted"><Loader2 size={16} className="animate-spin" /> Reviewing your call…</p>;
-  }
-  if (adv.state === "error") {
-    return (
-      <div className="mt-3">
-        <ErrorText text={adv.error} />
-        <button onClick={onRetry} className="mt-4 rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold hover:bg-brand-500">Try again</button>
-      </div>
-    );
-  }
+  if (adv.state === "loading") return <div className="flex py-12"><Preparing text="Reviewing your call…" /></div>;
+  if (adv.state === "error") return <div className="mt-3"><ErrorText text={adv.error} /><button onClick={onRetry} className={`${MAIN_BTN} mt-5`}>Try again</button></div>;
   const d = adv.data;
-  const h = "mt-5 text-xs font-semibold uppercase tracking-wide text-muted";
+  const h = "mt-6 text-lg font-extrabold";
   return (
-    <div className="mt-2 text-sm">
-      <p className="leading-relaxed text-ink">{d.summary}</p>
+    <>
+      <p className="mt-3 leading-relaxed">{d.summary}</p>
       {d.strengths.length > 0 && (
-        <>
-          <h3 className={h}>What went well</h3>
-          <ul className="mt-2 space-y-1.5">
-            {d.strengths.map((s, i) => <li key={i} className="flex gap-2 text-ink/90"><Check size={14} className="mt-1 shrink-0 text-success" strokeWidth={3} /> {s}</li>)}
-          </ul>
-        </>
+        <div className="bubble tail-tl mt-5 bg-mint p-5 text-canvas">
+          <h3 className="text-lg font-extrabold">What went well</h3>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 font-medium leading-relaxed">{d.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
+        </div>
       )}
       {d.mistakes.length > 0 && (
         <>
           <h3 className={h}>To fix</h3>
-          <div className="mt-2 space-y-3">
+          <ul className="mt-3 space-y-3">
             {d.mistakes.map((m, i) => (
-              <div key={i} className="rounded-xl bg-surface-2 p-3">
-                <p className="flex items-start gap-2 text-muted" lang={lang}><X size={14} className="mt-1 shrink-0" strokeWidth={3} /> {m.original}</p>
-                <p className="mt-1 flex items-start gap-2 font-semibold text-success" lang={lang}><Check size={14} className="mt-1 shrink-0" strokeWidth={3} /> {m.corrected}</p>
-                {m.explanation && <p className="mt-2 text-xs text-muted">{m.explanation}</p>}
-              </div>
+              <li key={i} className="rounded-3xl rounded-tl-[0.3rem] bg-surface-2 p-4">
+                <p lang={lang} dir="auto" className="text-muted line-through decoration-danger decoration-2">{m.original}</p>
+                <p lang={lang} dir="auto" className="mt-1 text-lg font-bold leading-snug text-mint">{m.corrected}</p>
+                {m.explanation && <p className="mt-2 leading-relaxed">{m.explanation}</p>}
+              </li>
             ))}
-          </div>
+          </ul>
         </>
       )}
       {d.tips.length > 0 && (
         <>
           <h3 className={h}>Practise next</h3>
-          <ul className="mt-2 space-y-1.5">
-            {d.tips.map((t, i) => <li key={i} className="flex gap-2 text-ink/90"><Sparkles size={14} className="mt-1 shrink-0 text-brand-300" /> {t}</li>)}
-          </ul>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed">{d.tips.map((t, i) => <li key={i}>{t}</li>)}</ul>
         </>
       )}
-    </div>
+    </>
   );
 }

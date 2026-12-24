@@ -1,55 +1,40 @@
 "use client";
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { SentenceShell } from "@/components/sentence/SentenceShell";
+import { Cover, ModeHome, UnitCard } from "@/components/mode/ModeShell";
 import { usePhoto } from "@/components/photo/PhotoProvider";
-import { ErrorText } from "@/components/Modal";
 
-// Photo Mode home: units of 12 stars (2 rows of 6). Each star is one photo to describe.
+// Photo Mode home: every photo of a unit, six in a row, each with its star. The picture grows into its own page.
 export default function PhotoUnitsPage() {
-  const { units, unitsError, reloadUnits } = usePhoto();
-  const percent = units?.percent ?? 0;
+  const { units, unitsError, reloadUnits, progress } = usePhoto();
+  const next = units?.units.flatMap((u) => u.photos).find((p) => !p.passed);
 
   return (
-    <SentenceShell title="Photo Mode" backHref="/dashboard">
-      <p className="mt-3 text-[13px] text-ink/90">Describe a photo and receive contextual and grammatical feedback.</p>
-      <hr className="mt-4 border-line/10" />
-
-      <div className="mt-5 flex items-center gap-2" aria-label={`Course progress ${percent}%`}>
-        <span className="z-[1] rounded-full bg-white px-3 py-1.5 text-xs font-bold text-black">{percent}%</span>
-        <div className="-ml-4 h-1 flex-1 overflow-hidden rounded-full bg-brand-300/60">
-          <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${percent}%` }} />
-        </div>
-      </div>
-
-      <ErrorText text={unitsError} />
-      {unitsError && <button onClick={reloadUnits} className="mt-3 rounded-full bg-white/10 px-4 py-2 text-sm">Try again</button>}
-      {!units && !unitsError && <p className="mt-8 text-muted">Loading photos…</p>}
-
-      {units?.units.map((u) => {
-        const done = u.photos.filter((p) => p.passed).length;
-        return (
-          <section key={u.number} className="relative mt-9 rounded-2xl border border-brand-900/70 bg-surface p-3 pt-5" aria-label={`Unit ${u.number}`}>
-            <span className="absolute -top-3 left-5 rounded-full bg-brand-700 px-3 py-1 text-xs font-semibold">Unit {u.number}</span>
-            <span className="absolute -top-3 right-4 rounded-full border border-brand-900 bg-canvas px-2.5 py-0.5 text-xs font-bold">
-              {done}<span className="font-normal text-subtle">/{u.photos.length}</span>
-            </span>
-            {/* 6 stars per row, each tile the same size as a Word Mode tile (one sixth of the row) */}
-            <div className="grid justify-center gap-2" style={{ gridTemplateColumns: "repeat(6, calc((100% - 2.5rem) / 6))" }}>
+    <ModeHome mode="photo" progress={progress} lead="Describe a photo and get feedback on your words and grammar." done={units?.passed ?? 0} total={units?.total ?? 0} unit="photos"
+      next={next && { href: `/photo/${next.id}`, label: "Next photo" }} error={unitsError} onRetry={reloadUnits} loading={!units}>
+      <div className="space-y-3 sm:space-y-4">
+        {units?.units.map((u) => (
+          <UnitCard key={u.number} mode="photo" number={u.number} done={u.photos.filter((p) => p.passed).length} total={u.photos.length}>
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
               {u.photos.map((p, i) => (
-                <Link
-                  key={p.id}
-                  href={`/photo/${p.id}`}
-                  aria-label={`Photo ${i + 1} of unit ${u.number}${p.passed ? ", completed" : ""}`}
-                  className="flex aspect-[1/0.95] items-center justify-center rounded-xl border border-line/10 bg-surface transition-colors hover:bg-surface-2"
-                >
-                  <Star size={22} className={p.passed ? "fill-yellow-400 text-yellow-400" : "fill-brand-500/70 text-brand-400/70"} />
-                </Link>
+                <li key={p.id}>
+                  <Link href={`/photo/${p.id}`} aria-label={`Photo ${i + 1} of unit ${u.number}${p.passed ? ", completed" : ""}`} className="lift relative block aspect-square">
+                    <ViewTransition name={`photo-${p.id}`} share="morph" default="none">
+                      <span className={`absolute inset-0 block overflow-hidden rounded-3xl bg-surface-2 ${i % 2 ? "rounded-br-[0.3rem]" : "rounded-bl-[0.3rem]"}`}>
+                        <Cover src={p.image} seed={p.id} title="" mode="photo" size={32} />
+                      </span>
+                    </ViewTransition>
+                    <span className={`absolute right-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-full ${p.passed ? "bg-sun text-canvas" : "bg-canvas text-muted"}`}>
+                      <Star size={18} aria-hidden="true" className={p.passed ? "fill-canvas" : ""} />
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
-          </section>
-        );
-      })}
-    </SentenceShell>
+            </ul>
+          </UnitCard>
+        ))}
+      </div>
+    </ModeHome>
   );
 }
