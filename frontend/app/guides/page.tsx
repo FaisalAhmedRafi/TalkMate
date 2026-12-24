@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
-import { GuideLinks, SiteFooter, SiteHeader } from "@/components/marketing/Marketing";
+import { GuideLinks, SiteFooter, SiteHeader, StartBand, pageTitle } from "@/components/marketing/Marketing";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Language Speaking Guides";
@@ -25,10 +25,13 @@ export default function GuidesIndex() {
     <div className="min-h-screen bg-canvas text-ink">
       <JsonLd data={breadcrumb} />
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-5 py-12">
-        <h1 className="text-3xl font-bold sm:text-4xl">Language speaking guides</h1>
-        <p className="mt-3 max-w-2xl text-muted">{DESCRIPTION}</p>
-        <GuideLinks />
+      <main>
+        <div className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:pb-32 sm:pt-16">
+          <h1 className={`${pageTitle} !leading-[1.08]`}>Language <span className="said">speaking</span> guides</h1>
+          <p className="mt-6 max-w-[54ch] text-pretty text-lg leading-relaxed text-muted">{DESCRIPTION}</p>
+          <GuideLinks />
+        </div>
+        <StartBand title="Now try it out loud." text="Put a guide to work: have a conversation with an AI tutor that corrects every message. Chat Mode stays free." />
       </main>
       <SiteFooter />
     </div>

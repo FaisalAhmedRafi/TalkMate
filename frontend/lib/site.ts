@@ -15,13 +15,10 @@ function resolveSiteUrl(): string {
 }
 export const SITE_URL = resolveSiteUrl().replace(/\/+$/, "");
 
-<<<<<<< HEAD
 // Date the public pages last changed in a way worth telling search engines about (sitemap lastmod).
 // Bump it when you edit the public content; a date that changes on every build is ignored by Google.
-export const CONTENT_UPDATED = new Date("2026-11-24");
+export const CONTENT_UPDATED = new Date("2026-12-24");
 
-=======
->>>>>>> ed4a835333706e874657e00e76d8f33995f28349
 export const SUPPORT_EMAIL = "talkmate@edsol.academy"; // the Hostinger mailbox (also the sender of verification and reset emails)
 
 // Pages that must never appear in search results (they need a login or are forms).

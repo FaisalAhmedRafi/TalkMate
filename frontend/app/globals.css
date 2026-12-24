@@ -29,6 +29,12 @@
   --success: 52 199 133;
   --warning: 246 185 76;
   --danger: 244 98 112;
+  /* Vivid blocks on the public site; text on them is --canvas. */
+  --coral: 255 112 92;
+  --sun: 255 206 64;
+  --mint: 72 222 168;
+  --azure: 88 190 255;
+  --blush: 255 140 198;
 }
 
 @layer base {
@@ -46,6 +52,87 @@
   /* The one card surface: hairline border, no loud shadow. */
   .card { @apply rounded-card border border-line/[0.07] bg-surface; }
   .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-subtle; }
+}
+
+/* Public site (home, /learn, /guides): vivid blocks in speech-bubble shapes. Motion is opt-in: without it everything is simply shown. */
+@layer components {
+  .bubble { border-radius: clamp(1.25rem, 0.9rem + 1vw, 2rem); }
+  .tail-tl { border-top-left-radius: 0.3rem; }
+  .tail-tr { border-top-right-radius: 0.3rem; }
+  .tail-bl { border-bottom-left-radius: 0.3rem; }
+  .tail-br { border-bottom-right-radius: 0.3rem; }
+
+  /* A few words of a heading inside a speech bubble. */
+  .said {
+    display: inline-block; padding: 0.02em 0.2em 0.17em; margin: 0.2em 0.04em 0.06em; line-height: 1; transform: rotate(-1.5deg);
+    border-radius: 0.32em 0.32em 0.32em 0.06em; background: rgb(var(--sun)); color: rgb(var(--canvas));
+  }
+
+  /* Sound bars on the "tap to hear" bubbles. */
+  .eq { display: inline-flex; align-items: center; gap: 3px; height: 1.125rem; }
+  .eq > i { width: 3px; height: 100%; border-radius: 9999px; background: currentColor; transform: scaleY(var(--h)); }
+
+  .site-menu:popover-open { display: block; }
+  .site-menu::backdrop { background: rgb(var(--canvas) / 0.6); }
+
+  @media (min-width: 1024px) and (min-height: 700px) {
+    /* The three steps pile up on each other while scrolling. */
+    .stack > li { position: sticky; top: calc(5.5rem + var(--i) * 1.25rem); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pop { animation: pop 0.7s cubic-bezier(0.34, 1.5, 0.64, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+    .said { animation: say 0.6s cubic-bezier(0.34, 1.5, 0.64, 1) 0.15s backwards; transform-origin: 0 100%; }
+    .lift { transition: transform 0.35s cubic-bezier(0.34, 1.5, 0.64, 1), background-color 0.2s, color 0.2s, border-color 0.2s; }
+    .lift:hover { transform: translateY(-3px); }
+    .lift:active { transform: scale(0.97); transition-duration: 0.1s; }
+    .zoom { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+    a:hover .zoom, a:focus-visible .zoom { transform: scale(1.07); }
+    .swell { transition: transform 0.4s cubic-bezier(0.34, 1.5, 0.64, 1); transform-origin: 0 100%; }
+    a:hover .swell, a:focus-visible .swell { transform: scale(1.09); }
+    .speaking .eq > i { animation: eq 0.45s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -0.13s); }
+
+    .site-menu { transition: opacity 0.2s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), display 0.3s allow-discrete, overlay 0.3s allow-discrete; opacity: 0; transform: translateY(-0.5rem) scale(0.97); transform-origin: 100% 0; }
+    .site-menu:popover-open { opacity: 1; transform: none; }
+    @starting-style { .site-menu:popover-open { opacity: 0; transform: translateY(-0.5rem) scale(0.97); } }
+
+    @supports (interpolate-size: allow-keywords) {
+      .faq { interpolate-size: allow-keywords; }
+      .faq::details-content { block-size: 0; overflow: clip; transition: block-size 0.35s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.35s allow-discrete; }
+      .faq[open]::details-content { block-size: auto; }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .drift { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0px 100vh; }
+      .ribbon { animation: ribbon linear both; animation-timeline: view(); }
+      .reveal { animation: reveal linear backwards; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+      .wave-bar { animation: wave linear backwards; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+
+      @media (min-width: 1024px) and (min-height: 700px) {
+        .stack { view-timeline: --stack; }
+        .stack > li > * {
+          transform-origin: 50% 0; animation: tuck linear forwards; animation-timeline: --stack;
+          animation-range: exit-crossing calc(var(--i) / 3 * 100%) exit-crossing calc((var(--i) + 1) / 3 * 100%);
+        }
+      }
+    }
+  }
+  /* Entrances move and scale but never fade, so nothing stays hidden if an animation cannot run. */
+  @keyframes pop { from { transform: translateY(1.5rem) scale(0.7); } }
+  @keyframes say { from { transform: rotate(-9deg) scale(0.4); } }
+  @keyframes reveal { from { transform: translateY(3rem) scale(0.93); } }
+  @keyframes drift { to { transform: translateY(var(--drift)); } }
+  @keyframes ribbon { from { transform: translateX(-2%); } to { transform: translateX(-28%); } }
+  @keyframes tuck { to { transform: scale(calc(1 - (2 - var(--i)) * 0.045)); } }
+  @keyframes wave { from { transform: scaleY(0.12); } }
+  @keyframes eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+}
+
+/* A language photo grows into the header of its own page (React <ViewTransition>). */
+::view-transition-group(.morph) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(.morph), ::view-transition-new(.morph) { width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

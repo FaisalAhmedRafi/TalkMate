@@ -1,8 +1,11 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
-import { GuideLinks, LanguageLinks, SiteFooter, SiteHeader, btnPrimary } from "@/components/marketing/Marketing";
+import { GuideBand, LanguageLinks, SiteFooter, SiteHeader, StartBand } from "@/components/marketing/Marketing";
+import { TONE, guideLook } from "@/components/marketing/tones";
 import { GUIDES, guideBySlug } from "@/lib/guides";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -42,36 +45,48 @@ export default async function GuidePage({ params }: Props) {
     publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/logo-mark.png` } },
   };
 
+  const look = guideLook(g.slug);
+
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <JsonLd data={[breadcrumb, article]} />
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-5 py-12">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
-          <Link href="/" className="hover:text-ink">Home</Link> / <Link href="/guides" className="hover:text-ink">Guides</Link>
-        </nav>
-        <article>
-          <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">{g.title}</h1>
-          <p className="mt-2 text-sm text-subtle">Updated <time dateTime={g.updated}>{new Date(g.updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></p>
-          <p className="mt-6 text-lg leading-relaxed text-muted">{g.intro}</p>
-          {g.sections.map((s) => (
-            <section key={s.heading}>
-              <h2 className="mt-10 text-2xl font-bold">{s.heading}</h2>
-              {s.paragraphs.map((t) => <p key={t} className="mt-3 leading-relaxed text-muted">{t}</p>)}
-            </section>
-          ))}
+      <main>
+        <article className="mx-auto max-w-6xl px-5 pt-6 sm:pt-10">
+          <div className={`bubble tail-bl grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10 ${TONE[look.tone]}`}>
+            <div className="px-2 pt-3 sm:px-4 lg:py-8">
+              <nav aria-label="Breadcrumb" className="text-sm font-medium">
+                <Link href="/" className="inline-block py-1.5 underline underline-offset-4 hover:no-underline focus-visible:outline-canvas">Home</Link> / <Link href="/guides" className="inline-block py-1.5 underline underline-offset-4 hover:no-underline focus-visible:outline-canvas">Guides</Link>
+              </nav>
+              <h1 className="mt-5 text-balance font-display text-[clamp(2rem,1.1rem+3vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.03em]">{g.title}</h1>
+              <p className="mt-5 font-medium">Updated <time dateTime={g.updated}>{new Date(g.updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></p>
+            </div>
+            <ViewTransition name={`guide-${g.slug}`} share="morph" default="none">
+              <div className="bubble tail-br relative aspect-[16/10] overflow-hidden lg:aspect-[5/4]">
+                <Image src={look.img} alt={look.alt} fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 32rem, 100vw" className="object-cover object-[50%_30%]" />
+              </div>
+            </ViewTransition>
+          </div>
+
+          <div className="mx-auto max-w-[42rem] pt-12 sm:pt-16">
+            <p className="text-pretty text-xl font-medium leading-relaxed sm:text-[1.375rem]">{g.intro}</p>
+            {g.sections.map((s) => (
+              <section key={s.heading}>
+                <h2 className="mt-14 text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{s.heading}</h2>
+                {s.paragraphs.map((t) => <p key={t} className="mt-4 text-pretty text-lg leading-relaxed text-muted">{t}</p>)}
+              </section>
+            ))}
+          </div>
         </article>
 
-        <div className="mt-14 rounded-card border border-brand-400/20 bg-surface p-6">
-          <h2 className="text-xl font-bold">Practise speaking with TalkMate</h2>
-          <p className="mt-2 text-muted">Chat with an AI tutor that corrects every message and rates your pronunciation. Chat Mode is free.</p>
-          <Link href="/login" className={`${btnPrimary} mt-5`}>Start practising free</Link>
-        </div>
+        <GuideBand title="More guides" exclude={g.slug} />
 
-        <h2 className="mt-14 text-2xl font-bold">More guides</h2>
-        <GuideLinks exclude={g.slug} />
-        <h2 className="mt-14 text-2xl font-bold">Choose a language</h2>
-        <LanguageLinks />
+        <StartBand title="Practise speaking with TalkMate." text="Chat with an AI tutor that corrects every message and rates your pronunciation. Chat Mode is free." browse={false} />
+
+        <section className="mx-auto max-w-6xl px-5 pt-20 sm:pt-28" aria-labelledby="choose">
+          <h2 id="choose" className="font-display text-2xl font-bold sm:text-3xl">Choose a language</h2>
+          <LanguageLinks />
+        </section>
       </main>
       <SiteFooter />
     </div>

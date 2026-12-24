@@ -23,6 +23,7 @@ export default {
         success: v("success"),
         warning: v("warning"),
         danger: v("danger"),
+        coral: v("coral"), sun: v("sun"), mint: v("mint"), azure: v("azure"), blush: v("blush"), // public site blocks
       },
       fontFamily: {
         sans: ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],

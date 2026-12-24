@@ -1,10 +1,16 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
-import { FaqList, GuideLinks, LanguageLinks, SiteFooter, SiteHeader, btnPrimary, faqJsonLd, type Faq } from "@/components/marketing/Marketing";
+import { FaqList, GuideBand, LanguageLinks, SiteFooter, SiteHeader, StartBand, btnPrimary, faqJsonLd, pageTitle, sectionTitle, type Faq } from "@/components/marketing/Marketing";
+import { SpeakButton, SpeakTile } from "@/components/marketing/Speak";
+import { LANGUAGE_LOOK, TONE, helloIn, type Tone } from "@/components/marketing/tones";
 import { LANGUAGE_PAGES, languageBySlug } from "@/lib/languages";
 import { CONTENT_UPDATED, SITE_URL } from "@/lib/site";
+
+const TIP_TONES: Tone[] = ["violet", "mint", "sun"];
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LANGUAGE_PAGES.map((l) => ({ language: l.slug }));
@@ -48,101 +54,111 @@ export default async function LanguagePage({ params }: Props) {
     inLanguage: "en", about: { "@type": "Thing", name: `${l.name} language` },
     dateModified: CONTENT_UPDATED.toISOString().slice(0, 10),
   };
-  const showRoman = !english && l.phrases.some((p) => p.roman);
+  const look = LANGUAGE_LOOK[l.slug];
+  const wrap = "mx-auto max-w-6xl px-5";
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-<<<<<<< HEAD
       <JsonLd data={[breadcrumb, page, faqJsonLd(faq)]} />
-=======
-      <JsonLd data={[breadcrumb, faqJsonLd(faq)]} />
->>>>>>> ed4a835333706e874657e00e76d8f33995f28349
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-5 py-12">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
-          <Link href="/" className="hover:text-ink">Home</Link> / <Link href="/learn" className="hover:text-ink">Languages</Link> / <span className="text-ink/90">{l.name}</span>
-        </nav>
-        <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">Learn {l.name} online with an AI tutor</h1>
-        <p className="mt-4 text-lg text-muted">{l.intro}</p>
-        <p className="mt-3 text-muted">
-<<<<<<< HEAD
-          With TalkMate you practise {l.name} (<span lang={l.code}>{l.native}</span>) by talking, not just reading: your AI tutor answers in {l.name}, corrects your
-=======
-          With TalkMate you practise {l.name} (<span lang={langCode(l.slug)}>{l.native}</span>) by talking, not just reading: your AI tutor answers in {l.name}, corrects your
->>>>>>> ed4a835333706e874657e00e76d8f33995f28349
-          mistakes and explains them in the language you already speak.
-        </p>
-        <Link href="/login" className={`${btnPrimary} mt-6`}>Start learning {l.name} free</Link>
-
-<<<<<<< HEAD
-        <h2 className="mt-14 text-2xl font-bold">{l.name} at a glance</h2>
-        <dl className="mt-4 divide-y divide-line/10 overflow-hidden rounded-xl border border-line/10 bg-surface text-sm">
-          {[["Writing system", l.glance.script], ["Direction", l.glance.direction], ["Typical word order", l.glance.order]].map(([k, v]) => (
-            <div key={k} className="grid gap-1 px-4 py-3 sm:grid-cols-[11rem_1fr]">
-              <dt className="text-muted">{k}</dt>
-              <dd className="font-medium">{v}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <h2 className="mt-14 text-2xl font-bold">{english ? "Useful English phrases" : `Everyday ${l.name} phrases`}</h2>
-=======
-        <h2 className="mt-14 text-2xl font-bold">Starter {english ? "phrases" : `${l.name} phrases`}</h2>
->>>>>>> ed4a835333706e874657e00e76d8f33995f28349
-        <div className="mt-4 overflow-x-auto rounded-xl border border-line/10">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-surface text-muted">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">{english ? "Situation" : "In English"}</th>
-                <th scope="col" className="px-4 py-3 font-medium">{l.name}</th>
-                {showRoman && <th scope="col" className="px-4 py-3 font-medium">Pronunciation</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {l.phrases.map((p) => (
-                <tr key={p.meaning} className="border-t border-line/10">
-                  <td className="px-4 py-3 text-muted">{p.meaning}</td>
-<<<<<<< HEAD
-                  <td className="px-4 py-3 font-medium" lang={l.code}>{p.text}</td>
-                  {showRoman && <td className="px-4 py-3 text-muted">{p.roman ?? ""}</td>}
-=======
-                  <td className="px-4 py-3 font-medium" lang={english ? "en" : langCode(l.slug)}>{p.text}</td>
-                  {!english && l.phrases.some((q) => q.roman) && <td className="px-4 py-3 text-muted">{p.roman ?? ""}</td>}
->>>>>>> ed4a835333706e874657e00e76d8f33995f28349
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <main>
+        <div className={`${wrap} grid gap-10 pt-6 sm:pt-10 lg:grid-cols-[1.08fr_1fr] lg:gap-14`}>
+          <div className="lg:self-center lg:py-8">
+            <nav aria-label="Breadcrumb" className="text-sm text-muted">
+              <Link href="/" className="inline-block py-1.5 underline-offset-4 hover:text-ink hover:underline">Home</Link> / <Link href="/learn" className="inline-block py-1.5 underline-offset-4 hover:text-ink hover:underline">Languages</Link> / <span className="text-ink">{l.name}</span>
+            </nav>
+            <h1 className={`${pageTitle} mt-5 !leading-[1.08]`}>Learn <span className="said">{l.name}</span> online with an AI tutor</h1>
+            <p className="mt-6 max-w-[52ch] text-pretty text-lg leading-relaxed text-muted">{l.intro}</p>
+            <p className="mt-4 max-w-[52ch] text-pretty text-lg leading-relaxed text-muted">
+              With TalkMate you practise {l.name}{!english && <> (<span lang={l.code}>{l.native}</span>)</>} by talking, not just reading: your AI tutor answers in {l.name}, corrects your
+              mistakes and explains them in the language you already speak.
+            </p>
+            <Link href="/login" className={`${btnPrimary} mt-8`}>Start learning {l.name} free</Link>
+          </div>
+          <div className="relative aspect-[5/4] sm:aspect-[16/10] lg:aspect-auto lg:h-[36rem]">
+            <ViewTransition name={`language-${l.slug}`} share="morph" default="none">
+              <div className="bubble tail-br absolute inset-0 overflow-hidden bg-surface-2">
+                <Image src={`/site/lang/${l.slug}.jpg`} alt={look.alt} fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 34rem, 100vw" style={{ objectPosition: look.focus }} className="object-cover" />
+              </div>
+            </ViewTransition>
+            <SpeakTile text={helloIn(l)} code={l.code} language={l.name} className={`!absolute bottom-4 left-4 min-w-48 max-w-[calc(100%-2rem)] tail-bl sm:bottom-6 sm:left-6 ${TONE[look.tone]}`} textClass="text-3xl sm:text-4xl" />
+          </div>
         </div>
-        <p className="mt-3 text-sm text-subtle">Practise these aloud in Sentence Mode and Word Mode to get a pronunciation rating.</p>
 
-        <h2 className="mt-14 text-2xl font-bold">What is hard about {l.name}?</h2>
-        <p className="mt-3 text-muted">{l.tricky}</p>
-<<<<<<< HEAD
+        <section className={`${wrap} pt-20 sm:pt-28`} aria-labelledby="glance">
+          <div className={`bubble tail-bl p-6 sm:p-10 ${TONE[look.tone]}`}>
+            <h2 id="glance" className={sectionTitle}>{l.name} at a glance</h2>
+            <dl className="mt-8 grid gap-6 sm:grid-cols-3 sm:gap-8">
+              {[["Writing system", l.glance.script], ["Direction", l.glance.direction], ["Typical word order", l.glance.order]].map(([k, v]) => (
+                <div key={k}>
+                  <dt className="font-medium">{k}</dt>
+                  <dd className="mt-1.5 text-balance font-display text-xl font-bold leading-snug sm:text-2xl">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
 
-        <h2 className="mt-14 text-2xl font-bold">Three tips for learning {l.name}</h2>
-        <ol className="mt-4 list-decimal space-y-3 pl-5 text-muted marker:text-brand-300">
-          {l.tips.map((t) => <li key={t}>{t}</li>)}
-        </ol>
-=======
->>>>>>> ed4a835333706e874657e00e76d8f33995f28349
+        <section className={`${wrap} pt-20 sm:pt-28`} aria-labelledby="phrases">
+          <h2 id="phrases" className={sectionTitle}>{english ? "Useful English phrases" : `Everyday ${l.name} phrases`}</h2>
+          <p className="mt-4 max-w-[54ch] text-pretty text-lg leading-relaxed text-muted">Tap a speaker to hear a phrase, then practise it aloud in Sentence Mode and Word Mode to get a pronunciation rating.</p>
+          <ul className="mt-8 grid gap-3 sm:mt-10 md:grid-cols-2 md:gap-4">
+            {l.phrases.map((p, i) => (
+              <li key={p.meaning} className={`reveal bubble flex items-center justify-between gap-4 bg-surface p-5 sm:px-7 sm:py-6 ${i % 2 ? "tail-br" : "tail-bl"}`}>
+                <div className="min-w-0">
+                  <p lang={l.code} dir="auto" className="text-pretty text-left font-display text-xl font-bold leading-snug sm:text-2xl">{p.text}</p>
+                  {!english && p.roman && <p className="mt-1 text-muted">{p.roman}</p>}
+                  <p className="mt-1 text-muted">{p.meaning}</p>
+                </div>
+                <SpeakButton text={p.text} language={l.name} className={TONE[look.tone]} />
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        <h2 className="mt-14 text-2xl font-bold">How you practise {l.name} on TalkMate</h2>
-        <ul className="mt-4 space-y-3 text-muted">
-          <li><strong className="text-ink">Chat and Call:</strong> hold a real conversation with an AI tutor and get every message reviewed.</li>
-          <li><strong className="text-ink">Sentence and Word Mode:</strong> learn useful sentences and words, read them aloud and get a pronunciation rating.</li>
-          <li><strong className="text-ink">Roleplays and Dialogues:</strong> rehearse ordering food, asking for directions and other everyday situations.</li>
-          <li><strong className="text-ink">Flashcards, Photo and Debates:</strong> build vocabulary, describe pictures and argue a point in {l.name}.</li>
-        </ul>
+        <div className={`${wrap} grid gap-14 pt-20 sm:pt-28 lg:grid-cols-[1fr_1.25fr] lg:gap-16`}>
+          <section aria-labelledby="hard">
+            <h2 id="hard" className={sectionTitle}>What is hard about {l.name}?</h2>
+            <p className="mt-5 max-w-[46ch] text-pretty text-lg leading-relaxed text-muted">{l.tricky}</p>
+          </section>
+          <section aria-labelledby="tips">
+            <h2 id="tips" className="text-balance font-display text-2xl font-bold leading-tight sm:text-3xl">Three tips for learning {l.name}</h2>
+            <ul className="mt-6 space-y-3">
+              {l.tips.map((t, i) => <li key={t} className={`reveal bubble px-6 py-5 text-pretty text-lg font-medium leading-relaxed ${i % 2 ? "tail-br" : "tail-bl"} ${TONE[TIP_TONES[i % TIP_TONES.length]]}`}>{t}</li>)}
+            </ul>
+          </section>
+        </div>
 
-        <h2 className="mt-14 text-2xl font-bold">{l.name} learning questions</h2>
-        <FaqList items={faq} />
+        <section className={`${wrap} pt-20 sm:pt-28`} aria-labelledby="practise">
+          <h2 id="practise" className={sectionTitle}>How you practise {l.name} on TalkMate</h2>
+          <dl className="mt-8 grid gap-x-12 gap-y-8 sm:mt-10 sm:grid-cols-2">
+            {[
+              ["Chat and Call", "Hold a real conversation with an AI tutor and get every message reviewed."],
+              ["Sentence and Word Mode", "Learn useful sentences and words, read them aloud and get a pronunciation rating."],
+              ["Roleplays and Dialogues", "Rehearse ordering food, asking for directions and other everyday situations."],
+              ["Flashcards, Photo and Debates", `Build vocabulary, describe pictures and argue a point in ${l.name}.`],
+            ].map(([k, v], i) => (
+              <div key={k}>
+                <dt className={`font-display text-xl font-bold sm:text-2xl ${["text-sun", "text-mint", "text-coral", "text-azure"][i]}`}>{k}</dt>
+                <dd className="mt-2 max-w-[46ch] text-pretty text-lg leading-relaxed text-muted">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-        <h2 className="mt-14 text-2xl font-bold">Speaking guides</h2>
-        <GuideLinks />
+        <section className={`${wrap} grid gap-8 pt-20 sm:pt-28 lg:grid-cols-[1fr_1.6fr] lg:gap-14`} aria-labelledby="faq-title">
+          <h2 id="faq-title" className={`${sectionTitle} lg:sticky lg:top-28 lg:self-start`}>{l.name} learning questions</h2>
+          <FaqList items={faq} />
+        </section>
 
-        <h2 className="mt-14 text-2xl font-bold">Other languages</h2>
-        <LanguageLinks exclude={l.slug} />
+        <GuideBand title="Speaking guides" />
+
+        <StartBand title={`Say something in ${l.name} today.`} text="Create your account and have your first conversation with an AI tutor. Chat Mode stays free." browse={false} />
+
+        <section className={`${wrap} pt-20 sm:pt-28`} aria-labelledby="others">
+          <h2 id="others" className="font-display text-2xl font-bold sm:text-3xl">Other languages</h2>
+          <LanguageLinks exclude={l.slug} />
+        </section>
       </main>
       <SiteFooter />
     </div>
