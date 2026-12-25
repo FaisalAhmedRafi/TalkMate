@@ -9,7 +9,7 @@ the detailed, module-by-module reference of how the code works.
 **TalkMate** is an AI language-practice web app. A learner picks a target language
 and level, then practises in ten modes (Chat, Call, Sentence, Word, Dialogue,
 Roleplays, Characters, Debates, Photo, Flashcards), earning XP, streaks and
-achievements; an LLM (OpenRouter) writes replies, reviews and daily feedback.
+achievements; an LLM (Cloudflare Workers AI, with OpenRouter as the backup) writes replies, reviews and daily feedback.
 All learning content lives in the database and is managed from an **Admin panel**
 (`/admin`, access by `ADMIN_EMAILS`). It is a two-app monorepo: a **NestJS 11 API**
 (`backend/`, Prisma + MySQL 8, JWT auth) and a **Next.js 16 web app** (`frontend/`,
@@ -72,7 +72,8 @@ React 19, Tailwind). There is no root `package.json`.
 
 **Module rule (backend):** each feature is a Nest module. Reuse another module's
 service only through its exported providers (`ProgressService`, `OpenRouterService`,
-`WordImageService`, ...). All OpenRouter calls go through `OpenRouterService`.
+`SharedLessonService`, `WordImageService`, ...). All AI calls, to Cloudflare and to
+OpenRouter, go through `OpenRouterService`.
 
 ## 4. How to add things
 

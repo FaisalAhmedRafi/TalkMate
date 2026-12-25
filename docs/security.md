@@ -6,7 +6,7 @@ which control implements it. Keep it current — any change that touches auth, d
 headers, dependencies or deployment must update the matching row (see `AGENTS.md` §2).
 
 Scope: a Next.js web app (`frontend/`), a NestJS API (`backend/`), one MySQL 8
-database, a media folder for pictures, and these third parties: OpenRouter (AI),
+database, a media folder for pictures, and these third parties: Cloudflare Workers AI and OpenRouter (AI),
 Google (sign-in and AdSense ads), Gmail SMTP or Resend (email), Pixabay / Pexels / Wikipedia
 (stock pictures), flagcdn.com (flag images).
 
@@ -23,7 +23,7 @@ Google (sign-in and AdSense ads), Gmail SMTP or Resend (email), Pixabay / Pexels
 
 | ID | Control | Where |
 |---|---|---|
-| ID.AM | Assets: web app, API, MySQL database, media folder (`MEDIA_DIR`), environment secrets, OpenRouter / Google / mail / photo accounts, hosting accounts (Vercel, Railway, MySQL host), GitHub repo | this file |
+| ID.AM | Assets: web app, API, MySQL database, media folder (`MEDIA_DIR`), environment secrets, Cloudflare / OpenRouter / Google / mail / photo accounts, hosting accounts (Vercel, Railway, MySQL host), GitHub repo | this file |
 | ID.RA | Main risks: account takeover, admin takeover (edits content for every learner), leak of personal data, abuse of the paid/free AI quota, Premium bypass, vulnerable dependencies, secrets committed to git | this file |
 | ID.IM | Findings and follow-ups are tracked in `TODO.md` | `TODO.md` |
 
@@ -33,15 +33,17 @@ Google (sign-in and AdSense ads), Gmail SMTP or Resend (email), Pixabay / Pexels
 |---|---|---|
 | Email, first/last name, country, phone, avatar, time zone | Personal | `User`; deleted with the account (`DELETE /account`, cascade) |
 | Password hash, reset-token hash, verification-code hash | Secret (derived) | bcrypt / sha256 only; raw values are never stored |
-| Practice texts, chat / call / debate / roleplay / character transcripts | Personal (free text, may contain anything the learner writes or says) | Sent to OpenRouter for replies and reviews; deleted with the account |
+| Practice texts, chat / call / debate / roleplay / character transcripts | Personal (free text, may contain anything the learner writes or says) | Sent to Cloudflare Workers AI, or to OpenRouter when Cloudflare cannot answer, for replies and reviews; deleted with the account |
 | Photos the learner describes (Photo Mode) | Content | Built-in or admin pictures, sent to the AI model as base64 |
 | Support messages | Personal | `SupportMessage`; read in the database only |
 | Personalization answers, notification / privacy switches | Personal | Stored only; nothing reads them yet |
 | Progress, XP, streak, subscription (demo) | Personal (low) | No payment data exists — billing is not connected |
 | Learning content (`ContentItem`) | Public | Same for every learner |
+| AI-written lessons (`SharedLesson`) | Public | Shared between learners. Written from the content, the languages and the level only: no text of a learner goes in, no user id is stored, and only the app's own languages are saved (a made-up language name would otherwise fill the table) |
 
-**Data leaving the system**: learner messages and photos go to OpenRouter and the
-model provider it routes to; the email address goes to the mail provider; Google
+**Data leaving the system**: learner messages and photos go to Cloudflare Workers AI
+(its documentation says it neither stores nor trains on them), or to OpenRouter and the
+model provider it routes to when Cloudflare cannot answer; the email address goes to the mail provider; Google
 receives the sign-in request; stock-photo searches send only English search words.
 Google AdSense (script in `app/layout.tsx`) receives standard request data and sets
 advertising cookies; no account or practice data is passed to it. Accepted risk: the
@@ -86,7 +88,7 @@ ad script runs in the page and could read the `localStorage` token (see TODO).
 | Test accounts | any; codes appear in the API log without a mailer | real mail delivery; no shared or test accounts |
 | `ADMIN_EMAILS` | your own address | only the real admins' addresses, each with a strong password or Google sign-in |
 | Env files | `backend/.env`, `frontend/.env.local` (git-ignored) | **no env files** — values only in the hosts' settings |
-| API keys (OpenRouter, Gmail app password, Pixabay…) | personal dev keys are fine | separate production keys, rotated if ever exposed |
+| API keys (Cloudflare token with Workers AI permission only, OpenRouter, Gmail app password, Pixabay…) | personal dev keys are fine | separate production keys, rotated if ever exposed |
 
 Before go-live run the *Go-live security checklist* in `docs/guides/deployment.md`.
 
@@ -94,7 +96,7 @@ Before go-live run the *Go-live security checklist* in `docs/guides/deployment.m
 
 | ID | Control | Where |
 |---|---|---|
-| DE.CM | Server errors and every failed AI call (model, status, reason) are logged | `ai/openrouter.service.ts`, Nest logger |
+| DE.CM | Server errors and every failed AI call (provider, model, status, reason; never the key) are logged | `ai/openrouter.service.ts`, Nest logger |
 | DE.CM | Rate-limit hits answer 429 | `ThrottlerGuard` |
 | DE.CM | Dependency vulnerabilities flagged by `npm audit` (CI) and Dependabot | `.github/` |
 | DE.CM | Committed secrets flagged by gitleaks on every push and PR | `ci.yml` |
@@ -103,7 +105,7 @@ Before go-live run the *Go-live security checklist* in `docs/guides/deployment.m
 ## RS — Respond
 
 1. **Contain**: rotate `JWT_SECRET` (instantly invalidates every session), remove a
-   compromised address from `ADMIN_EMAILS`, rotate the leaked key (OpenRouter,
+   compromised address from `ADMIN_EMAILS`, rotate the leaked key (Cloudflare, OpenRouter,
    Gmail app password, Google client secret if any, DB password).
 2. **Analyse**: host logs, `ContentItem.updatedAt` / `createdBy` for content changes,
    recent `User` rows.

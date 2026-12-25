@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "What TalkMate stores, which services see it, and how Google ads and cookies work on this site.",
 };
 
-const UPDATED = "19 November 2026";
+const UPDATED = "25 December 2026";
 
 // Public page (no sign-in): Google's AdSense rules require a privacy policy that
 // explains third-party advertising cookies. Keep it in step with docs/security.md.
@@ -36,8 +36,8 @@ const sections: { id: string; title: string; body: React.ReactNode }[] = [
       <>
         <p>
           TalkMate saves your progress, XP, streaks, settings and the conversations you have in each mode, so you can
-          continue later. What you type or say in a mode, and photos you describe, are sent to OpenRouter and the AI
-          model it routes to, which write the replies and reviews. Do not include personal details you would not want
+          continue later. What you type or say in a mode, and photos you describe, are sent to Cloudflare Workers AI or
+          to OpenRouter and the AI model it routes to, which write the replies and reviews. Do not include personal details you would not want
           an AI provider to process.
         </p>
         <p>
@@ -85,7 +85,8 @@ const sections: { id: string; title: string; body: React.ReactNode }[] = [
       <ul className="list-disc space-y-1 pl-5">
         <li><strong>Hostinger</strong>: hosts the site, the API and the database.</li>
         <li><strong>Google</strong>: sign-in if you choose it, and AdSense ads.</li>
-        <li><strong>OpenRouter</strong> and its AI model providers: practice text and photos.</li>
+        <li><strong>Cloudflare</strong> (Workers AI): practice text and photos.</li>
+        <li><strong>OpenRouter</strong> and its AI model providers: practice text and photos when Cloudflare cannot answer.</li>
         <li><strong>Email provider</strong>: verification and password emails.</li>
         <li><strong>Pixabay, Pexels and Wikipedia</strong>: practice pictures (only English search words are sent).</li>
         <li><strong>Your browser&apos;s speech service</strong>: microphone audio while you speak.</li>

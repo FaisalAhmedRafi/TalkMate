@@ -297,6 +297,23 @@ model SupportMessage {
   @@index([createdAt])
 }
 
+/// A lesson the AI wrote once (sentence set, word lesson or flashcard deck), given to every learner who asks for the same one.
+/// Nothing personal is stored here, so it is not related to User.
+model SharedLesson {
+  promptHash     String   @db.Char(64) // sha256 of the full prompt: languages, level and the element's texts are all part of it
+  variant        Int // 0..n: practising again gives the next version
+  mode           String // sentence | word | flashcards
+  itemId         String // the skill, word or topic (only to find rows by hand)
+  language       String
+  nativeLanguage String
+  level          String
+  data           Json
+  createdAt      DateTime @default(now())
+
+  @@id([promptHash, variant])
+  @@index([mode, itemId])
+}
+
 /// ALL the content of the eight content modes (sentence | word | flashcards | dialogue | debate | characters | roleplay | photo):
 /// the built-in elements AND the ones added from the admin panel (/admin). This table is the single source of truth.
 /// `itemId` is the URL slug (/word/friend, photo-3) and the key of learners' progress rows, so it never changes.

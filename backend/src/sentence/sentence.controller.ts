@@ -13,7 +13,7 @@ export class SentenceController {
   @Get('units') units(@Req() req: any) { return this.sentence.units(req.user.id); }
 
   /** 5 AI-written sentences for one skill */
-  @Post('session') session(@Body() dto: SessionDto) { return this.sentence.session(dto); }
+  @Post('session') session(@Req() req: any, @Body() dto: SessionDto) { return this.sentence.session(req.user.id, dto); }
 
   /** 1-5 pronunciation rating for one spoken sentence. Higher limit: a session can retry a lot. */
   @Throttle({ default: { limit: 40, ttl: 60_000 } })

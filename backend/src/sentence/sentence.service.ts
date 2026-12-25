@@ -1,6 +1,7 @@
 import { BadGatewayException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { Learner } from '../ai/prompts';
 import { OpenRouterService } from '../ai/openrouter.service';
+import { LESSON_VERSIONS, SharedLessonService } from '../ai/shared-lessons.service';
 import { PrismaService } from '../prisma/prisma.module';
 import { ProgressService } from '../progress/progress.service';
 import { SENTENCE_PHOTO } from '../explore/photo-queries';
@@ -8,6 +9,7 @@ import { WordImageService } from '../word/word.images';
 import { findSkill, SENTENCE_UNITS, totalSkills } from './sentence.catalog';
 import { CompleteDto, EvaluateDto, SessionDto } from './sentence.dto';
 import { evaluateSystem, SENTENCES_PER_SESSION, sessionSystem } from './sentence.prompts';
+import { praise } from './sentence.praise';
 import { anchorScore, clampScore, matchSpeech } from './sentence.scoring';
 
 /** A skill counts as passed when the average score of a finished session is at least this. */
@@ -30,6 +32,11 @@ function parseJson(text: string): any | null {
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
+type Item = { sentence: string; translation: string; note: string };
+/** A saved sentence set, if it still has the expected shape. */
+const asItems = (raw: unknown): Item[] | null =>
+  Array.isArray(raw) && raw.length > 0 && raw.every((i) => typeof i?.sentence === 'string') ? (raw as Item[]) : null;
+
 @Injectable()
 export class SentenceService {
   private readonly log = new Logger(SentenceService.name);
@@ -39,6 +46,7 @@ export class SentenceService {
     private readonly or: OpenRouterService,
     private readonly progress: ProgressService,
     private readonly images: WordImageService,
+    private readonly shared: SharedLessonService,
   ) {}
 
   /** Unit list with the learner's progress on each skill. */
@@ -66,14 +74,28 @@ export class SentenceService {
     };
   }
 
-  /** Ask the AI for 5 sentences that fit the chosen skill. */
-  async session(dto: SessionDto) {
+  /**
+   * 5 sentences that fit the chosen skill, written once and shared by everyone with the same languages and level.
+   * Each finished session moves the learner on to the next version, so practising again brings other sentences.
+   */
+  async session(userId: string, dto: SessionDto) {
     const found = findSkill(dto.skillId);
     if (!found) throw new NotFoundException('Unknown skill.');
-    const system = sessionSystem(found.unit, found.skill, learner(dto));
+    const l = learner(dto);
+    const prompt = sessionSystem(found.unit, found.skill, l);
     const want = found.skill.sentences?.length || SENTENCES_PER_SESSION; // an admin may have written fewer than 5
+    const row = await this.prisma.sentenceProgress.findUnique({ where: { userId_skillId: { userId, skillId: found.skill.id } }, select: { attempts: true } });
+    const variant = found.skill.sentences?.length ? 0 : (row?.attempts ?? 0) % LESSON_VERSIONS; // the admin's own sentences have one version
+    const items = await this.shared.get(
+      { mode: 'sentence', itemId: found.skill.id, learner: l, prompt }, variant,
+      { read: asItems, write: () => this.write(prompt, want), complete: (i) => i.length === want },
+    );
+    return { skillId: found.skill.id, title: found.skill.title, items };
+  }
 
-    let best: { sentence: string; translation: string; note: string }[] = [];
+  /** Ask the AI for the sentences. Two attempts. */
+  private async write(system: string, want: number): Promise<Item[]> {
+    let best: Item[] = [];
     for (let attempt = 0; attempt < 2; attempt++) {
       const text = await this.or.complete(
         [{ role: 'system', content: system }, { role: 'user', content: 'Generate it now.' }],
@@ -91,7 +113,7 @@ export class SentenceService {
     }
     // Free models sometimes return fewer than asked; 3 or more is still a usable session.
     if (best.length < Math.min(3, want)) throw new BadGatewayException('The AI returned an unreadable answer. Please try again.');
-    return { skillId: found.skill.id, title: found.skill.title, items: best };
+    return best;
   }
 
   /** Rate how well the learner said a sentence, from 1 to 5. */
@@ -100,6 +122,10 @@ export class SentenceService {
     const m = matchSpeech(l.targetLanguage, dto.sentence, dto.transcript);
     const anchor = anchorScore(m.similarity, dto.confidence);
     const base = { heard: dto.transcript, similarity: Math.round(m.similarity * 100) / 100, spaced: m.spaced, words: m.words };
+
+    // Every word was heard and the app's own score is already the best one: nothing is left to ask the AI.
+    const perfect = anchor === 5 && !m.missed.length ? praise(l.nativeLanguage) : null;
+    if (perfect) return { ...base, score: 5, feedback: perfect, tip: '', source: 'match' as const };
 
     try {
       const text = await this.or.complete(

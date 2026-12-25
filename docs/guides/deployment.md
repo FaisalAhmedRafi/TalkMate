@@ -78,7 +78,8 @@ The API refuses to start if the `ContentItem` table is missing.
 | `FRONTEND_URL` | the Vercel origin, e.g. `https://talkmate.example.com` (comma-separate several) |
 | `PUBLIC_API_URL` | the API's public URL, e.g. `https://api.talkmate.example.com` |
 | `ADMIN_EMAILS` | the real admins' emails |
-| `OPENROUTER_API_KEY` | production key; optional `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODELS` |
+| `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` | the main AI provider. Cloudflare dashboard > Workers AI > Use REST API > Create a Workers AI API Token; optional `CLOUDFLARE_MODEL`. On the free plan it stops at 10,000 neurons a day (it never charges) and OpenRouter takes over |
+| `OPENROUTER_API_KEY` | the backup AI provider, production key; optional `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODELS` |
 | `GMAIL_USER` + `GMAIL_APP_PASSWORD` **or** `RESEND_API_KEY` + `MAIL_FROM` | mail for sign-up codes and password resets (required: sign-up needs mail) |
 | `GOOGLE_CLIENT_ID` | for Google sign-in (add the Vercel origin to its JavaScript origins) |
 | `PIXABAY_API_KEY` / `PEXELS_API_KEY` | optional stock photos |
@@ -105,7 +106,8 @@ Local testing may use weak values (Docker `talkpal` passwords, a short
 
 - [ ] `NODE_ENV=production` on the API
 - [ ] New `JWT_SECRET` (`openssl rand -hex 32`) and DB password — none reused from dev; the API log shows no `JWT_SECRET is shorter` warning
-- [ ] Production API keys (OpenRouter, mail, photos) separate from personal dev keys
+- [ ] The API log says `AI: Cloudflare (...), then OpenRouter (...)` after the start
+- [ ] Production API keys (Cloudflare, OpenRouter, mail, photos) separate from personal dev keys
 - [ ] No env file on any server or in git (`git ls-files | grep -i env` lists only the two templates)
 - [ ] `FRONTEND_URL` lists only the real frontend origin(s)
 - [ ] `ADMIN_EMAILS` lists only real admins; each has a strong password or uses Google sign-in

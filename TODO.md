@@ -13,6 +13,7 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [x] Hostinger: AI, Gmail, Google client ID, Pixabay keys and `ADMIN_EMAILS` copied from the dev env file (2026-11-12); web rebuilt with `NEXT_PUBLIC_GOOGLE_CLIENT_ID`
 - [ ] Add https://talkmate.edsol.academy to the Google OAuth client's Authorized JavaScript origins (Google Cloud console)
 - [x] Production mail goes through the Hostinger mailbox `talkmate@edsol.academy` (2026-11-22), confirmed with a live sign-up; the Gmail keys were removed from the API env
+- [ ] AI for public testers: create the free Cloudflare account and Workers AI token, put `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in `backend/.env` and in the Hostinger API settings, then try Chat, Sentence, Flashcards and Photo Mode with them (2026-12-25: only tested against a stand-in) and compare the real use on the Workers AI page with the free 10,000 neurons a day
 - [ ] Replace the copied dev keys with separate production keys (OpenRouter) — `docs/security.md` local vs production
 - [ ] Test a real sign-up on the live site (verification email arrives) and one AI mode
 - [x] Hostinger (2026-11-22): the API's env vars had been wiped (503, `JWT_SECRET` missing). All 14 restored: new DB password and `JWT_SECRET`, the rest (AI, Gmail, Google, Pixabay, `ADMIN_EMAILS`) copied again from the dev env file
@@ -46,7 +47,7 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [ ] Listen to the tap-to-hear greetings and phrases on real devices (Chrome, Edge, Safari, Android): voices come from the browser, and a language without one shows "No <language> voice in this browser"
 - [ ] Try speaking in every mode on a real phone (Chrome on Android): the microphone was only tested with a simulated voice
 - [ ] Admin panel and Account sub-pages only got the token pass
-- [ ] Backend error texts reach the UI raw (e.g. "OPENROUTER_API_KEY is not set on the server"); map them to learner-friendly messages
+- [ ] Backend error texts reach the UI raw (e.g. "No AI key is set on the server"); map them to learner-friendly messages
 - [ ] Run an axe/contrast check on the main screens
 
 ## Advertising (AdSense, 2026-11-19)
@@ -62,7 +63,7 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [ ] Tighten the CSP with nonces (drop `'unsafe-inline'` scripts); the inline theme script in `app/layout.tsx` then needs the nonce or its hash
 - [ ] Shared rate-limit store (Redis/DB) so limits survive restarts and span instances; per-account login lockout
 - [ ] Server-side validation of scores (Sentence, Word, Flashcards, Photo) to stop XP farming
-- [ ] Honour the stored privacy opt-outs or remove the switches; publish a privacy notice (data goes to OpenRouter and model providers)
+- [ ] Honour the stored privacy opt-outs or remove the switches; publish a privacy notice (data goes to Cloudflare, OpenRouter and model providers)
 - [ ] Audit log for admin writes (who changed which element, when)
 - [ ] Clean up unverified accounts and old archived chats/calls
 

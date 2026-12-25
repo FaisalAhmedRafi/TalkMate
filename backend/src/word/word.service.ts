@@ -2,10 +2,11 @@ import { BadGatewayException, Injectable, NotFoundException } from '@nestjs/comm
 import { Prisma } from '@prisma/client';
 import { OpenRouterService } from '../ai/openrouter.service';
 import { Learner } from '../ai/prompts';
+import { LESSON_VERSIONS, SharedLessonService } from '../ai/shared-lessons.service';
 import { PrismaService } from '../prisma/prisma.module';
 import { ProgressService } from '../progress/progress.service';
 import { PASS_SCORE } from '../sentence/sentence.service';
-import { findWord, totalWords, WORD_UNITS, WordItem, WordUnit } from './word.catalog';
+import { findWord, totalWords, WORD_UNITS, WordItem } from './word.catalog';
 import { WordCompleteDto, WordSaveDto, WordStartDto } from './word.dto';
 import { WordImage, WordImageService } from './word.images';
 import { lessonSystem, SENTENCES_PER_WORD } from './word.prompts';
@@ -68,6 +69,7 @@ export class WordService {
     private readonly or: OpenRouterService,
     private readonly progress: ProgressService,
     private readonly images: WordImageService,
+    private readonly shared: SharedLessonService,
   ) {}
 
   /** The star grid: every unit and word, with the learner's progress in the language they are learning. */
@@ -111,7 +113,7 @@ export class WordService {
     return { covers: Object.fromEntries(entries) as Record<string, string | null> };
   }
 
-  /** Open a lesson: resume the saved one, or make a new one with the AI. */
+  /** Open a lesson: resume the saved one, or start one (shared by everyone with the same languages and level, written by the AI the first time). */
   async start(userId: string, dto: WordStartDto) {
     const found = findWord(dto.wordId);
     if (!found) throw new NotFoundException('Unknown word.');
@@ -126,7 +128,15 @@ export class WordService {
       return this.view(found.word, saved, Math.min(row.step, n), cleanScores(row.scores, n), true, image);
     }
 
-    const [lesson, image] = await Promise.all([this.generate(found.word, found.unit, l), this.images.find(found.word)]);
+    // Each finished run moves the learner on to the next version; with 3 sentences from the admin there is only one.
+    const variant = (found.word.examples?.length ?? 0) >= SENTENCES_PER_WORD ? 0 : (row?.attempts ?? 0) % LESSON_VERSIONS;
+    const prompt = lessonSystem(found.word, found.unit, l);
+    const [lesson, image] = await Promise.all([
+      this.shared.get({ mode: 'word', itemId: found.word.id, learner: l, prompt }, variant, {
+        read: asLesson, write: () => this.generate(prompt), complete: (x) => x.sentences.length === SENTENCES_PER_WORD,
+      }),
+      this.images.find(found.word),
+    ]);
     const data = {
       lesson: lesson as unknown as Prisma.InputJsonValue,
       step: 0,
@@ -198,8 +208,7 @@ export class WordService {
   }
 
   /** Ask the AI for the word and its sentences. Two attempts; 2 or more sentences make a usable lesson. */
-  private async generate(item: WordItem, unit: WordUnit, l: Learner): Promise<Lesson> {
-    const system = lessonSystem(item, unit, l);
+  private async generate(system: string): Promise<Lesson> {
     let best: Lesson | null = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       const text = await this.or.complete(

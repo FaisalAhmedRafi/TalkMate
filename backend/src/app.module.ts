@@ -31,7 +31,7 @@ class HealthController {
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    // Free OpenRouter models are rate limited, so throttle per client too.
+    // The free AI allowances are limited, so throttle per client too.
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 20 }]),
     PrismaModule,
     ContentModule, // the content of the eight modes, loaded from the database

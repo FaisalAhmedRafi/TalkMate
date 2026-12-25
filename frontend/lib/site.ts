@@ -17,7 +17,7 @@ export const SITE_URL = resolveSiteUrl().replace(/\/+$/, "");
 
 // Date the public pages last changed in a way worth telling search engines about (sitemap lastmod).
 // Bump it when you edit the public content; a date that changes on every build is ignored by Google.
-export const CONTENT_UPDATED = new Date("2026-12-24");
+export const CONTENT_UPDATED = new Date("2026-12-25");
 
 export const SUPPORT_EMAIL = "talkmate@edsol.academy"; // the Hostinger mailbox (also the sender of verification and reset emails)
 

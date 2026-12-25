@@ -18,7 +18,7 @@ export default function SentenceSkillPage() {
   }, [units, skill, router]);
 
   const start = () => {
-    // Start always means a fresh set of 5 sentences
+    // Start always begins at the first sentence; the server gives another set after each finished session
     try { sessionStorage.removeItem(sessionKey(skillId, progress.language, progress.level, progress.nativeLanguage)); } catch {}
     router.push(`/sentence/${skillId}/practice`);
   };

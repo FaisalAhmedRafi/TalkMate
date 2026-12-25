@@ -47,7 +47,7 @@ export default function SentencePracticePage() {
 
   const updatePrefs = (patch: Partial<SentencePrefs>) => setPrefs((p) => { const n = { ...p, ...patch }; savePrefs(n); return n; });
 
-  // ---- load: restore an unfinished session, otherwise ask the AI for 5 new sentences ----
+  // ---- load: restore an unfinished session, otherwise ask the server for a set of 5 sentences ----
   const load = useCallback(async () => {
     setLoadError(null); setItems(null); setIdx(0); setResults([]); setSummary(false); setSaved(null);
     setSaveError(null); setError(null); setShowNote(false); setMic("idle");

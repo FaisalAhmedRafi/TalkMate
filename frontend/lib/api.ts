@@ -119,7 +119,7 @@ export type FlashCard = {
 export type FlashDeck = { topicId: string; title: string; emoji: string; cards: FlashCard[] };
 export type PronunciationResult = {
   score: number; feedback: string; tip: string; heard: string; similarity: number;
-  spaced: boolean; words: { text: string; ok: boolean }[]; source: "ai" | "fallback";
+  spaced: boolean; words: { text: string; ok: boolean }[]; source: "ai" | "match" | "fallback"; // match = every word was heard, so the AI was not asked
 };
 export type PersonalizationData = {
   values: Record<string, string | null>;

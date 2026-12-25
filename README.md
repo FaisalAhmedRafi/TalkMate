@@ -78,7 +78,7 @@ and an admin panel that manages all learning content without code.
 | Web app | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 3, lucide-react |
 | API | NestJS 11 (Express), class-validator, `@nestjs/throttler`, `@nestjs/jwt` |
 | Database | MySQL 8 via Prisma 5 |
-| AI | OpenRouter (default `openrouter/free`, configurable models with fallbacks) |
+| AI | Cloudflare Workers AI (default `@cf/google/gemma-4-26b-a4b-it`), switching to OpenRouter (default `openrouter/free`) when it cannot answer |
 | Email | Gmail SMTP (nodemailer) or Resend |
 | Speech | Browser Web Speech API (recognition and voices) |
 | Pictures | Pixabay / Pexels stock photos, Wikipedia portraits, cached on the API's disk |
@@ -87,7 +87,7 @@ and an admin panel that manages all learning content without code.
 
 ```
 Browser (Next.js app, port 3000)
-   │  fetch + Bearer JWT                       ┌─► OpenRouter (AI replies, reviews, feedback)
+   │  fetch + Bearer JWT                       ┌─► Cloudflare Workers AI, else OpenRouter (AI replies, reviews)
    ▼                                           ├─► Gmail SMTP / Resend (codes, reset links)
 NestJS API (port 4000) ── modules per mode ────┼─► Google tokeninfo (sign-in)
    │  Prisma                                   └─► Pixabay / Pexels / Wikipedia (pictures)
@@ -115,7 +115,7 @@ docker compose up -d                       # MySQL 8 on localhost:3306 (user/pas
 ```bash
 # API — http://localhost:4000
 cd backend
-cp .env.example .env                       # set JWT_SECRET and OPENROUTER_API_KEY at least
+cp .env.example .env                       # set JWT_SECRET and one AI provider at least
 npm install                                # also runs `prisma generate`
 npm run prisma:deploy                      # creates the tables and loads the built-in content
 npm run start:dev
@@ -141,7 +141,9 @@ API (`backend/.env`, template [`backend/.env.example`](backend/.env.example)):
 |---|---|---|
 | `DATABASE_URL` | yes | MySQL connection string |
 | `JWT_SECRET` | yes | token signing key; ≥ 32 random chars (`openssl rand -hex 32`) |
-| `OPENROUTER_API_KEY` | for AI | without it AI routes answer 503 |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | for AI | asked first (10,000 free neurons a day); both are needed |
+| `CLOUDFLARE_MODEL` | no | comma-separated models (default `@cf/google/gemma-4-26b-a4b-it`) |
+| `OPENROUTER_API_KEY` | for AI | the backup, or the only provider; with neither, AI routes answer 503 |
 | `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODELS` | no | model and comma-separated fallbacks (default `openrouter/free`) |
 | `FRONTEND_URL` | no | comma-separated CORS origins; the first is the base of reset links (default `http://localhost:3000`) |
 | `PUBLIC_API_URL` | no | public API URL for `/media/...` picture links (default `http://localhost:<PORT>`) |

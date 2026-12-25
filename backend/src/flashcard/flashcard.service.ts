@@ -2,6 +2,7 @@ import { BadGatewayException, Injectable, NotFoundException } from '@nestjs/comm
 import { Prisma } from '@prisma/client';
 import { OpenRouterService } from '../ai/openrouter.service';
 import { Learner } from '../ai/prompts';
+import { LESSON_VERSIONS, LessonAbout, SharedLessonService } from '../ai/shared-lessons.service';
 import { PrismaService } from '../prisma/prisma.module';
 import { ProgressService } from '../progress/progress.service';
 import { WordImage, WordImageService } from '../word/word.images';
@@ -11,6 +12,7 @@ import { deckSystem } from './flashcard.prompts';
 
 type Status = 'new' | 'learning' | 'known';
 type StoredCard = { term: string; translation: string; example: string; exampleTranslation: string; photo: string; image: WordImage | null };
+type WrittenCard = Omit<StoredCard, 'image'>;
 
 const MIN_CARDS = 10; // fewer than this after the retries counts as a failed deck
 const REVIEW_MAX = CARDS_PER_DECK;
@@ -31,7 +33,7 @@ function parseJson(text: string): any | null {
 }
 
 /** The AI's cards, trimmed. Cards without a term or a translation are dropped. */
-function parseCards(j: any): Omit<StoredCard, 'image'>[] {
+function parseCards(j: any): WrittenCard[] {
   if (!Array.isArray(j?.cards)) return [];
   return j.cards
     .map((c: any) => ({
@@ -46,6 +48,9 @@ function parseCards(j: any): Omit<StoredCard, 'image'>[] {
 
 const asCards = (raw: unknown): StoredCard[] =>
   Array.isArray(raw) ? (raw as StoredCard[]).filter((c) => c && typeof c.term === 'string') : [];
+
+const asWritten = (raw: unknown): WrittenCard[] | null => { const cards = asCards(raw); return cards.length ? cards : null; };
+const terms = (cards: WrittenCard[]) => cards.map((c) => c.term).join('|');
 
 /** One status per card; anything unexpected becomes "new". */
 export function cleanStatus(raw: unknown, n: number): Status[] {
@@ -64,6 +69,7 @@ export class FlashcardService {
     private readonly or: OpenRouterService,
     private readonly progress: ProgressService,
     private readonly images: WordImageService,
+    private readonly shared: SharedLessonService,
   ) {}
 
   private async language(userId: string) {
@@ -91,7 +97,7 @@ export class FlashcardService {
     return { language, reviewCount: Math.min(reviewCount, REVIEW_MAX), topics };
   }
 
-  /** Open a deck: the saved one, or write a new one with the AI (and find a photo for every card). */
+  /** Open a deck: the learner's saved one, or a shared one (written by the AI the first time), with a photo for every card. */
   async deck(userId: string, dto: FlashDeckDto) {
     const topic = findTopic(dto.topicId);
     if (!topic) throw new NotFoundException('Unknown topic.');
@@ -104,7 +110,13 @@ export class FlashcardService {
       return this.view(topic.id, topic.title, saved.map((c, i) => this.card(c, topic.id, i, cleanStatus(row.status, saved.length), cleanFlags(row.flagged, saved.length))));
     }
 
-    const written = await this.generate(topic, l);
+    const about: LessonAbout = { mode: 'flashcards', itemId: topic.id, learner: l, prompt: deckSystem(topic, l) };
+    const size = deckSize(topic);
+    const now = asCards(row?.cards);
+    const written = await this.shared.get(about, await this.nextVersion(about, topic, now), {
+      read: asWritten, write: () => this.generate(topic, l), complete: (c) => c.length >= size - 2,
+      instead: (c) => terms(c) !== terms(now), // "New words" must not reset the marks and then show the same words
+    });
     const withImages: StoredCard[] = await Promise.all(
       written.map(async (c) => ({ ...c, image: await this.images.search(`flash:${c.photo.toLowerCase()}`, c.photo || c.term) })),
     );
@@ -121,6 +133,13 @@ export class FlashcardService {
     const status = cleanStatus([], withImages.length);
     const flags = cleanFlags([], withImages.length);
     return this.view(topic.id, topic.title, withImages.map((c, i) => this.card(c, topic.id, i, status, flags)));
+  }
+
+  /** "New words" gives the version after the deck the learner has now; a first deck is version 0. The admin's own words have one version. */
+  private async nextVersion(about: LessonAbout, topic: FlashTopic, now: StoredCard[]) {
+    if (topic.words?.length || !now.length) return 0;
+    const current = (await this.shared.versions(about, asWritten)).find((v) => terms(v.lesson) === terms(now));
+    return current ? (current.variant + 1) % LESSON_VERSIONS : 0;
   }
 
   /** The Daily review: cards marked Learning or flagged, from every deck in the language being learned. */
@@ -185,10 +204,10 @@ export class FlashcardService {
   }
 
   /** Ask the AI for CARDS_PER_DECK cards. Later attempts only ask for what is still missing, so the deck ends with exactly 15. */
-  private async generate(topic: FlashTopic, l: Learner): Promise<Omit<StoredCard, 'image'>[]> {
+  private async generate(topic: FlashTopic, l: Learner): Promise<WrittenCard[]> {
     const size = deckSize(topic);
     if (topic.words?.length) return this.generateFixed(topic, l);
-    const cards: Omit<StoredCard, 'image'>[] = [];
+    const cards: WrittenCard[] = [];
     const seen = new Set<string>();
     for (let attempt = 0; attempt < 3 && cards.length < CARDS_PER_DECK; attempt++) {
       const missing = CARDS_PER_DECK - cards.length;
@@ -209,9 +228,9 @@ export class FlashcardService {
   }
 
   /** The admin chose the words: the AI only translates them. Each attempt asks for the whole list; the most complete answer wins. */
-  private async generateFixed(topic: FlashTopic, l: Learner): Promise<Omit<StoredCard, 'image'>[]> {
+  private async generateFixed(topic: FlashTopic, l: Learner): Promise<WrittenCard[]> {
     const size = deckSize(topic);
-    let best: Omit<StoredCard, 'image'>[] = [];
+    let best: WrittenCard[] = [];
     for (let attempt = 0; attempt < 3 && best.length < size; attempt++) {
       const text = await this.or.complete(
         [{ role: 'system', content: deckSystem(topic, l) }, { role: 'user', content: 'Generate them now.' }],
