@@ -75,7 +75,6 @@ jobs:
       JWT_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
       FRONTEND_URL: http://localhost:3000
       PORT: '4000'
-      NODE_ENV: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -91,6 +90,8 @@ jobs:
       - name: Apply migrations (schema + built-in content)
         run: npm run prisma:deploy
       - name: Smoke test
+        env:
+          NODE_ENV: production # only here: on the whole job, `npm ci` skips the build tools (tsc, nest, prisma)
         run: |
           npm run start:prod > api.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:4000/health >/dev/null && break; sleep 2; done
