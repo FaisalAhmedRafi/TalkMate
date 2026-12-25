@@ -15,7 +15,7 @@ export function ModeTile({ m, locked, onLocked, className = "" }: { m: Mode; loc
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <Icon size={18} aria-hidden="true" className={`shrink-0 ${photo ? "" : "hidden sm:block"}`} />
         <span className="font-display text-base font-extrabold leading-tight sm:text-lg">{m.title}</span>
-        {!m.premium && <span className="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-canvas">Free</span>}
+        {!m.premium && <span className="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-night">Free</span>}
       </span>
       <span className={`mt-1.5 text-pretty text-sm font-medium leading-snug ${photo ? "block" : "hidden sm:block"}`}>{m.desc}</span>
     </>
@@ -37,7 +37,7 @@ export function ModeTile({ m, locked, onLocked, className = "" }: { m: Mode; loc
         </Go>
       ) : (
         <Go {...open} className={`lift bubble tail-br flex h-full w-full flex-col gap-3 p-2.5 text-left sm:p-3 ${TONE[tone]}`}>
-          <span className="bubble tail-tr relative block min-h-24 w-full flex-1 sm:min-h-44 lg:min-h-0 overflow-hidden bg-canvas/10">
+          <span className="bubble tail-tr relative block min-h-24 w-full flex-1 sm:min-h-44 lg:min-h-0 overflow-hidden bg-night/10">
             <Image src={m.image} alt="" fill sizes="(min-width: 1024px) 17rem, 50vw" className="zoom object-cover" />
             {badge}
           </span>

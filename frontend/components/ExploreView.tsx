@@ -87,7 +87,7 @@ export function ExploreView({ premium, onLocked }: { premium: boolean; onLocked:
       {error && (
         <div role="alert" className="bubble tail-tl mt-4 flex flex-wrap items-center justify-between gap-4 bg-surface p-6">
           <p>{error}</p>
-          <button onClick={() => { setData(null); load(); }} className="lift min-h-11 rounded-full bg-sun px-5 font-bold text-canvas hover:bg-ink">Try again</button>
+          <button onClick={() => { setData(null); load(); }} className="lift min-h-11 rounded-full bg-sun px-5 font-bold text-night hover:bg-ink hover:text-canvas">Try again</button>
         </div>
       )}
       {!data && !error && (
@@ -174,7 +174,7 @@ function dailyPick(d: Data, day: string): (Daily & { id: string; modeId: string 
 
 const action = "lift inline-flex min-h-11 shrink-0 items-center rounded-full bg-canvas px-5 text-sm font-bold text-ink hover:bg-ink hover:text-canvas";
 
-/** One mode's picks on a block in that mode's colour ("plain" keeps it dark, for a row of portraits). */
+/** One mode's picks on a block in that mode's colour ("plain" keeps it quiet, for a row of portraits). */
 function Card({ mode, plain, action, className = "", children }: { mode: ModeId; plain?: boolean; action?: ReactNode; className?: string; children: ReactNode }) {
   const m = modeOf(mode);
   const Icon = MODE_ICON[mode];

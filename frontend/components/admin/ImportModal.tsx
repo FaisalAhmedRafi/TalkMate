@@ -53,27 +53,27 @@ export function ImportModal({ info, onClose, onDone }: {
           <ErrorText text={err} />
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => readFile(e.target.files?.[0])} />
-            <button onClick={() => fileRef.current?.click()} className="flex items-center gap-2 rounded-lg border border-line/15 px-3 py-2 text-sm hover:bg-white/5"><FileJson size={15} /> Choose file</button>
-            <button onClick={() => setText(JSON.stringify(TEMPLATES[mode], null, 2))} className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-white/5">Insert example</button>
+            <button onClick={() => fileRef.current?.click()} className="flex items-center gap-2 rounded-lg border border-line/15 px-3 py-2 text-sm hover:bg-line/5"><FileJson size={15} /> Choose file</button>
+            <button onClick={() => setText(JSON.stringify(TEMPLATES[mode], null, 2))} className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-line/5">Insert example</button>
             <button onClick={submit} disabled={busy || !text.trim()}
-              className="ml-auto flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold hover:bg-brand-500 disabled:opacity-60">
+              className="ml-auto flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-snow hover:bg-brand-500 disabled:opacity-60">
               {busy && <Loader2 size={14} className="animate-spin" />} Import
             </button>
           </div>
         </>
       ) : (
         <div className="mt-5">
-          <p className="text-sm"><span className="font-semibold text-success">{result.created} added</span>{result.failed > 0 && <>, <span className="font-semibold text-amber-300">{result.failed} skipped</span></>}.</p>
+          <p className="text-sm"><span className="font-semibold text-success">{result.created} added</span>{result.failed > 0 && <>, <span className="font-semibold text-warning">{result.failed} skipped</span></>}.</p>
           {result.failed > 0 && (
             <ul className="mt-3 max-h-56 space-y-1 overflow-y-auto rounded-lg bg-canvas p-3 text-xs">
               {result.results.filter((r) => !r.ok).map((r) => (
-                <li key={r.index} className="text-muted"><span className="font-mono text-amber-300">#{r.index + 1}</span> {r.error}</li>
+                <li key={r.index} className="text-muted"><span className="font-mono text-warning">#{r.index + 1}</span> {r.error}</li>
               ))}
             </ul>
           )}
           <div className="mt-5 flex justify-end gap-2">
-            {result.failed > 0 && <button onClick={() => setResult(null)} className="rounded-lg border border-line/15 px-4 py-2 text-sm hover:bg-white/5">Fix and retry</button>}
-            <button onClick={onClose} className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold hover:bg-brand-500">Done</button>
+            {result.failed > 0 && <button onClick={() => setResult(null)} className="rounded-lg border border-line/15 px-4 py-2 text-sm hover:bg-line/5">Fix and retry</button>}
+            <button onClick={onClose} className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-snow hover:bg-brand-500">Done</button>
           </div>
         </div>
       )}

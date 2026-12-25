@@ -19,7 +19,7 @@ export default function FlashcardTopicsPage() {
       error={topicsError} onRetry={reloadTopics} loading={!topics} credit="photos">
       {topics && (
         <>
-          <Link href="/flashcards/review" className={`lift bubble tail-tl mb-3 flex items-center gap-4 p-4 sm:mb-4 sm:p-5 ${waiting ? "bg-sun text-canvas hover:bg-ink" : "bg-surface hover:bg-surface-2"}`}>
+          <Link href="/flashcards/review" className={`lift bubble tail-tl mb-3 flex items-center gap-4 p-4 sm:mb-4 sm:p-5 ${waiting ? "bg-sun text-night hover:bg-ink hover:text-canvas" : "bg-surface hover:bg-surface-2"}`}>
             <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl rounded-bl-[0.3rem] bg-canvas text-ink"><CalendarDays size={26} /></span>
             <span className="min-w-0 flex-1">
               <span className="block font-display text-xl font-extrabold leading-tight">Daily review</span>

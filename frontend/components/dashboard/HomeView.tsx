@@ -45,8 +45,8 @@ export function HomeView({ s, name, stats, statsError, course, path, onNav, onIn
               <span lang={lang?.code} dir="auto" className="said">{lang ? helloIn(lang) : "Hello"}</span> {name}, what will you practise today?
             </h1>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/chat" className={`${btn} bg-sun text-canvas hover:bg-ink`}><MessageSquareText size={18} aria-hidden="true" /> Start a chat</Link>
-              <button onClick={() => onNav("learn")} className={`${btn} border-2 border-ink/40 text-ink hover:border-ink hover:bg-ink hover:text-canvas`}>Open my course</button>
+              <Link href="/chat" className={`${btn} bg-sun text-night hover:bg-ink hover:text-canvas`}><MessageSquareText size={18} aria-hidden="true" /> Start a chat</Link>
+              <button onClick={() => onNav("learn")} className={`${btn} border-2 border-snow/40 text-snow hover:border-snow hover:bg-snow hover:text-night`}>Open my course</button>
             </div>
           </div>
         </header>
@@ -60,7 +60,7 @@ export function HomeView({ s, name, stats, statsError, course, path, onNav, onIn
                 <p lang={lang.code} dir="auto" className="mt-0.5 text-balance font-display text-2xl font-extrabold leading-tight">{phrase.text}</p>
                 {phrase.roman && <p className="text-sm font-medium">{phrase.roman}</p>}
               </div>
-              <SpeakButton text={phrase.text} language={s.language} className={look.tone === "violet" ? "bg-ink text-canvas" : "bg-canvas text-ink"} />
+              <SpeakButton text={phrase.text} language={s.language} className={look.tone === "violet" ? "bg-snow text-night" : "bg-canvas text-ink"} />
             </div>
           )}
         </section>
@@ -93,7 +93,7 @@ export function HomeView({ s, name, stats, statsError, course, path, onNav, onIn
                   <h3 className="font-display text-2xl font-extrabold leading-tight">Not sure where to start?</h3>
                   <p className="mt-2 max-w-[38ch] text-pretty font-medium leading-snug">Explore picks something new from every mode each day.</p>
                 </div>
-                <button onClick={() => onNav("explore")} className={`${btn} self-start bg-sun text-canvas hover:bg-ink`}>See today's picks <ArrowRight size={18} aria-hidden="true" /></button>
+                <button onClick={() => onNav("explore")} className={`${btn} self-start bg-sun text-night hover:bg-ink hover:text-canvas`}>See today's picks <ArrowRight size={18} aria-hidden="true" /></button>
               </>
             ) : (
               <>
@@ -102,8 +102,8 @@ export function HomeView({ s, name, stats, statsError, course, path, onNav, onIn
                   <p className="mt-2 max-w-[38ch] text-pretty font-medium leading-snug">Calls, roleplays, debates, pronunciation checks and more with Premium.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button onClick={() => onLocked("Premium")} className={`${btn} bg-sun text-canvas hover:bg-ink`}>Get Premium</button>
-                  <button onClick={onInvite} className={`${btn} border-2 border-ink/40 hover:border-ink hover:bg-ink hover:text-canvas`}>Invite friends</button>
+                  <button onClick={() => onLocked("Premium")} className={`${btn} bg-sun text-night hover:bg-ink hover:text-canvas`}>Get Premium</button>
+                  <button onClick={onInvite} className={`${btn} border-2 border-snow/40 hover:border-snow hover:bg-snow hover:text-night`}>Invite friends</button>
                 </div>
               </>
             )}
@@ -142,7 +142,7 @@ function StreakBlock({ s, stats }: { s: Progress; stats: Stats | null }) {
   return (
     <section className={`bubble tail-bl flex flex-col justify-between gap-4 p-5 sm:p-6 ${TONE.coral}`}>
       <div className="flex items-end justify-between gap-3">
-        <h2 className="flex items-center gap-2.5 font-display text-3xl font-extrabold leading-none"><Flame size={30} aria-hidden="true" className="fill-canvas" />{plural(s.streak, "day")}</h2>
+        <h2 className="flex items-center gap-2.5 font-display text-3xl font-extrabold leading-none"><Flame size={30} aria-hidden="true" className="fill-night" />{plural(s.streak, "day")}</h2>
         <p className="text-sm font-semibold">Longest: {s.longest}</p>
       </div>
       <ul className="grid grid-cols-7 gap-1.5 text-center text-xs font-bold" aria-label="This week">
@@ -152,7 +152,7 @@ function StreakBlock({ s, stats }: { s: Progress; stats: Stats | null }) {
           const today = key === localDay();
           return (
             <li key={d}>
-              <span aria-hidden="true" className={`mx-auto grid aspect-square w-full max-w-9 place-items-center rounded-full ${studied ? "bg-canvas text-ink" : today ? "border-[3px] border-canvas" : "bg-canvas/20"}`}>
+              <span aria-hidden="true" className={`mx-auto grid aspect-square w-full max-w-9 place-items-center rounded-full ${studied ? "bg-canvas text-ink" : today ? "border-[3px] border-night" : "bg-night/20"}`}>
                 {studied && <Check size={16} strokeWidth={3} />}
               </span>
               <span aria-hidden="true" className="mt-1 block">{d.slice(0, 2)}</span>
@@ -188,7 +188,7 @@ function NextBlock({ course, path, premium, onNav, onLocked }: { course: Course;
   const { next, ready } = path;
   const shell = `lift bubble tail-tr flex w-full flex-col gap-5 overflow-hidden p-3 text-left sm:flex-row sm:items-stretch md:col-span-2 ${TONE.mint}`;
   const picture = (
-    <span className="bubble tail-bl relative block min-h-40 shrink-0 overflow-hidden bg-canvas/15 sm:w-56">
+    <span className="bubble tail-bl relative block min-h-40 shrink-0 overflow-hidden bg-night/15 sm:w-56">
       {ready && next?.unit.cover && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={next.unit.cover} alt="" className="zoom absolute inset-0 h-full w-full object-cover" />
@@ -206,7 +206,7 @@ function NextBlock({ course, path, premium, onNav, onLocked }: { course: Course;
         <span className="mt-1.5 block text-sm font-medium">{line}</span>
       </span>
       <span className="flex items-center gap-3 text-sm font-bold">
-        <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-canvas/20"><span className="block h-full rounded-full bg-canvas" style={{ width: `${path.percent}%` }} /></span>
+        <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-night/20"><span className="block h-full rounded-full bg-night" style={{ width: `${path.percent}%` }} /></span>
         {ready ? `${path.done} of ${path.total} done` : ""}
       </span>
     </span>

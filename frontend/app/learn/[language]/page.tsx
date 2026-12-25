@@ -139,7 +139,7 @@ export default async function LanguagePage({ params }: Props) {
               ["Flashcards, Photo and Debates", `Build vocabulary, describe pictures and argue a point in ${l.name}.`],
             ].map(([k, v], i) => (
               <div key={k}>
-                <dt className={`font-display text-xl font-bold sm:text-2xl ${["text-sun", "text-mint", "text-coral", "text-azure"][i]}`}>{k}</dt>
+                <dt className={`font-display text-xl font-bold sm:text-2xl ${["text-sun-deep", "text-mint-deep", "text-coral-deep", "text-azure-deep"][i]}`}>{k}</dt>
                 <dd className="mt-2 max-w-[46ch] text-pretty text-lg leading-relaxed text-muted">{v}</dd>
               </div>
             ))}

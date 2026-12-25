@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { Modal } from "@/components/Modal";
+import { ThemePicker } from "@/components/theme/ThemePicker";
 import type { Progress } from "@/lib/api";
 import { SubPage } from "./SubPage";
 
@@ -34,7 +35,7 @@ export const LEVEL_OPTIONS: Option[] = [
 function Flag({ code }: { code: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
-    return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold uppercase">{code}</span>;
+    return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-snow text-[11px] font-bold uppercase">{code}</span>;
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -87,7 +88,7 @@ export function Picker({ title, options, current, searchable, onSave, onClose }:
         {shown.map((o) => (
           <li key={o.value}>
             <button onClick={() => setPicked(o.value)}
-              className={`flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-colors ${picked === o.value ? "border-mint bg-mint/10" : "border-line/10 hover:border-line/30"}`}>
+              className={`flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-colors ${picked === o.value ? "border-mint-deep bg-mint/10" : "border-line/10 hover:border-line/30"}`}>
               {o.flag && <Flag code={o.flag} />}
               <span>
                 <span className="block text-sm font-semibold">{o.title}</span>
@@ -100,7 +101,7 @@ export function Picker({ title, options, current, searchable, onSave, onClose }:
       </ul>
 
       <button disabled={!changed} onClick={() => onSave(picked)}
-        className={`mt-5 w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${changed ? "bg-sun text-canvas hover:bg-ink" : "cursor-not-allowed bg-surface-2 text-subtle"}`}>
+        className={`mt-5 w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${changed ? "bg-sun text-night hover:bg-ink hover:text-canvas" : "cursor-not-allowed bg-surface-2 text-subtle"}`}>
         Save
       </button>
     </Modal>
@@ -122,6 +123,7 @@ export function SettingsView({ s, onBack, onSettings, onToast }: {
         <PickerField label="Choose translation language" option={find(LANGUAGE_OPTIONS, s.nativeLanguage)} onOpen={() => setOpen("native")} />
         <PickerField label="Choose target language" option={find(LANGUAGE_OPTIONS, s.language)} onOpen={() => setOpen("target")} />
         <PickerField label="Change your target language level" option={find(LEVEL_OPTIONS, s.level)} onOpen={() => setOpen("level")} />
+        <ThemePicker />
       </div>
 
       {open === "native" && (

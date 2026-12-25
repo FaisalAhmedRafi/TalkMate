@@ -3,12 +3,12 @@ import { LANGUAGE_PAGES, type LanguagePage } from "@/lib/languages";
 // The vivid blocks of the public site. Each tone brings its own readable text colour.
 export type Tone = "violet" | "coral" | "sun" | "mint" | "azure" | "blush";
 export const TONE: Record<Tone, string> = {
-  violet: "bg-brand-600 text-ink",
-  coral: "bg-coral text-canvas",
-  sun: "bg-sun text-canvas",
-  mint: "bg-mint text-canvas",
-  azure: "bg-azure text-canvas",
-  blush: "bg-blush text-canvas",
+  violet: "bg-brand-600 text-snow",
+  coral: "bg-coral text-night",
+  sun: "bg-sun text-night",
+  mint: "bg-mint text-night",
+  azure: "bg-azure text-night",
+  blush: "bg-blush text-night",
 };
 
 // Photo (public/site/lang/<slug>.jpg) and colour of each language. Sources: docs/photo-credits.md.

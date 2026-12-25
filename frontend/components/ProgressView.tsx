@@ -50,10 +50,10 @@ export function ProgressView({ s, stats, error, onOpenFeedback }: { s: Progress;
           </Ring>
         )}>
         <button onClick={onOpenFeedback} className={`${btn} bg-canvas text-ink hover:bg-ink hover:text-canvas`}><MessageSquareText size={18} aria-hidden="true" /> Daily feedback</button>
-        <button onClick={share} className={`${btn} border-2 border-canvas/40 hover:border-canvas hover:bg-canvas hover:text-ink`}>
+        <button onClick={share} className={`${btn} border-2 border-night/40 hover:border-night hover:bg-night hover:text-snow`}>
           {shared ? <Check size={18} aria-hidden="true" /> : <Share2 size={18} aria-hidden="true" />} <span role="status">{shared ? "Copied" : "Share level"}</span>
         </button>
-        <span className="flex items-center gap-2 text-sm font-bold"><span aria-hidden="true" className={`h-5 w-5 rounded-full bg-gradient-to-br ring-2 ring-canvas ${tier.medal}`} />{tier.name} tier</span>
+        <span className="flex items-center gap-2 text-sm font-bold"><span aria-hidden="true" className={`h-5 w-5 rounded-full bg-gradient-to-br ring-2 ring-night ${tier.medal}`} />{tier.name} tier</span>
       </TabHeader>
 
       {error && <p role="alert" className="mt-4 rounded-2xl bg-danger/15 px-5 py-4 text-sm text-ink">{error}</p>}
@@ -117,7 +117,7 @@ function Calendar({ stats }: { stats: Stats | null }) {
           const studied = secs >= STUDY_SECONDS;
           return (
             <li key={key} title={secs ? fmtTime(secs) : "No practice"}
-              className={`mx-auto grid h-9 w-9 place-items-center rounded-full ${studied ? TONE.coral : secs ? "border-2 border-coral/70" : ""} ${key === today ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : ""} ${key > today ? "text-subtle" : ""}`}>
+              className={`mx-auto grid h-9 w-9 place-items-center rounded-full ${studied ? TONE.coral : secs ? "border-2 border-coral-deep/70" : ""} ${key === today ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : ""} ${key > today ? "text-subtle" : ""}`}>
               {studied ? <><Check size={18} strokeWidth={3} aria-hidden="true" /><span className="sr-only">{d.getDate()}: goal reached</span></> : <>{d.getDate()}{secs > 0 && <span className="sr-only">: some practice</span>}</>}
             </li>
           );
@@ -125,7 +125,7 @@ function Calendar({ stats }: { stats: Stats | null }) {
       </ul>
       <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
         <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-coral" />Goal reached</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border-2 border-coral/70" />Some practice</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border-2 border-coral-deep/70" />Some practice</span>
       </p>
     </section>
   );

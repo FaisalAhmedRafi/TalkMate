@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { ThemeSync } from "@/components/theme/ThemeSync";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { THEME_SCRIPT, pageColor } from "@/theme";
 
 // Google AdSense publisher ID. The account is verified on edsol.academy (AdSense
 // only accepts the root domain); ads are shown on this site only. Auto ads are
@@ -29,11 +31,15 @@ export const metadata: Metadata = {
   other: { "google-adsense-account": ADSENSE_CLIENT },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0E0F18" };
+export const viewport: Viewport = {
+  width: "device-width", initialScale: 1, colorScheme: "dark light",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: pageColor("light") }, { media: "(prefers-color-scheme: dark)", color: pageColor("dark") }],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable}`}>
+    // the script below may add data-theme before React starts, which is not a mismatch to warn about
+    <html lang="en" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         {/* A plain async tag: next/script adds a data-nscript attribute AdSense warns about. */}
         <script
@@ -42,7 +48,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
         />
       </head>
-      <body className="bg-canvas font-sans text-ink antialiased">{children}</body>
+      <body className="bg-canvas font-sans text-ink antialiased">
+        {/* A saved light or dark choice, applied before anything is painted. First in <body>, because AdSense adds its own scripts to <head> before React starts. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <ThemeSync />
+        {children}
+      </body>
     </html>
   );
 }

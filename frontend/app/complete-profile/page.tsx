@@ -6,6 +6,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 import { CountryPicker } from "@/components/CountryPicker";
 import { ErrorText } from "@/components/Modal";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { api, clearToken, getToken } from "@/lib/api";
 import { countryByCode, mainCountry } from "@/lib/countries";
 import { checkPhone } from "@/lib/phone";
@@ -78,6 +79,7 @@ export default function CompleteProfilePage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-brand-900 p-4 text-ink">
       <style>{"html { font-size: 110%; }"}</style>
+      <ThemeToggle className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-line/10 text-ink transition-colors hover:bg-line/20 light:bg-surface light:hover:bg-surface-2" />
       <form onSubmit={submit} className="w-full max-w-[460px]">
         <div className="mb-4 flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -92,7 +94,7 @@ export default function CompleteProfilePage() {
         <div className="mt-5 space-y-2.5">
           <CountryPicker variant="country" compact ariaLabel="Country" placeholder="Country" value={country} onChange={pickCountry} invalid={triedSubmit && !country} />
           <div>
-            <div className={`flex min-w-0 items-stretch rounded-2xl border bg-white/5 transition-colors focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-500/30 ${phoneTouched && !phoneCheck.ok ? "border-danger/60" : "border-line/15"}`}>
+            <div className={`flex min-w-0 items-stretch rounded-2xl border bg-line/5 light:bg-surface transition-colors focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-500/30 ${phoneTouched && !phoneCheck.ok ? "border-danger/60" : "border-line/15"}`}>
               <CountryPicker variant="dial" compact ariaLabel="Phone country code" value={dial} onChange={pickDial} returnFocus={false} className="flex shrink-0 border-r border-line/15" />
               <input id="phone" ref={phoneInput} aria-label="Phone number" aria-invalid={phoneTouched && !phoneCheck.ok} type="tel" inputMode="tel" autoComplete="tel-national" placeholder="Phone Number" required maxLength={20} value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/[^\d+\s().-]/g, ""))} onBlur={phoneBlur}
@@ -105,7 +107,7 @@ export default function CompleteProfilePage() {
 
         <ErrorText text={error} />
 
-        <button disabled={busy} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 py-3 text-base font-semibold shadow-[0_8px_24px_rgba(124,77,255,0.35)] hover:bg-brand-400 disabled:opacity-50">
+        <button disabled={busy} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 py-3 text-base font-semibold text-snow shadow-[0_8px_24px_rgba(124,77,255,0.35)] hover:bg-brand-400 disabled:opacity-50">
           {busy ? "Please wait…" : <>Continue <ArrowRight size={20} /></>}
         </button>
         <button type="button" onClick={logout} className="mt-3 block w-full text-center text-sm text-muted hover:text-ink">Use a different account</button>

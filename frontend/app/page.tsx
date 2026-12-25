@@ -78,7 +78,7 @@ export default function Home() {
                 <Link href="/login" className={btnPrimary}>Start practising free</Link>
                 <a href="#how-it-works" className={btnGhost}>See how it works</a>
               </div>
-              <p className="mt-8 flex items-center gap-2.5 text-muted"><Volume2 size={20} aria-hidden="true" className="shrink-0 text-sun" /> Tap a greeting to hear it spoken.</p>
+              <p className="mt-8 flex items-center gap-2.5 text-muted"><Volume2 size={20} aria-hidden="true" className="shrink-0 text-sun-deep" /> Tap a greeting to hear it spoken.</p>
             </div>
             <Mosaic />
           </div>
@@ -86,12 +86,12 @@ export default function Home() {
 
         {/* The twelve languages in their own scripts, moving with the scroll. The language wall below has the same names as links. */}
         <div aria-hidden="true" className="relative z-10 -mt-6 overflow-clip py-8">
-          <div className="-mx-4 -rotate-2 bg-sun py-4 text-canvas sm:py-5">
+          <div className="-mx-4 -rotate-2 bg-sun py-4 text-night sm:py-5">
             <p className="ribbon flex w-max items-center gap-6 whitespace-nowrap font-display text-2xl font-extrabold sm:gap-9 sm:text-4xl">
               {[...LANGUAGE_PAGES, ...LANGUAGE_PAGES].map((l, i) => (
                 <span key={i} className="flex items-center gap-6 sm:gap-9">
                   <span lang={l.code}>{l.native}</span>
-                  <span className="h-3.5 w-3.5 rounded-full rounded-bl-none bg-canvas sm:h-4 sm:w-4" />
+                  <span className="h-3.5 w-3.5 rounded-full rounded-bl-none bg-night sm:h-4 sm:w-4" />
                 </span>
               ))}
             </p>
@@ -126,7 +126,7 @@ export default function Home() {
                 <>
                   <h3 className="flex flex-wrap items-center gap-2 text-lg font-extrabold leading-tight sm:text-xl">
                     {m.title}
-                    {!m.premium && <span className="rounded-full bg-sun px-2.5 py-0.5 font-sans text-xs font-bold tracking-normal text-canvas">Free</span>}
+                    {!m.premium && <span className="rounded-full bg-sun px-2.5 py-0.5 font-sans text-xs font-bold tracking-normal text-night">Free</span>}
                   </h3>
                   <p className="mt-1.5 text-pretty text-sm font-medium leading-snug sm:text-[0.9375rem]">{text}</p>
                 </>
@@ -254,7 +254,7 @@ function SetupDemo() {
       <p className={field}>English <ChevronDown size={18} className="text-muted" /></p>
       <p className="mb-2 mt-4 text-muted">My level</p>
       <p className="grid grid-cols-3 gap-1 rounded-xl bg-surface-3 p-1 text-center text-xs font-semibold">
-        <span className="rounded-lg bg-brand-600 py-2.5">Beginner</span>
+        <span className="rounded-lg bg-brand-600 py-2.5 text-snow">Beginner</span>
         <span className="py-2.5 text-muted">Intermediate</span>
         <span className="py-2.5 text-muted">Advanced</span>
       </p>
@@ -267,8 +267,8 @@ function ChatDemo() {
   return (
     <div lang="es" className="flex w-full flex-col gap-2.5">
       <p className={`${said} self-start rounded-bl-md bg-surface-3`}>¡Hola! ¿Qué hiciste el fin de semana?</p>
-      <p className={`${said} self-end rounded-br-md bg-brand-600`}>Fui a la playa con mis amigo.</p>
-      <div className={`${said} self-end rounded-tr-md bg-sun text-canvas`}>
+      <p className={`${said} self-end rounded-br-md bg-brand-600 text-snow`}>Fui a la playa con mis amigo.</p>
+      <div className={`${said} self-end rounded-tr-md bg-sun text-night`}>
         <p className="font-semibold">Fui a la playa con mis <span className="underline decoration-2 underline-offset-4">amigos</span>.</p>
         <p lang="en" className="mt-1 text-sm">&ldquo;Mis&rdquo; is plural, so the noun has to be plural too.</p>
       </div>
@@ -285,11 +285,11 @@ function RatingDemo() {
       <div className="mb-6 flex h-14 items-center justify-between">
         {WAVE.map((h, i) => <span key={i} style={{ height: `${h}%` }} className="wave-bar w-1.5 rounded-full bg-mint" />)}
       </div>
-      <p lang="es" className="text-balance font-display text-2xl font-bold leading-snug text-mint sm:text-3xl">
-        Quiero un café con <span className="text-coral underline decoration-2 underline-offset-4">leche</span>
+      <p lang="es" className="text-balance font-display text-2xl font-bold leading-snug text-mint-deep sm:text-3xl">
+        Quiero un café con <span className="text-coral-deep underline decoration-2 underline-offset-4">leche</span>
       </p>
       <p className="mt-4 flex items-center gap-1">
-        {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={22} className={n <= 4 ? "fill-sun text-sun" : "text-subtle"} />)}
+        {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={22} className={n <= 4 ? "fill-sun text-sun-deep" : "text-subtle"} />)}
         <span className="ml-2 font-semibold">4/5</span>
       </p>
       <p className="mt-4 text-sm leading-relaxed text-muted">

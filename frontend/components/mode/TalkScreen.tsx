@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { Info, Languages, MessageSquareText, MoreVertical, X, type LucideIcon } from "lucide-react";
 import { ErrorText, Modal } from "@/components/Modal";
 import { Bars } from "@/components/marketing/Speak";
+import { ThemeMenuItem } from "@/components/theme/ThemeToggle";
 import type { Msg } from "@/lib/api";
 import type { ModeId } from "@/lib/modes";
 import { Composer } from "./Composer";
@@ -74,6 +75,7 @@ export function TalkScreen({ mode, title, name, avatar, onClose, sound, onSound,
             {info && <MenuItem className="sm:hidden" icon={Info} title={info.label} onClick={() => setInfoOpen(true)} />}
             <MenuItem className="lg:hidden" icon={MessageSquareText} title="Message feedback" onClick={() => setFeedbackOpen(true)} />
             {menu}
+            <ThemeMenuItem />
           </Drop>
         </header>
 

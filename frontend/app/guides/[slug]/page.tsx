@@ -56,7 +56,7 @@ export default async function GuidePage({ params }: Props) {
           <div className={`bubble tail-bl grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10 ${TONE[look.tone]}`}>
             <div className="px-2 pt-3 sm:px-4 lg:py-8">
               <nav aria-label="Breadcrumb" className="text-sm font-medium">
-                <Link href="/" className="inline-block py-1.5 underline underline-offset-4 hover:no-underline focus-visible:outline-canvas">Home</Link> / <Link href="/guides" className="inline-block py-1.5 underline underline-offset-4 hover:no-underline focus-visible:outline-canvas">Guides</Link>
+                <Link href="/" className="inline-block py-1.5 underline underline-offset-4 hover:no-underline focus-visible:outline-night">Home</Link> / <Link href="/guides" className="inline-block py-1.5 underline underline-offset-4 hover:no-underline focus-visible:outline-night">Guides</Link>
               </nav>
               <h1 className="mt-5 text-balance font-display text-[clamp(2rem,1.1rem+3vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.03em]">{g.title}</h1>
               <p className="mt-5 font-medium">Updated <time dateTime={g.updated}>{new Date(g.updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></p>

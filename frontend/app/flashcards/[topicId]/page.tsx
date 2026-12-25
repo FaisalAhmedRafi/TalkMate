@@ -193,8 +193,8 @@ const answerBtn = "lift flex min-h-16 flex-1 items-center justify-center gap-2.5
                 <div className="relative aspect-[16/10] bg-surface-2">
                   <Cover src={imgFailed ? null : card.image?.url} seed={deck.topicId} title={deck.title} mode="flashcards" eager size={72} />
                   <button onClick={toggleFlag} aria-pressed={!!flags[keyOf(card)]} aria-label={flags[keyOf(card)] ? "Remove flag" : "Flag this card for the Daily review"}
-                    className={`absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full transition-colors ${flags[keyOf(card)] ? "bg-sun text-canvas" : "bg-canvas text-ink hover:bg-ink hover:text-canvas"}`}>
-                    <Flag size={19} aria-hidden="true" className={flags[keyOf(card)] ? "fill-canvas" : ""} />
+                    className={`absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full transition-colors ${flags[keyOf(card)] ? "bg-sun text-night" : "bg-canvas text-ink hover:bg-ink hover:text-canvas"}`}>
+                    <Flag size={19} aria-hidden="true" className={flags[keyOf(card)] ? "fill-current" : ""} />
                   </button>
                   <h2 lang={lang} dir="auto" className={`bubble tail-bl absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] px-5 py-3 font-display font-extrabold leading-tight ${card.term.length > 14 ? "text-2xl" : "text-3xl sm:text-4xl"} ${toneOf("flashcards")}`}>{card.term}</h2>
                 </div>

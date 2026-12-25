@@ -3,11 +3,12 @@ import { useId, useRef, type ReactNode } from "react";
 import { Loader2, Mic, Settings, Square, Volume2, VolumeX } from "lucide-react";
 import { ErrorText } from "@/components/Modal";
 import { Bars } from "@/components/marketing/Speak";
+import { ThemeMenuItem } from "@/components/theme/ThemeToggle";
 import type { SentencePrefs } from "@/lib/sentence";
 
 // Buttons of the mode pages: the main one, a quiet one, one for coloured blocks and the round icon button.
 const base = "lift inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-center font-bold disabled:pointer-events-none disabled:opacity-40";
-export const MAIN_BTN = `${base} bg-sun text-canvas hover:bg-ink`;
+export const MAIN_BTN = `${base} bg-sun text-night hover:bg-ink hover:text-canvas`;
 export const QUIET_BTN = `${base} bg-surface-2 text-ink hover:bg-surface-3`;
 export const DARK_BTN = `${base} bg-canvas text-ink hover:bg-ink hover:text-canvas`;
 export const ROUND_BTN = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-2 text-ink transition-colors hover:bg-surface-3 disabled:opacity-40";
@@ -44,7 +45,7 @@ export const LoadFailed = ({ text, onRetry, onBack }: { text: string; onRetry: (
 );
 
 export const Notice = ({ children }: { children: ReactNode }) => (
-  <p className="mb-3 rounded-2xl rounded-tl-[0.3rem] bg-sun/15 px-4 py-3 text-sm font-medium leading-snug text-sun">{children}</p>
+  <p className="mb-3 rounded-2xl rounded-tl-[0.3rem] bg-sun/15 px-4 py-3 text-sm font-medium leading-snug text-sun-deep">{children}</p>
 );
 export const NoVoice = ({ language }: { language: string }) => <Notice>Your browser has no {language} voice installed, so the audio may not play.</Notice>;
 export const NoListening = () => <Notice>Speech recognition isn&apos;t supported in this browser. Use Chrome or Edge to practise speaking.</Notice>;
@@ -55,10 +56,10 @@ export function MicButton({ state, disabled, label, onClick, big = true }: {
 }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label}
-      className={`grid shrink-0 place-items-center rounded-full text-canvas transition-colors disabled:cursor-not-allowed ${big ? "h-20 w-20" : "h-14 w-14"} ${
-        state === "listening" ? "rec bg-danger" : state === "evaluating" ? "bg-surface-3 text-ink" : "lift bg-sun hover:bg-ink disabled:pointer-events-none disabled:opacity-40"}`}>
+      className={`grid shrink-0 place-items-center rounded-full transition-colors disabled:cursor-not-allowed ${big ? "h-20 w-20" : "h-14 w-14"} ${
+        state === "listening" ? "rec bg-danger text-canvas" : state === "evaluating" ? "bg-surface-3 text-ink" : "lift bg-sun text-night hover:bg-ink hover:text-canvas disabled:pointer-events-none disabled:opacity-40"}`}>
       {state === "evaluating" ? <Loader2 className="animate-spin" size={big ? 30 : 22} aria-hidden="true" />
-        : state === "listening" ? <Square size={big ? 26 : 18} className="fill-canvas" aria-hidden="true" />
+        : state === "listening" ? <Square size={big ? 26 : 18} className="fill-current" aria-hidden="true" />
         : <Mic size={big ? 32 : 22} aria-hidden="true" />}
     </button>
   );
@@ -70,7 +71,7 @@ export function Switch({ label, on, onChange }: { label: string; on: boolean; on
       className="flex min-h-12 w-full items-center justify-between gap-4 rounded-2xl px-3 text-left font-semibold transition-colors hover:bg-surface-3">
       {label}
       <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-mint" : "bg-line/20"}`}>
-        <span className={`absolute left-1 top-1 h-5 w-5 rounded-full transition-transform ${on ? "translate-x-5 bg-canvas" : "bg-ink"}`} />
+        <span className={`absolute left-1 top-1 h-5 w-5 rounded-full transition-transform ${on ? "translate-x-5 bg-night" : "bg-ink"}`} />
       </span>
     </button>
   );
@@ -99,7 +100,7 @@ export function SoundButton({ on, onToggle, dark }: { on: boolean; onToggle: () 
   );
 }
 
-/** Sound on/off and the two speech settings that Sentence, Word, Dialogue and Flashcards share. */
+/** Sound on/off, and the two speech settings (with light or dark) that Sentence, Word, Dialogue and Flashcards share. */
 export function VoiceControls({ prefs, onPrefs, onStop }: { prefs: SentencePrefs; onPrefs: (patch: Partial<SentencePrefs>) => void; onStop: () => void }) {
   return (
     <>
@@ -107,6 +108,7 @@ export function VoiceControls({ prefs, onPrefs, onStop }: { prefs: SentencePrefs
       <Drop label="Settings" icon={<Settings size={20} aria-hidden="true" />}>
         <Switch label="Slow speech" on={prefs.slow} onChange={(slow) => onPrefs({ slow })} />
         <Switch label="Show translation" on={prefs.showTranslation} onChange={(showTranslation) => onPrefs({ showTranslation })} />
+        <ThemeMenuItem />
       </Drop>
     </>
   );

@@ -132,7 +132,7 @@ export function ProfileView({ onBack, onToast, onSnapshot, onLogout }: {
             {deleting ? "Deleting…" : "Delete"}
           </button>
           <button onClick={() => setConfirmDelete(false)} disabled={deleting}
-            className="mt-3 w-full rounded-2xl bg-brand-600 py-4 text-sm font-semibold transition-colors hover:bg-brand-500 disabled:opacity-50">
+            className="mt-3 w-full rounded-2xl bg-brand-600 py-4 text-sm font-semibold text-snow transition-colors hover:bg-brand-500 disabled:opacity-50">
             Cancel
           </button>
         </Modal>
@@ -142,7 +142,7 @@ export function ProfileView({ onBack, onToast, onSnapshot, onLogout }: {
 }
 
 const saveBtn = (enabled: boolean) =>
-  `mt-2 w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${enabled ? "bg-sun text-canvas hover:bg-ink" : "cursor-not-allowed bg-surface-2 text-subtle"}`;
+  `mt-2 w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${enabled ? "bg-sun text-night hover:bg-ink hover:text-canvas" : "cursor-not-allowed bg-surface-2 text-subtle"}`;
 
 function DetailsPage({ profile, onBack, onSaved, onToast, onSnapshot }: {
   profile: ProfileData; onBack: () => void; onSaved: (p: ProfileData) => void; onToast: (m: string) => void; onSnapshot: (p: Progress) => void;
@@ -236,7 +236,7 @@ function DetailsPage({ profile, onBack, onSaved, onToast, onSnapshot }: {
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} className="hidden" aria-label="Upload a profile picture" />
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => fileRef.current?.click()} disabled={photoBusy}
-            className="flex items-center gap-2 rounded-full bg-sun px-5 py-2.5 text-sm font-bold text-canvas transition-colors hover:bg-ink disabled:opacity-50">
+            className="flex items-center gap-2 rounded-full bg-sun px-5 py-2.5 text-sm font-bold text-night transition-colors hover:bg-ink hover:text-canvas disabled:opacity-50">
             {!profile.avatar && <Plus size={16} />}{photoBusy ? "Saving…" : profile.avatar ? "Change photo" : "Add photo"}
           </button>
           {profile.avatar && (
@@ -357,7 +357,7 @@ function Switch({ on, onChange, name }: { on: boolean; onChange: (v: boolean) =>
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={name} onClick={() => onChange(!on)}
       className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${on ? "bg-mint" : "bg-surface-3"}`}>
-      <span className={`absolute top-1 h-6 w-6 rounded-full transition-all ${on ? "left-7 bg-canvas" : "left-1 bg-ink"}`} />
+      <span className={`absolute top-1 h-6 w-6 rounded-full transition-all ${on ? "left-7 bg-night" : "left-1 bg-ink"}`} />
     </button>
   );
 }

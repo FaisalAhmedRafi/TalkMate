@@ -108,7 +108,7 @@ function CoursePicker({ course, onSelect }: { course: Course; onSelect: (c: Cour
   return (
     <div ref={box} className="relative">
       <button onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open}
-        className="lift inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-canvas/40 px-5 font-bold hover:border-canvas hover:bg-canvas hover:text-ink">
+        className="lift inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-night/40 px-5 font-bold hover:border-night hover:bg-night hover:text-snow">
         Change course <ChevronDown size={17} aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
@@ -121,7 +121,7 @@ function CoursePicker({ course, onSelect }: { course: Course; onSelect: (c: Cour
                   className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold hover:bg-surface-3 ${c.id === course.id ? "bg-surface-3" : ""}`}>
                   <CourseThumb course={c} covers={covers} className="h-9 w-9 rounded-xl" />
                   <span className="flex-1">{c.title}</span>
-                  {c.id === course.id ? <Check size={17} aria-hidden="true" className="text-mint" /> : c.badge && <span className="text-xs font-medium text-muted">{c.badge}</span>}
+                  {c.id === course.id ? <Check size={17} aria-hidden="true" className="text-mint-deep" /> : c.badge && <span className="text-xs font-medium text-muted">{c.badge}</span>}
                 </button>
               ))}
             </div>

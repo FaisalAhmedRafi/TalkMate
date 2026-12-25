@@ -126,7 +126,7 @@ export function AdminSelect({ value, onChange, options, ariaLabel, placeholder =
           ref={list} id={`${id}-list`} role="listbox" aria-label={ariaLabel}
           onClick={(e) => e.preventDefault()} // a click inside the list must not reach a surrounding <label> and re-open it
           style={{ position: "fixed", left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight }}
-          className="z-[60] overflow-y-auto rounded-xl border border-line/10 bg-surface p-1 shadow-2xl shadow-black/60 ring-1 ring-black/30"
+          className="z-[60] overflow-y-auto rounded-xl border border-line/10 bg-surface p-1 shadow-pop"
         >
           {options.map((o, i) => {
             const isSel = i === selectedIdx;
@@ -135,7 +135,7 @@ export function AdminSelect({ value, onChange, options, ariaLabel, placeholder =
                 key={`${o.value}-${i}`} role="option" aria-selected={isSel} aria-disabled={o.disabled} data-i={i}
                 onMouseEnter={() => !o.disabled && setActive(i)}
                 onClick={(e) => { e.preventDefault(); choose(i); }}
-                className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors ${o.disabled ? "cursor-not-allowed text-subtle" : "cursor-pointer"} ${!o.disabled && i === active ? "bg-white/[0.08]" : ""} ${isSel ? "font-medium text-brand-200" : o.disabled ? "" : "text-ink/90"}`}
+                className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors ${o.disabled ? "cursor-not-allowed text-subtle" : "cursor-pointer"} ${!o.disabled && i === active ? "bg-line/[0.08]" : ""} ${isSel ? "font-medium text-brand-200" : o.disabled ? "" : "text-ink/90"}`}
               >
                 <span className="min-w-0 flex-1 truncate" title={o.label}>{o.label}</span>
                 {isSel && <Check size={15} aria-hidden className="shrink-0 text-brand-300" />}

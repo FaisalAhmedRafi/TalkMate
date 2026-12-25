@@ -128,8 +128,8 @@ export function CountryPicker({ value, onChange, variant, ariaLabel, placeholder
   }
 
   const trigger = dial
-    ? `flex items-center ${compact ? "gap-1.5 pl-3 pr-2" : "gap-2 pl-3.5 pr-2.5"} rounded-l-2xl text-sm outline-none hover:bg-white/5 focus-visible:bg-white/10`
-    : `flex w-full items-center gap-3 rounded-2xl border bg-white/5 ${compact ? "py-2.5" : "py-3.5"} pl-3.5 pr-3 text-left text-sm outline-none transition-colors ${open ? "border-brand-400 ring-2 ring-brand-500/30" : invalid ? "border-danger/60" : "border-line/15 hover:border-line/30"} focus-visible:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500/30`;
+    ? `flex items-center ${compact ? "gap-1.5 pl-3 pr-2" : "gap-2 pl-3.5 pr-2.5"} rounded-l-2xl text-sm outline-none hover:bg-line/5 focus-visible:bg-line/10`
+    : `flex w-full items-center gap-3 rounded-2xl border bg-line/5 light:bg-surface ${compact ? "py-2.5" : "py-3.5"} pl-3.5 pr-3 text-left text-sm outline-none transition-colors ${open ? "border-brand-400 ring-2 ring-brand-500/30" : invalid ? "border-danger/60" : "border-line/15 hover:border-line/30"} focus-visible:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500/30`;
 
   return (
     <div ref={root} className={`relative ${className}`}>
@@ -148,13 +148,13 @@ export function CountryPicker({ value, onChange, variant, ariaLabel, placeholder
 
       {open && pos && (
         <div style={{ position: "fixed", left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight }}
-          className="z-[70] flex flex-col overflow-hidden rounded-2xl border border-line/15 bg-brand-900 shadow-2xl shadow-black/60">
+          className="z-[70] flex flex-col overflow-hidden rounded-2xl border border-line/15 bg-brand-900 shadow-pop">
           <div className="relative border-b border-line/10 p-2">
             <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-subtle" />
             <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKeyDown} placeholder={dial ? "Search country or code" : "Search country"}
               role="combobox" aria-expanded="true" aria-controls={`${id}-list`} aria-activedescendant={results[active] ? `${id}-${results[active].code}` : undefined}
               aria-label={dial ? "Search country or code" : "Search country"} autoComplete="off" autoCorrect="off" spellCheck={false}
-              className="w-full rounded-xl bg-white/5 py-2 pl-9 pr-3 text-sm text-ink outline-none placeholder:text-subtle focus:ring-2 focus:ring-brand-500/40" />
+              className="w-full rounded-xl bg-line/5 py-2 pl-9 pr-3 text-sm text-ink outline-none placeholder:text-subtle focus:ring-2 focus:ring-brand-500/40" />
           </div>
           <ul ref={list} id={`${id}-list`} role="listbox" aria-label={ariaLabel} onScroll={onListScroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
             {results.slice(0, shown).map((c, i) => {
@@ -162,7 +162,7 @@ export function CountryPicker({ value, onChange, variant, ariaLabel, placeholder
               return (
                 <li key={c.code} id={`${id}-${c.code}`} role="option" aria-selected={picked} data-i={i}
                   onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(i)}
-                  className={`flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${i === active ? "bg-white/10" : ""} ${picked ? "font-medium text-brand-200" : "text-ink/90"}`}>
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${i === active ? "bg-line/10" : ""} ${picked ? "font-medium text-brand-200" : "text-ink/90"}`}>
                   <Flag code={c.code} className="text-lg" />
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   {dial && <span className="shrink-0 tabular-nums text-muted">+{c.dial}</span>}

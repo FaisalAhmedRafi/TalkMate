@@ -25,8 +25,8 @@ export default function PhotoUnitsPage() {
                         <Cover src={p.image} seed={p.id} title="" mode="photo" size={32} />
                       </span>
                     </ViewTransition>
-                    <span className={`absolute right-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-full ${p.passed ? "bg-sun text-canvas" : "bg-canvas text-muted"}`}>
-                      <Star size={18} aria-hidden="true" className={p.passed ? "fill-canvas" : ""} />
+                    <span className={`absolute right-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-full ${p.passed ? "bg-sun text-night" : "bg-canvas text-muted"}`}>
+                      <Star size={18} aria-hidden="true" className={p.passed ? "fill-current" : ""} />
                     </span>
                   </Link>
                 </li>

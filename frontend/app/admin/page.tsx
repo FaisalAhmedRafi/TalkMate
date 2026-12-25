@@ -28,7 +28,7 @@ export default function AdminPage() {
           <ShieldAlert size={28} className="text-brand-300" />
           <p className="max-w-sm text-sm">
             {state === "no" && "This account is not an admin."}
-            {state === "unconfigured" && <>No admin is set up yet. Add your account email to <code className="rounded bg-white/10 px-1">ADMIN_EMAILS</code> in the backend <code className="rounded bg-white/10 px-1">.env</code> and restart the API.</>}
+            {state === "unconfigured" && <>No admin is set up yet. Add your account email to <code className="rounded bg-line/10 px-1">ADMIN_EMAILS</code> in the backend <code className="rounded bg-line/10 px-1">.env</code> and restart the API.</>}
             {state === "error" && msg}
           </p>
           <Link href="/dashboard" className="text-sm text-brand-300 hover:underline">Back to the app</Link>

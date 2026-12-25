@@ -41,7 +41,7 @@ export default function ResetPasswordPage() {
       {done ? (
         <div>
           <p className="rounded-lg bg-brand-500/15 px-3 py-3 text-sm text-brand-200">Your password has been changed.</p>
-          <Link href="/login" className="mt-5 block rounded-lg bg-brand-600 py-3 text-center text-sm font-semibold hover:bg-brand-500">Sign in</Link>
+          <Link href="/login" className="mt-5 block rounded-lg bg-brand-600 py-3 text-center text-sm font-semibold text-snow hover:bg-brand-500">Sign in</Link>
         </div>
       ) : !token ? (
         <p className="text-sm text-muted">This link is missing its token. <Link href="/forgot-password" className="text-brand-400 hover:text-brand-300">Request a new one</Link>.</p>

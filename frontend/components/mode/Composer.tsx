@@ -18,7 +18,7 @@ export function Composer({ value, onChange, onSend, label, placeholder, lang, di
           className="h-full min-w-0 flex-1 bg-transparent text-base !outline-none placeholder:text-muted disabled:opacity-50" />
         {send && (
           <button type="button" onClick={onSend} disabled={busy || disabled || !typed} aria-label="Send"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sun text-canvas transition-colors hover:bg-ink disabled:bg-surface-3 disabled:text-muted">
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sun text-night transition-colors hover:bg-ink hover:text-canvas disabled:bg-surface-3 disabled:text-muted">
             {busy ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={22} strokeWidth={2.5} aria-hidden="true" />}
           </button>
         )}

@@ -31,8 +31,8 @@ export default function WordUnitsPage() {
                 <button key={w.id} onClick={() => open(w.id, w.inProgress)}
                   aria-label={`Word ${i + 1} of unit ${u.number}${w.passed ? ", completed" : w.inProgress ? ", in progress" : ""}`}
                   className={`lift relative grid aspect-square place-items-center rounded-2xl rounded-bl-[0.3rem] ${
-                    w.passed ? "bg-sun text-canvas hover:bg-ink" : w.inProgress ? "bg-azure text-canvas hover:bg-ink" : "bg-surface-2 text-muted hover:bg-surface-3 hover:text-ink"}`}>
-                  <Star size={24} aria-hidden="true" className={`h-1/2 w-1/2 ${w.passed ? "fill-canvas" : w.inProgress ? "fill-canvas/30" : "fill-line/10"}`} />
+                    w.passed ? "bg-sun text-night hover:bg-ink hover:text-canvas" : w.inProgress ? "bg-azure text-night hover:bg-ink hover:text-canvas" : "bg-surface-2 text-muted hover:bg-surface-3 hover:text-ink"}`}>
+                  <Star size={24} aria-hidden="true" className={`h-1/2 w-1/2 ${w.passed ? "fill-current" : w.inProgress ? "fill-current [fill-opacity:0.3]" : "fill-line/10"}`} />
                 </button>
               ))}
             </div>
@@ -49,7 +49,7 @@ export default function WordUnitsPage() {
 
       {ask && (
         <Modal label="Continue this word?" onClose={() => setAsk(null)}>
-          <span aria-hidden="true" className="bubble tail-bl grid h-20 w-20 place-items-center bg-azure text-canvas"><BookOpen size={36} /></span>
+          <span aria-hidden="true" className="bubble tail-bl grid h-20 w-20 place-items-center bg-azure text-night"><BookOpen size={36} /></span>
           <h2 className="mt-6 text-2xl font-extrabold">Ready to get back?</h2>
           <p className="mt-2 leading-relaxed text-muted">Your progress is saved. You can continue where you left off or start over.</p>
           <div className="mt-6 grid gap-3">

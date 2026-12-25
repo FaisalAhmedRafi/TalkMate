@@ -38,6 +38,9 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [x] Public site redesign: photo and greeting hero, stacked steps, mode grid, language photo wall, guides, privacy, phone menu (2026-12-24)
 - [x] Dashboard redesign: Home, Learn, Courses, Explore, Progress and Account, tab transitions, keyboard focus in pop-ups (2026-12-24)
 - [x] Mode pages redesign: grids, intros, practice screens, Chat and Call of all ten modes (2026-12-24)
+- [x] Light and dark mode on every page, with a switch and Account > Settings > Appearance (2026-12-25)
+- [ ] Dark mode, older shades that miss the contrast guideline: `subtle` text (3.3 to 4.3, needs 4.5), white on the `brand-500` sign-in buttons (3.65) and the scrollbar (1.4, needs 3); values are in `frontend/theme.ts`
+- [ ] Save the light/dark choice on the account too, if it should follow the learner to another device (today: per browser)
 - [ ] Delete the unused `GeneratePanel`, `PhotoPanel` and `components/ui/PageHeader.tsx`
 - [ ] Have a Spanish speaker check the sample chat and rating in `app/page.tsx` (`ChatDemo`, `RatingDemo`)
 - [ ] Listen to the tap-to-hear greetings and phrases on real devices (Chrome, Edge, Safari, Android): voices come from the browser, and a language without one shows "No <language> voice in this browser"
@@ -56,7 +59,7 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [ ] Enforce Premium on the API, not only in the UI (needs real billing first)
 - [ ] Move the JWT from `localStorage` to an `httpOnly` cookie; revoke tokens on password change / account deletion
 - [ ] Refuse to start in production when `JWT_SECRET` < 32 chars (today: warning only)
-- [ ] Tighten the CSP with nonces (drop `'unsafe-inline'` scripts)
+- [ ] Tighten the CSP with nonces (drop `'unsafe-inline'` scripts); the inline theme script in `app/layout.tsx` then needs the nonce or its hash
 - [ ] Shared rate-limit store (Redis/DB) so limits survive restarts and span instances; per-account login lockout
 - [ ] Server-side validation of scores (Sentence, Word, Flashcards, Photo) to stop XP farming
 - [ ] Honour the stored privacy opt-outs or remove the switches; publish a privacy notice (data goes to OpenRouter and model providers)

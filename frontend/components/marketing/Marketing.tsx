@@ -4,14 +4,15 @@ import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { MobileMenu } from "@/components/marketing/MobileMenu";
 import { LANGUAGE_LOOK, TONE, guideLook, helloIn } from "@/components/marketing/tones";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { GUIDES } from "@/lib/guides";
 import { LANGUAGE_PAGES } from "@/lib/languages";
 import { SUPPORT_EMAIL } from "@/lib/site";
 
 const btn = "lift inline-flex min-h-12 items-center justify-center gap-2 rounded-full rounded-bl-md px-7 py-3 font-semibold";
-export const btnPrimary = `${btn} bg-sun text-canvas hover:bg-ink`;
+export const btnPrimary = `${btn} bg-sun text-night hover:bg-ink hover:text-canvas`;
 export const btnGhost = `${btn} border-2 border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-canvas`;
-export const btnDark = `${btn} bg-canvas text-ink hover:bg-ink hover:text-canvas focus-visible:outline-canvas`; // on a vivid block
+export const btnDark = `${btn} bg-canvas text-ink hover:bg-ink hover:text-canvas focus-visible:outline-night`; // on a vivid block
 
 export const pageTitle = "text-balance font-display text-[clamp(2.5rem,1.2rem+4.4vw,4.25rem)] font-extrabold leading-[1.03] tracking-[-0.035em]";
 export const sectionTitle = "text-balance font-display text-[clamp(2.125rem,1rem+3.4vw,3.5rem)] font-extrabold leading-[1.06] tracking-[-0.03em]";
@@ -32,7 +33,8 @@ export function SiteHeader() {
             {NAV.map(([label, href]) => <Link key={label} href={href} className={link}>{label}</Link>)}
             <Link href="/login" className={link}>Sign in</Link>
           </nav>
-          <Link href="/login" className="lift mx-1 inline-flex min-h-11 items-center rounded-full rounded-bl-md bg-sun px-5 font-semibold text-canvas hover:bg-ink">Get started</Link>
+          <ThemeToggle className="mr-1 hidden h-11 w-11 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink md:grid" />
+          <Link href="/login" className="lift mx-1 inline-flex min-h-11 items-center rounded-full rounded-bl-md bg-sun px-5 font-semibold text-night hover:bg-ink hover:text-canvas">Get started</Link>
           <MobileMenu links={[...NAV, ["Sign in", "/login"]]} />
         </div>
       </div>
@@ -62,7 +64,7 @@ export function SiteFooter() {
         </div>
 
         <nav aria-label="Languages" className="col-span-2 sm:col-span-1">
-          <p className={`${head} text-sun`}>Languages</p>
+          <p className={`${head} text-sun-deep`}>Languages</p>
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
             {LANGUAGE_PAGES.map((l) => (
               <li key={l.slug}><Link href={`/learn/${l.slug}`} className={item}>{l.name}</Link></li>
@@ -71,21 +73,21 @@ export function SiteFooter() {
         </nav>
 
         <nav aria-label="Practice">
-          <p className={`${head} text-mint`}>Practice</p>
+          <p className={`${head} text-mint-deep`}>Practice</p>
           <ul className="flex flex-col gap-2.5">
             {PRACTICE_LINKS.map(([label, href]) => <li key={label}><Link href={href} className={item}>{label}</Link></li>)}
           </ul>
         </nav>
 
         <div>
-          <p className={`${head} text-coral`}>Company</p>
+          <p className={`${head} text-coral-deep`}>Company</p>
           <ul className="flex flex-col gap-2.5">
             <li><Link href="/privacy" className={item}>Privacy policy</Link></li>
             <li><Link href="/login" className={item}>Sign in</Link></li>
             <li><Link href="/learn" className={item}>All languages</Link></li>
             <li><Link href="/guides" className={item}>Speaking guides</Link></li>
           </ul>
-          <p className={`${head} mt-8 text-azure`}>Support</p>
+          <p className={`${head} mt-8 text-azure-deep`}>Support</p>
           <a href={`mailto:${SUPPORT_EMAIL}`} className={`${item} break-all`}>{SUPPORT_EMAIL}</a>
         </div>
       </div>
@@ -115,7 +117,7 @@ export function FaqList({ items }: { items: Faq[] }) {
         <details key={f.q} name="faq" className="faq bubble tail-bl group bg-surface transition-colors open:bg-surface-2 hover:bg-surface-2">
           <summary className="bubble tail-bl flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 font-display text-lg font-semibold leading-snug sm:px-7 [&::-webkit-details-marker]:hidden">
             {f.q}
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-3 transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:bg-sun group-open:text-canvas">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-3 transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:bg-sun group-open:text-night">
               <Plus size={18} aria-hidden="true" />
             </span>
           </summary>
@@ -164,13 +166,13 @@ export function LanguageWall() {
 export function StartBand({ title, text, photo = "/site/people/wave.jpg", alt = "A man in glasses waving hello in front of a colourful wall", focus = "42% 50%", browse = true }: { title: string; text: string; photo?: string; alt?: string; focus?: string; browse?: boolean }) {
   return (
     <section className="mx-auto max-w-6xl px-5" aria-labelledby="start">
-      <div className="reveal bubble tail-br grid items-center gap-8 bg-coral p-4 text-canvas sm:p-6 lg:grid-cols-[1.1fr_1fr]">
+      <div className="reveal bubble tail-br grid items-center gap-8 bg-coral p-4 text-night sm:p-6 lg:grid-cols-[1.1fr_1fr]">
         <div className="px-2 pt-6 sm:px-6 lg:py-10">
           <h2 id="start" className={sectionTitle}>{title}</h2>
           <p className="mt-5 max-w-[42ch] text-pretty text-lg font-medium leading-relaxed">{text}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/login" className={btnDark}>Get started free</Link>
-            {browse && <Link href="/learn" className={`${btn} border-2 border-canvas hover:bg-canvas hover:text-ink focus-visible:outline-canvas`}>Browse languages</Link>}
+            {browse && <Link href="/learn" className={`${btn} border-2 border-night hover:bg-night hover:text-snow focus-visible:outline-night`}>Browse languages</Link>}
           </div>
         </div>
         <div className="bubble tail-bl relative aspect-[5/4] overflow-hidden">
@@ -184,7 +186,7 @@ export function StartBand({ title, text, photo = "/site/people/wave.jpg", alt = 
 /** The violet band with the speaking guides. */
 export function GuideBand({ title, exclude }: { title: string; exclude?: string }) {
   return (
-    <section className="my-24 bg-brand-700 py-20 sm:my-32 sm:py-24" aria-labelledby="guides-title">
+    <section className="my-24 bg-brand-700 py-20 text-snow sm:my-32 sm:py-24" aria-labelledby="guides-title">
       <div className="mx-auto max-w-6xl px-5">
         <h2 id="guides-title" className={sectionTitle}>{title}</h2>
         <GuideLinks exclude={exclude} />

@@ -60,7 +60,7 @@ export function SubscriptionView({ onBack, onToast, onSnapshot }: {
           <p className="text-muted">
             {sub.premium ? "Premium is on from the earlier demo unlock, so there is no plan to manage yet." : "You don't have a subscription."}
           </p>
-          <button onClick={start} disabled={busy} className="lift mt-6 w-full rounded-full bg-sun py-4 font-bold text-canvas hover:bg-ink disabled:opacity-50">
+          <button onClick={start} disabled={busy} className="lift mt-6 w-full rounded-full bg-sun py-4 font-bold text-night hover:bg-ink hover:text-canvas disabled:opacity-50">
             {busy ? "Please wait…" : "Get Premium (demo)"}
           </button>
         </div>
@@ -68,18 +68,18 @@ export function SubscriptionView({ onBack, onToast, onSnapshot }: {
 
       {sub && status !== "none" && (
         <div className="mx-auto max-w-[400px]">
-          <div className="bubble tail-br relative flex h-[250px] flex-col overflow-hidden bg-brand-600 p-6">
+          <div className="bubble tail-br relative flex h-[250px] flex-col overflow-hidden bg-brand-600 p-6 text-snow">
             <ChevronsRight aria-hidden size={230} strokeWidth={3} className="absolute -right-10 -top-2 text-brand-500" />
             <span className="relative flex items-center gap-2 text-sm font-semibold"><Star size={15} aria-hidden="true" className="fill-sun text-sun" /> Premium</span>
             <p className="relative mt-1 font-display text-4xl font-extrabold">{monthsLabel(sub.months ?? 1)}</p>
             <p className="relative mt-6 text-sm">
-              {status === "active" && <>Next scheduled payment: <b className="text-ink">{endDate && fmt(endDate)}</b></>}
-              {status === "paused" && <>Paused. Access until: <b className="text-ink">{endDate && fmt(endDate)}</b></>}
-              {status === "canceled" && <>Cancelled. Access until: <b className="text-ink">{endDate && fmt(endDate)}</b></>}
+              {status === "active" && <>Next scheduled payment: <b>{endDate && fmt(endDate)}</b></>}
+              {status === "paused" && <>Paused. Access until: <b>{endDate && fmt(endDate)}</b></>}
+              {status === "canceled" && <>Cancelled. Access until: <b>{endDate && fmt(endDate)}</b></>}
             </p>
             {status !== "canceled" && (
               <button onClick={() => { setMonths(sub.months ?? 1); setPlanOpen(true); }}
-                className="lift relative mt-auto min-h-11 self-end rounded-full bg-sun px-5 text-sm font-bold text-canvas hover:bg-ink">Change plan</button>
+                className="lift relative mt-auto min-h-11 self-end rounded-full bg-sun px-5 text-sm font-bold text-night hover:bg-ink hover:text-canvas">Change plan</button>
             )}
           </div>
 
@@ -109,14 +109,14 @@ export function SubscriptionView({ onBack, onToast, onSnapshot }: {
           <div className="mt-4 space-y-2" role="radiogroup" aria-label="Plan length">
             {PLANS.map((m) => (
               <button key={m} role="radio" aria-checked={months === m} onClick={() => setMonths(m)}
-                className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-sm font-semibold ${months === m ? "border-mint bg-mint/10" : "border-line/10 hover:bg-surface-2"}`}>
+                className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-sm font-semibold ${months === m ? "border-mint-deep bg-mint/10" : "border-line/10 hover:bg-surface-2"}`}>
                 {monthsLabel(m)}
-                {months === m && <span className="h-3 w-3 rounded-full bg-mint" />}
+                {months === m && <span className="h-3 w-3 rounded-full bg-mint-deep" />}
               </button>
             ))}
           </div>
           <button disabled={busy} onClick={() => act(() => api.account.changePlan(months), "Plan changed")}
-            className="mt-5 w-full rounded-full bg-sun py-3 text-sm font-bold text-canvas transition-colors hover:bg-ink disabled:opacity-50">Save plan</button>
+            className="mt-5 w-full rounded-full bg-sun py-3 text-sm font-bold text-night transition-colors hover:bg-ink hover:text-canvas disabled:opacity-50">Save plan</button>
         </Modal>
       )}
 
@@ -129,7 +129,7 @@ export function SubscriptionView({ onBack, onToast, onSnapshot }: {
           <div className="mt-5 flex gap-3">
             <button onClick={() => setCancelOpen(false)} className="flex-1 rounded-full bg-surface-3 py-3 text-sm font-semibold transition-colors hover:bg-ink hover:text-canvas">Keep Premium</button>
             <button disabled={busy} onClick={() => act(api.account.cancel, "Subscription cancelled")}
-              className="flex-1 rounded-full bg-danger py-3 text-sm font-bold text-canvas transition-colors hover:bg-ink disabled:opacity-50">Cancel it</button>
+              className="flex-1 rounded-full bg-danger py-3 text-sm font-bold text-canvas transition-colors hover:bg-ink hover:text-canvas disabled:opacity-50">Cancel it</button>
           </div>
         </Modal>
       )}

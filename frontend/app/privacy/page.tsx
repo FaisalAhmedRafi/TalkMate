@@ -24,7 +24,7 @@ const sections: { id: string; title: string; body: React.ReactNode }[] = [
         </p>
         <p>
           Your sign-in token is kept in your browser&apos;s storage: until you close the browser, or on this device if
-          you tick &quot;Remember this device&quot;.
+          you tick &quot;Remember this device&quot;. If you choose light or dark mode, that choice is kept there too.
         </p>
       </>
     ),
@@ -126,7 +126,7 @@ export default function PrivacyPage() {
             {sections.map((section) => (
               <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="scroll-mt-28">
                 <h2 id={`${section.id}-title`} className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{section.title}</h2>
-                <div className="mt-4 space-y-4 text-pretty text-lg leading-relaxed text-muted [&_a]:text-sun [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-ink [&_strong]:text-ink">{section.body}</div>
+                <div className="mt-4 space-y-4 text-pretty text-lg leading-relaxed text-muted [&_a]:text-sun-deep [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-ink [&_strong]:text-ink">{section.body}</div>
               </section>
             ))}
           </div>

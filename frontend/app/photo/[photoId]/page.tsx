@@ -125,7 +125,7 @@ return (
               <div className={`pop bubble tail-tl p-6 sm:p-8 ${TONE[judged.passed ? "mint" : "sun"]}`}>
                 <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">{judged.passed ? "Photo completed" : "Keep practising"}</h2>
                 <p className="mt-3 flex flex-wrap items-center gap-3">
-                  <Stars n={res.score} size={30} on="fill-canvas text-canvas" off="fill-canvas/20 text-canvas/20" />
+                  <Stars n={res.score} size={30} on="fill-night text-night" off="fill-night/20 text-night/20" />
                   {!judged.passed && <span className="font-semibold">You need {PASS_SCORE} of 5.</span>}
                 </p>
                 <p className="mt-4 font-medium leading-relaxed">{res.summary}</p>
@@ -146,7 +146,7 @@ return (
                     {res.corrections.map((c, i) => (
                       <li key={i}>
                         {c.original && <p lang={lang} dir="auto" className="text-muted line-through decoration-danger decoration-2">{c.original}</p>}
-                        <p lang={lang} dir="auto" className="mt-1.5 w-fit rounded-2xl rounded-bl-[0.3rem] bg-mint px-4 py-2.5 font-bold leading-snug text-canvas">{c.corrected}</p>
+                        <p lang={lang} dir="auto" className="mt-1.5 w-fit rounded-2xl rounded-bl-[0.3rem] bg-mint px-4 py-2.5 font-bold leading-snug text-night">{c.corrected}</p>
                         {c.explanation && <p className="mt-2 leading-relaxed">{c.explanation}</p>}
                       </li>
                     ))}

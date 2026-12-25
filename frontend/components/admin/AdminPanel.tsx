@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BarChart3, FileJson, LayoutList, Loader2, Pencil, Plus, RotateCcw, Search, Trash2, Undo2, X } from "lucide-react";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { admin, type AdminMode, type Counts, type ImportResult, type Overview, type Row } from "@/lib/admin";
 import { AddElementModal } from "./AddElementModal";
 import { AnalyticsView } from "./AnalyticsView";
@@ -55,13 +56,13 @@ function PhotoLightbox({ src, title, onClose }: { src: string; title: string; on
   }, [onClose]);
   return (
     <div role="dialog" aria-modal="true" aria-label={title} onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-8">
+      className="fixed inset-0 z-50 flex items-center justify-center bg-night/85 p-4 backdrop-blur-sm sm:p-8">
       <div onClick={(e) => e.stopPropagation()} className="relative flex max-h-full max-w-full flex-col items-center">
         <button type="button" onClick={onClose} autoFocus aria-label="Close picture" title="Close"
-          className="absolute -right-2 -top-2 z-10 grid h-9 w-9 place-items-center rounded-full bg-white text-black shadow-lg hover:bg-white/90 sm:-right-4 sm:-top-4"><X size={18} /></button>
+          className="absolute -right-2 -top-2 z-10 grid h-9 w-9 place-items-center rounded-full bg-snow text-night shadow-lg hover:bg-snow/85 sm:-right-4 sm:-top-4"><X size={18} /></button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={title} className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl ring-1 ring-white/10" />
-        <p className="mt-3 max-w-full truncate text-sm text-muted">{title}</p>
+        <img src={src} alt={title} className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl ring-1 ring-snow/10" />
+        <p className="mt-3 max-w-full truncate text-sm text-snow">{title}</p>
       </div>
     </div>
   );
@@ -168,14 +169,15 @@ export function AdminPanel() {
     <div className="min-h-screen bg-canvas text-ink">
       <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
         <header className="flex items-center gap-3">
-          <Link href="/dashboard?tab=home" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-white/5 hover:text-ink"><ArrowLeft size={16} /> Back to app</Link>
+          <Link href="/dashboard?tab=home" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-line/5 hover:text-ink"><ArrowLeft size={16} /> Back to app</Link>
           <h1 className="ml-1 text-lg font-semibold">Admin panel</h1>
-          <div className="ml-2 flex rounded-lg bg-white/[0.06] p-0.5 text-sm">
+          <div className="ml-2 flex rounded-lg bg-line/[0.06] p-0.5 text-sm">
             {([["analytics", "Analytics", BarChart3], ["content", "Learning content", LayoutList]] as const).map(([id, label, Icon]) => (
               <button key={id} onClick={() => setView(id)} aria-pressed={view === id}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 ${view === id ? "bg-brand-600 text-ink" : "text-muted hover:text-ink"}`}><Icon size={14} />{label}</button>
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 ${view === id ? "bg-brand-600 text-snow" : "text-muted hover:text-ink"}`}><Icon size={14} />{label}</button>
             ))}
           </div>
+          <ThemeToggle className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-line/10 hover:text-ink" />
         </header>
 
         {view === "analytics" && <AnalyticsView />}
@@ -186,11 +188,11 @@ export function AdminPanel() {
         <nav aria-label="Learning modes" className="mt-5 flex gap-2 overflow-x-auto pb-1">
           {(overview?.modes ?? []).map((m) => (
             <button key={m.mode} onClick={() => setMode(m.mode)} aria-current={m.mode === mode}
-              className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${m.mode === mode ? "border-brand-400/40 bg-brand-600/25 text-ink" : "border-line/10 bg-surface text-muted hover:bg-white/5"}`}>
+              className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${m.mode === mode ? "border-brand-400/40 bg-brand-600/25 text-ink" : "border-line/10 bg-surface text-muted hover:bg-line/5"}`}>
               {m.label}
               <span className="text-xs tabular-nums text-muted">{m.total}</span>
               {m.custom > 0 && <span className="rounded-full bg-success/20 px-1.5 text-[10px] font-semibold text-success">+{m.custom}</span>}
-              {m.changed > 0 && <span className="rounded-full bg-amber-500/20 px-1.5 text-[10px] font-semibold text-amber-300">~{m.changed}</span>}
+              {m.changed > 0 && <span className="rounded-full bg-warning/20 px-1.5 text-[10px] font-semibold text-warning">~{m.changed}</span>}
             </button>
           ))}
           {!overview && !error && <span className="flex items-center gap-2 py-1.5 text-sm text-muted"><Loader2 size={14} className="animate-spin" /> Loading…</span>}
@@ -211,13 +213,13 @@ export function AdminPanel() {
             <input type="checkbox" checked={customOnly} onChange={(e) => setCustomOnly(e.target.checked)} className="accent-brand-500" /> Added by admin
           </label>
           <label className="flex cursor-pointer select-none items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted">
-            <input type="checkbox" checked={changedOnly} onChange={(e) => setChangedOnly(e.target.checked)} className="accent-amber-500" /> Edited / deleted
+            <input type="checkbox" checked={changedOnly} onChange={(e) => setChangedOnly(e.target.checked)} className="accent-warning" /> Edited / deleted
           </label>
           <div className="ml-auto flex gap-2">
             {mode !== "photo" && (
-              <button onClick={() => setImporting(true)} disabled={!info} className="flex items-center gap-2 rounded-lg border border-line/15 px-3 py-2 text-sm hover:bg-white/5 disabled:opacity-50"><FileJson size={15} /> Import JSON</button>
+              <button onClick={() => setImporting(true)} disabled={!info} className="flex items-center gap-2 rounded-lg border border-line/15 px-3 py-2 text-sm hover:bg-line/5 disabled:opacity-50"><FileJson size={15} /> Import JSON</button>
             )}
-            <button onClick={() => setAdding(true)} disabled={!info} className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold hover:bg-brand-500 disabled:opacity-50"><Plus size={16} /> Add {mode === "photo" ? "pictures" : "new"}</button>
+            <button onClick={() => setAdding(true)} disabled={!info} className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-snow hover:bg-brand-500 disabled:opacity-50"><Plus size={16} /> Add {mode === "photo" ? "pictures" : "new"}</button>
           </div>
         </div>
 
@@ -236,13 +238,13 @@ export function AdminPanel() {
               {filtered.length === 0 ? (
                 <p className="p-6 text-sm text-muted">Nothing matches.</p>
               ) : (
-                <ul className="divide-y divide-white/[0.05]">
+                <ul className="divide-y divide-line/[0.05]">
                   {filtered.slice(0, shown).map((r) => (
-                    <li key={r.id} className={`group flex items-center gap-3 px-4 py-1.5 text-sm hover:bg-white/[0.03] ${r.status === "deleted" ? "opacity-50" : ""}`}>
+                    <li key={r.id} className={`group flex items-center gap-3 px-4 py-1.5 text-sm hover:bg-line/[0.03] ${r.status === "deleted" ? "opacity-50" : ""}`}>
                       <Thumb row={r} cover={covers[r.id]} onVisible={wantCover} onOpen={mode === "photo" ? (src) => setZoom({ src, title: r.title }) : undefined} />
                       <span className={`w-[34%] min-w-0 shrink-0 truncate font-medium sm:w-[26%] ${r.status === "deleted" ? "line-through" : ""}`} title={r.title}>{r.title}</span>
                       <span className="hidden min-w-0 flex-1 truncate text-subtle md:block" title={r.sub}>{r.sub}</span>
-                      <span className="ml-auto max-w-[40%] shrink-0 truncate rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] text-muted md:ml-0 md:max-w-[200px]" title={r.group}>{r.group}</span>
+                      <span className="ml-auto max-w-[40%] shrink-0 truncate rounded-md bg-line/[0.06] px-2 py-0.5 text-[11px] text-muted md:ml-0 md:max-w-[200px]" title={r.group}>{r.group}</span>
                       {r.status === "deleted" ? (
                         <>
                           <span className="shrink-0 rounded-full bg-danger/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-danger">Deleted</span>
@@ -253,13 +255,13 @@ export function AdminPanel() {
                           {r.custom ? (
                             <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-success">Added</span>
                           ) : r.status === "edited" ? (
-                            <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">Edited</span>
+                            <span className="shrink-0 rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">Edited</span>
                           ) : (
                             <span className="hidden w-[78px] shrink-0 text-right text-[10px] uppercase tracking-wide text-subtle sm:block">Built-in</span>
                           )}
-                          <button onClick={() => setEditing(r)} aria-label={`Edit ${r.title}`} title="Edit" className="shrink-0 rounded-md p-1.5 text-subtle hover:bg-white/10 hover:text-ink"><Pencil size={15} /></button>
+                          <button onClick={() => setEditing(r)} aria-label={`Edit ${r.title}`} title="Edit" className="shrink-0 rounded-md p-1.5 text-subtle hover:bg-line/10 hover:text-ink"><Pencil size={15} /></button>
                           {r.status === "edited" && (
-                            <button onClick={() => undo(r)} aria-label={`Reset ${r.title} to the original`} title="Reset to the original" className="shrink-0 rounded-md p-1.5 text-subtle hover:bg-amber-500/15 hover:text-amber-300"><RotateCcw size={15} /></button>
+                            <button onClick={() => undo(r)} aria-label={`Reset ${r.title} to the original`} title="Reset to the original" className="shrink-0 rounded-md p-1.5 text-subtle hover:bg-warning/15 hover:text-warning"><RotateCcw size={15} /></button>
                           )}
                           <button onClick={() => remove(r)} aria-label={`Delete ${r.title}`} title="Delete" className="shrink-0 rounded-md p-1.5 text-subtle hover:bg-danger/15 hover:text-danger"><Trash2 size={15} /></button>
                         </>
@@ -269,7 +271,7 @@ export function AdminPanel() {
                 </ul>
               )}
               {filtered.length > shown && (
-                <button onClick={() => setShown((n) => n + PAGE)} className="w-full border-t border-line/[0.06] py-2.5 text-sm text-brand-300 hover:bg-white/[0.03]">
+                <button onClick={() => setShown((n) => n + PAGE)} className="w-full border-t border-line/[0.06] py-2.5 text-sm text-brand-300 hover:bg-line/[0.03]">
                   Show {Math.min(PAGE, filtered.length - shown)} more
                 </button>
               )}
@@ -283,7 +285,7 @@ export function AdminPanel() {
       {editing && info && overview && <AddElementModal info={info} overview={overview} edit={editing} onClose={() => { setEditing(null); load(mode); }} onChanged={patchInfo} onToast={setToast} />}
       {importing && info && <ImportModal info={info} onClose={() => setImporting(false)} onDone={onImported} />}
       {zoom && <PhotoLightbox src={zoom.src} title={zoom.title} onClose={() => setZoom(null)} />}
-      {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black shadow-lg">{toast}</div>}
+      {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-canvas shadow-lg">{toast}</div>}
     </div>
   );
 }

@@ -32,7 +32,7 @@ export default function SentenceUnitsPage() {
                     </ViewTransition>
                     <span className="min-w-0 flex-1 font-display font-bold leading-tight sm:absolute sm:bottom-2 sm:left-2 sm:max-w-[calc(100%-1rem)] sm:rounded-2xl sm:rounded-bl-[0.3rem] sm:bg-canvas sm:px-3.5 sm:py-2.5">{k.title}</span>
                     {k.passed ? (
-                      <span className="flex items-center gap-1 rounded-full bg-mint px-3 py-1.5 text-sm font-bold leading-none text-canvas sm:absolute sm:right-2 sm:top-2"><Check size={15} strokeWidth={3} aria-hidden="true" /> {k.bestScore.toFixed(1)}</span>
+                      <span className="flex items-center gap-1 rounded-full bg-mint px-3 py-1.5 text-sm font-bold leading-none text-night sm:absolute sm:right-2 sm:top-2"><Check size={15} strokeWidth={3} aria-hidden="true" /> {k.bestScore.toFixed(1)}</span>
                     ) : <ArrowRight size={20} aria-hidden="true" className="mr-1 text-muted sm:hidden" />}
                   </Link>
                 </li>

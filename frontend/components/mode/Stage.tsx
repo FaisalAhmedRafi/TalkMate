@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { ErrorText } from "@/components/Modal";
 import { Stars } from "@/components/PronunciationReview";
 import { TONE } from "@/components/marketing/tones";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import type { ModeId } from "@/lib/modes";
 import { toneOf } from "./ModeShell";
 import { Preparing, ROUND_BTN } from "./parts";
@@ -28,7 +29,7 @@ export function Stage({ mode, title, onClose, at, of, controls, wide, children }
             </div>
           )}
         </div>
-        <div className="flex shrink-0 gap-2">{controls ?? <span className="w-11" />}</div>
+        <div className="flex shrink-0 gap-2">{controls ?? <ThemeToggle className={ROUND_BTN} />}</div>
       </header>
       <main className={`mx-auto flex w-full flex-1 flex-col px-4 pb-6 pt-2 sm:px-6 sm:pt-4 ${wide ? "max-w-[1180px]" : "max-w-3xl"}`}>{children}</main>
     </div>
@@ -50,7 +51,7 @@ export function LessonResult({ lead, empty, saved, saveError, passedTitle, need,
           {empty && <p className="mt-3 text-muted">{empty.text}</p>}
           {!empty && saved && (
             <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Stars n={Math.round(saved.average)} size={36} on="fill-canvas text-canvas" off="fill-canvas/20 text-canvas/20" />
+              <Stars n={Math.round(saved.average)} size={36} on="fill-night text-night" off="fill-night/20 text-night/20" />
               <span className="font-display text-2xl font-extrabold">{saved.average.toFixed(1)} of 5</span>
             </p>
           )}

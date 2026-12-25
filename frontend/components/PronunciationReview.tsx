@@ -5,7 +5,7 @@ import { MAIN_BTN, QUIET_BTN } from "@/components/mode/parts";
 import type { PronunciationResult } from "@/lib/api";
 import { PASS_SCORE, SCORE_LABEL } from "@/lib/sentence";
 
-export const Stars = ({ n, size = 18, on = "fill-sun text-sun", off = "fill-surface-3 text-surface-3" }: { n: number; size?: number; on?: string; off?: string }) => (
+export const Stars = ({ n, size = 18, on = "fill-sun text-sun-deep", off = "fill-surface-3 text-surface-3" }: { n: number; size?: number; on?: string; off?: string }) => (
   <span role="img" className="inline-flex shrink-0 gap-0.5" aria-label={`${n} out of 5`}>
     {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} aria-hidden="true" className={i <= n ? on : off} />)}
   </span>
@@ -15,7 +15,7 @@ export const Stars = ({ n, size = 18, on = "fill-sun text-sun", off = "fill-surf
 export const ColoredSentence = ({ r }: { r: PronunciationResult }) => (
   <>
     {r.words.map((w, i) => (
-      <span key={i} className={w.ok ? "text-mint" : "text-danger underline decoration-danger/60 decoration-2 underline-offset-[0.25em]"}>
+      <span key={i} className={w.ok ? "text-mint-deep" : "text-danger underline decoration-danger/60 decoration-2 underline-offset-[0.25em]"}>
         {w.text}{r.spaced && i < r.words.length - 1 ? " " : ""}
       </span>
     ))}

@@ -2,40 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* TalkMate design tokens (RGB triplets so Tailwind can apply opacity: bg-surface/80).
-   One dark palette for the whole app; violet/indigo brand, amber accent for XP, stars and streaks. */
-:root {
-  color-scheme: dark;
-  --canvas: 14 15 24;          /* page background */
-  --surface: 23 24 36;         /* cards, panels */
-  --surface-2: 31 32 47;       /* raised: inputs, hovered rows, chat bubbles */
-  --surface-3: 43 45 64;       /* pressed / selected chips */
-  --line: 255 255 255;         /* used with low alpha: border-line/10 */
-  --line-strong: 255 255 255;
-  --ink: 238 238 246;          /* primary text, never pure white */
-  --muted: 163 165 186;        /* secondary text */
-  --subtle: 116 118 140;       /* hints, captions */
-  --brand-100: 233 229 255;
-  --brand-200: 210 201 255;
-  --brand-300: 184 170 255;
-  --brand-400: 152 131 255;
-  --brand-500: 124 98 250;
-  --brand-600: 105 76 236;
-  --brand-700: 87 59 204;
-  --brand-800: 66 45 156;
-  --brand-900: 40 30 92;
-  --accent: 246 185 76;        /* amber: stars, XP, streak */
-  --accent-soft: 72 56 30;
-  --success: 52 199 133;
-  --warning: 246 185 76;
-  --danger: 244 98 112;
-  /* Vivid blocks on the public site; text on them is --canvas. */
-  --coral: 255 112 92;
-  --sun: 255 206 64;
-  --mint: 72 222 168;
-  --azure: 88 190 255;
-  --blush: 255 140 198;
-}
+/* The colours (canvas, surface, ink, brand ...) and their light and dark values are in theme.ts; tailwind.config.ts makes them CSS variables. */
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
@@ -51,6 +18,8 @@
 @layer components {
   /* The one card surface: hairline border, no loud shadow. */
   .card { @apply rounded-card border border-line/[0.07] bg-surface; }
+  /* What is behind a pop-up. */
+  .scrim { background: rgb(var(--night) / var(--scrim)); }
   .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-subtle; }
 }
 
@@ -65,7 +34,7 @@
   /* A few words of a heading inside a speech bubble. */
   .said {
     display: inline-block; padding: 0.02em 0.2em 0.17em; margin: 0.2em 0.04em 0.06em; line-height: 1; transform: rotate(-1.5deg);
-    border-radius: 0.32em 0.32em 0.32em 0.06em; background: rgb(var(--sun)); color: rgb(var(--canvas));
+    border-radius: 0.32em 0.32em 0.32em 0.06em; background: rgb(var(--sun)); color: rgb(var(--night));
   }
 
   /* Progress ring: a native <progress> drawn as a circle in the current text colour (components/dashboard/Ring.tsx, which sets --pct and --thick). */
@@ -96,6 +65,15 @@
   /* Units below the first screen are laid out and painted when they come near. */
   .later { content-visibility: auto; contain-intrinsic-size: auto none auto 18rem; }
 
+  /* Navigation icons (components/dashboard/NavIcon.tsx): the point each part turns or grows from. */
+  .ni * { transform-box: view-box; }
+  .ni-door { transform-origin: 9.6px 21px; }
+  .ni-page { transform-origin: 12px 14px; }
+  .ni-cap { transform-origin: 12px 14px; }
+  .ni-tassel { transform-origin: 21.5px 9px; }
+  .ni-needle { transform-origin: 12px 12px; }
+  .ni-bar { transform-origin: 0 21.2px; }
+
   .site-menu:popover-open { display: block; }
   .site-menu::backdrop { background: rgb(var(--canvas) / 0.6); }
 
@@ -118,6 +96,30 @@
 
     .grow-in { animation: grow-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards; transform-origin: var(--grow-from, 0 0); }
     .nav-pill { transition: transform 0.45s cubic-bezier(0.34, 1.35, 0.64, 1), background-color 0.3s; }
+    .nav-rise { transition: transform 0.45s cubic-bezier(0.34, 1.35, 0.64, 1); }
+    .nav-item { transition: color 0.2s, background-color 0.2s, scale 0.3s cubic-bezier(0.34, 1.5, 0.64, 1); }
+    .nav-item:active { scale: 0.95; transition-duration: 0.1s; }
+    [class^="ni-"] { transition: transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1); }
+    @media (hover: hover) {
+      .nav-item:hover .ni-roof { transform: translateY(-1.8px); }
+      .nav-item:hover .ni-door { transform: scaleX(0.45); }
+      .nav-item:hover .ni-page { transform: scaleX(0.62) skewY(-14deg); }
+      .nav-item:hover .ni-cap { transform: translateY(-1.5px) rotate(-9deg); }
+      .nav-item:hover .ni-tassel { transform: rotate(24deg); }
+      .nav-item:hover .ni-needle { transform: rotate(180deg); }
+      .nav-item:hover .ni-bar { transform: scaleY(1.18); }
+      .nav-item:hover .ni-bar:last-child { transform: scaleY(0.72); }
+    }
+    /* Once, when a section opens. */
+    [aria-current="page"] .ni-roof { animation: ni-hop 0.6s cubic-bezier(0.34, 1.5, 0.64, 1); }
+    [aria-current="page"] .ni-door { animation: ni-door 0.9s ease-in-out; }
+    [aria-current="page"] .ni-page { animation: ni-page 0.75s ease-in-out; }
+    [aria-current="page"] .ni-cap { animation: ni-toss 0.7s ease-in-out; }
+    [aria-current="page"] .ni-tassel { animation: ni-swing 1.1s ease-out; }
+    [aria-current="page"] .ni-needle { animation: ni-spin 0.95s cubic-bezier(0.34, 1.4, 0.64, 1); }
+    [aria-current="page"] .ni-bar { animation: ni-rise 0.55s cubic-bezier(0.34, 1.5, 0.64, 1) backwards; }
+    [aria-current="page"] .ni-bar:nth-child(2) { animation-delay: 0.09s; }
+    [aria-current="page"] .ni-bar:nth-child(3) { animation-delay: 0.18s; }
     .dial { transition: --pct 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s; }
     .grow { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 50% 100%; }
     @starting-style { .dial { --pct: 0 !important; } .grow { transform: scaleY(0); } }
@@ -152,6 +154,13 @@
   }
   /* Entrances move and scale but never fade, so nothing stays hidden if an animation cannot run. */
   @keyframes pop { from { transform: translateY(1.5rem) scale(0.7); } }
+  @keyframes ni-hop { 45% { transform: translateY(-3.2px); } }
+  @keyframes ni-door { 45% { transform: scaleX(0.25); } }
+  @keyframes ni-page { 45% { transform: scaleX(0.12) skewY(-24deg); } }
+  @keyframes ni-toss { 40% { transform: translateY(-4px) rotate(-16deg); } 75% { transform: rotate(4deg); } }
+  @keyframes ni-swing { 25% { transform: rotate(38deg); } 50% { transform: rotate(-24deg); } 75% { transform: rotate(12deg); } }
+  @keyframes ni-spin { from { transform: rotate(-300deg); } }
+  @keyframes ni-rise { from { transform: scaleY(0.12); } }
   @keyframes grow-in { from { transform: scale(0.92) translateY(-0.5rem); } }
   @keyframes say { from { transform: rotate(-9deg) scale(0.4); } }
   @keyframes reveal { from { transform: translateY(3rem) scale(0.93); } }
@@ -176,6 +185,14 @@
 /* A language photo grows into the header of its own page (React <ViewTransition>). */
 ::view-transition-group(.morph) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 ::view-transition-old(.morph), ::view-transition-new(.morph) { width: 100%; height: 100%; object-fit: cover; }
+/* Light and dark: the new theme opens as a circle from the button that was pressed (lib/theme.ts sets the attribute and the numbers). */
+[data-theme-shift] *, [data-theme-shift] *::before, [data-theme-shift] *::after { view-transition-name: none !important; transition: none !important; }
+[data-theme-shift]::view-transition-old(root) { animation: none; }
+[data-theme-shift]::view-transition-new(root) { animation: theme-shift 0.55s cubic-bezier(0.4, 0, 0.2, 1) both; mix-blend-mode: normal; }
+@keyframes theme-shift {
+  from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); }
+  to { clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y)); }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
@@ -194,9 +211,9 @@
   ::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
   ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
   ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-  ::-webkit-scrollbar-thumb { background-color: rgb(var(--surface-3)); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb { background-color: rgb(var(--thumb)); border-radius: 9999px; }
   ::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--brand-600)); }
 }
 @supports not selector(::-webkit-scrollbar) {
-  * { scrollbar-width: thin; scrollbar-color: rgb(var(--surface-3)) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--thumb)) transparent; }
 }

@@ -21,7 +21,7 @@ export function TutorPicker({ current, onSave, onClose, what }: { current: strin
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {TUTORS.map((t) => (
           <li key={t.id}>
-            <button onClick={() => setPicked(t.id)} aria-pressed={picked === t.id} className={`lift bubble tail-bl block w-full overflow-hidden text-left ${picked === t.id ? "bg-mint text-canvas" : "bg-surface-2 hover:bg-surface-3"}`}>
+            <button onClick={() => setPicked(t.id)} aria-pressed={picked === t.id} className={`lift bubble tail-bl block w-full overflow-hidden text-left ${picked === t.id ? "bg-mint text-night" : "bg-surface-2 hover:bg-surface-3"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={t.img} alt="" className="aspect-square w-full bg-canvas object-cover" />
               <span className="block px-4 py-3 font-display text-lg font-extrabold leading-none">{t.id}</span>
@@ -126,7 +126,7 @@ export function TalkSettings({ progress, speed, onSpeed, onSettings, onClose, ch
           <div>
             <p className="flex justify-between text-sm font-semibold"><span>Voice speed</span><span className="tabular-nums">{SPEEDS[speed]}x</span></p>
             <input type="range" min={0} max={SPEEDS.length - 1} step={1} value={speed} aria-label="Voice speed" aria-valuetext={`${SPEEDS[speed]}x`}
-              onChange={(e) => onSpeed(Number(e.target.value))} className="mt-3 h-6 w-full cursor-pointer accent-[rgb(var(--sun))]" />
+              onChange={(e) => onSpeed(Number(e.target.value))} className="mt-3 h-6 w-full cursor-pointer accent-sun light:accent-brand-600" />
             <p aria-hidden="true" className="flex justify-between text-xs text-muted"><span>Slow</span><span>Fast</span></p>
           </div>
         </div>

@@ -9,6 +9,7 @@ import { FeedbackEmpty, FeedbackList, type Review as ReviewOf } from "@/componen
 import { toneOf } from "@/components/mode/ModeShell";
 import { Drop, LoadFailed, MAIN_BTN, MicButton, NoVoice, Preparing, QUIET_BTN, ROUND_DARK } from "@/components/mode/parts";
 import { MenuItem } from "@/components/mode/TalkScreen";
+import { ThemeMenuItem } from "@/components/theme/ThemeToggle";
 import { api, type CallAdvanced, type CallFeedback, type CallSaved, type Msg } from "@/lib/api";
 import { DEFAULT_CALL_PREFS, loadCallPrefs, saveCallPrefs, type CallPrefs } from "@/lib/call";
 import { SPEEDS, tutorImg } from "@/lib/chat";
@@ -31,7 +32,7 @@ const fmt = (s: number) => {
 function Control({ icon: Icon, name, label, on, onClick, disabled }: { icon: LucideIcon; name: string; label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={on} className="group flex w-14 flex-col items-center gap-1 text-xs font-semibold disabled:opacity-40 sm:w-16">
-      <span className={`grid h-12 w-12 place-items-center rounded-full transition-colors ${on ? "bg-mint text-canvas" : "bg-surface-2 group-hover:bg-surface-3"}`}><Icon size={20} aria-hidden="true" /></span>
+      <span className={`grid h-12 w-12 place-items-center rounded-full transition-colors ${on ? "bg-mint text-night" : "bg-surface-2 group-hover:bg-surface-3"}`}><Icon size={20} aria-hidden="true" /></span>
       {name}
     </button>
   );
@@ -357,6 +358,7 @@ return (
             <MenuItem icon={History} title="See call history" sub="Open or delete earlier calls" onClick={() => setDialog("history")} />
             <MenuItem icon={UserRound} title="Change AI tutor" sub="Emma, Kai, Nina or Niko" onClick={() => setDialog("tutor")} />
             <MenuItem icon={Settings} title="Settings" sub="Language and voice speed" onClick={() => setDialog("settings")} />
+            <ThemeMenuItem />
           </Drop>
         </header>
 
@@ -452,7 +454,7 @@ function AdvancedBody({ adv, lang, onRetry }: { adv: Adv; lang: string; onRetry:
     <>
       <p className="mt-3 leading-relaxed">{d.summary}</p>
       {d.strengths.length > 0 && (
-        <div className="bubble tail-tl mt-5 bg-mint p-5 text-canvas">
+        <div className="bubble tail-tl mt-5 bg-mint p-5 text-night">
           <h3 className="text-lg font-extrabold">What went well</h3>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 font-medium leading-relaxed">{d.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
         </div>
@@ -464,7 +466,7 @@ function AdvancedBody({ adv, lang, onRetry }: { adv: Adv; lang: string; onRetry:
             {d.mistakes.map((m, i) => (
               <li key={i} className="rounded-3xl rounded-tl-[0.3rem] bg-surface-2 p-4">
                 <p lang={lang} dir="auto" className="text-muted line-through decoration-danger decoration-2">{m.original}</p>
-                <p lang={lang} dir="auto" className="mt-1 text-lg font-bold leading-snug text-mint">{m.corrected}</p>
+                <p lang={lang} dir="auto" className="mt-1 text-lg font-bold leading-snug text-mint-deep">{m.corrected}</p>
                 {m.explanation && <p className="mt-2 leading-relaxed">{m.explanation}</p>}
               </li>
             ))}

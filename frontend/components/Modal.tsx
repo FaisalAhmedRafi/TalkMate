@@ -28,7 +28,7 @@ export function Modal({ children, onClose, label, wide }: {
     return () => window.removeEventListener("keydown", h);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-canvas/75 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex items-center justify-center scrim p-4" onClick={onClose}>
       <div
         ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}
         className={`grow-in relative outline-none max-h-[90vh] w-full overflow-y-auto rounded-3xl rounded-bl-[0.3rem] border border-line/10 bg-surface p-6 shadow-2xl [--grow-from:50%_100%] ${wide ? "max-w-xl" : "max-w-md"}`}

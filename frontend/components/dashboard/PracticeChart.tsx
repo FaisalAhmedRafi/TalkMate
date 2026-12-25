@@ -59,7 +59,7 @@ export function PracticeChart({ stats }: { stats: Stats | null }) {
         <div role="group" aria-label="Time range" className="flex rounded-full bg-canvas p-1">
           {RANGES.map(([k, label]) => (
             <button key={k} aria-pressed={range === k} onClick={() => { setRange(k); setOver(null); }}
-              className={`min-h-9 rounded-full px-3.5 text-sm font-semibold transition-colors ${range === k ? "bg-mint text-canvas" : "text-muted hover:text-ink"}`}>{label}</button>
+              className={`min-h-9 rounded-full px-3.5 text-sm font-semibold transition-colors ${range === k ? "bg-mint text-night" : "text-muted hover:text-ink"}`}>{label}</button>
           ))}
         </div>
       </div>
@@ -73,7 +73,7 @@ export function PracticeChart({ stats }: { stats: Stats | null }) {
           <div className="absolute inset-0 flex">
             {bars.map((b, i) => (
               <span key={b.key} onPointerEnter={() => setOver(i)} onPointerDown={() => setOver(i)} className="flex h-full min-w-0 flex-1 items-end justify-center px-px">
-                <span style={{ height: `${(b.seconds / 60 / top) * 100}%` }} className={`grow w-full max-w-6 rounded-t transition-colors ${over === i ? "bg-ink" : "bg-mint"}`} />
+                <span style={{ height: `${(b.seconds / 60 / top) * 100}%` }} className={`grow w-full max-w-6 rounded-t transition-colors ${over === i ? "bg-ink" : "bg-mint-deep"}`} />
               </span>
             ))}
           </div>

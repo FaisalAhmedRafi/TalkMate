@@ -51,7 +51,7 @@ export function ReferView({ onBack, onToast }: { onBack: () => void; onToast: (m
         <div className="mt-4 flex items-center gap-3 rounded-full border border-line/10 px-5 py-3">
           <input readOnly value={link || "Loading…"} aria-label="Your invite link" onFocus={(e) => e.currentTarget.select()}
             className="min-w-0 flex-1 truncate bg-transparent text-sm font-semibold outline-none" />
-          <button onClick={copy} disabled={!info} aria-label="Copy invite link" className="lift -my-1.5 -mr-3 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sun text-canvas hover:bg-ink disabled:opacity-40">
+          <button onClick={copy} disabled={!info} aria-label="Copy invite link" className="lift -my-1.5 -mr-3 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sun text-night hover:bg-ink hover:text-canvas disabled:opacity-40">
             {copied ? <Check size={20} /> : <Copy size={20} />}
           </button>
         </div>

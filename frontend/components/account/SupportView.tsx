@@ -59,7 +59,7 @@ function ContactForm({ onBack, onSent }: { onBack: () => void; onSent: () => voi
           className={`${field} h-80 resize-none py-5`} />
         <ErrorText text={error} />
         <button type="submit" disabled={!ready || busy}
-          className={`w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${ready && !busy ? "bg-sun text-canvas hover:bg-ink" : "cursor-not-allowed bg-surface-2 text-subtle"}`}>
+          className={`w-full rounded-2xl py-4 text-sm font-semibold transition-colors ${ready && !busy ? "bg-sun text-night hover:bg-ink hover:text-canvas" : "cursor-not-allowed bg-surface-2 text-subtle"}`}>
           {busy ? "Sending…" : "Submit"}
         </button>
       </form>
@@ -100,7 +100,7 @@ function IssueSelect({ value, onChange }: { value: string; onChange: (v: string)
       </button>
       {open && (
         <ul role="listbox" aria-label="Type of issue"
-          className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-line/10 bg-surface-2 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+          className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-line/10 bg-surface-2 py-2 shadow-pop">
           {ISSUE_TYPES.map((t, i) => (
             <li key={t} role="option" aria-selected={t === value} onClick={() => pick(t)} onMouseEnter={() => setActive(i)}
               className={`flex cursor-pointer items-center justify-between px-5 py-3.5 text-sm font-semibold transition-colors ${i === active ? "bg-surface-3" : ""} ${t === value ? "text-ink" : "text-ink/90"}`}>

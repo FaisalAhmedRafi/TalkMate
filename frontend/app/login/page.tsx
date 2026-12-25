@@ -6,6 +6,7 @@ import { ArrowRight, Check, Eye, EyeOff, Lock, Mail, User, type LucideIcon } fro
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 import { useRouter } from "next/navigation";
 import { ErrorText } from "@/components/Modal";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { api, clearToken, setToken } from "@/lib/api";
 import { passwordError } from "@/lib/password";
 import { CountryPicker } from "@/components/CountryPicker";
@@ -203,7 +204,7 @@ export default function LoginPage() {
   const login = mode === "login";
   const register = mode === "register";
   const py = register ? "py-2.5" : "py-3.5"; // the sign-up form is tighter so it fits one screen without scrolling
-  const input = `w-full rounded-2xl border border-line/15 bg-white/5 ${py} pl-10 pr-4 text-sm text-ink outline-none placeholder:text-subtle focus:border-brand-400 focus:ring-2 focus:ring-brand-500/30`;
+  const input = `w-full rounded-2xl border border-line/15 bg-line/5 light:bg-surface ${py} pl-10 pr-4 text-sm text-ink outline-none placeholder:text-subtle focus:border-brand-400 focus:ring-2 focus:ring-brand-500/30`;
   const switchMode = () => { setMode(login ? "register" : "login"); setError(null); setConfirm(""); setShowPassword(false); setShowConfirm(false); };
   const eye = (shown: boolean, toggle: () => void) => (
     <button type="button" onClick={toggle} aria-label={shown ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink">
@@ -219,7 +220,7 @@ export default function LoginPage() {
       <style>{"html { font-size: 110%; }"}</style>
       <div className="grid min-h-screen w-full grid-cols-1 lg:h-screen lg:min-h-0 lg:grid-cols-[1.1fr_1fr]">
         {/* left: the same on login and register, only the right side changes */}
-        <section className="relative hidden min-h-screen overflow-hidden bg-brand-700 lg:block lg:h-screen lg:min-h-0">
+        <section className="theme-dark relative hidden min-h-screen overflow-hidden bg-brand-700 text-snow lg:block lg:h-screen lg:min-h-0">
           <style>{ROBOT_CSS}</style>
           {/* "slice" keeps the picture covering the area like object-cover, so the layers stay lined up at any size */}
           <svg viewBox="0 0 1306 1205" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-x-0 top-0 h-[74%] w-full" style={{ maskImage: fade, WebkitMaskImage: fade }}>
@@ -243,7 +244,8 @@ export default function LoginPage() {
         </section>
 
         {/* right: login / register / verify */}
-        <section className={`flex min-h-screen items-center justify-center bg-brand-900 px-6 lg:h-screen lg:min-h-0 lg:overflow-y-auto ${register ? "py-4 lg:px-10" : "py-10 lg:px-16"}`}>
+        <section className={`relative flex min-h-screen items-center justify-center bg-brand-900 px-6 lg:h-screen lg:min-h-0 lg:overflow-y-auto ${register ? "py-4 lg:px-10" : "py-10 lg:px-16"}`}>
+          <ThemeToggle className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-line/10 text-ink transition-colors hover:bg-line/20 light:bg-surface light:hover:bg-surface-2" />
           <form onSubmit={submit} className={`w-full ${register ? "max-w-[520px]" : "max-w-[460px]"} my-auto`}>
             <div className={`${register ? "mb-3" : "mb-5"} flex items-center gap-2 lg:hidden`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -284,7 +286,7 @@ export default function LoginPage() {
                     <div>
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_1.25fr] sm:gap-3">
                       <CountryPicker variant="country" compact ariaLabel="Country" placeholder="Country" value={country} onChange={pickCountry} invalid={triedSubmit && !country} />
-                      <div className={`flex min-w-0 items-stretch rounded-2xl border bg-white/5 transition-colors focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-500/30 ${phoneTouched && !phoneCheck.ok ? "border-danger/60" : "border-line/15"}`}>
+                      <div className={`flex min-w-0 items-stretch rounded-2xl border bg-line/5 light:bg-surface transition-colors focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-500/30 ${phoneTouched && !phoneCheck.ok ? "border-danger/60" : "border-line/15"}`}>
                         <CountryPicker variant="dial" compact ariaLabel="Phone country code" value={dial} onChange={pickDial} returnFocus={false} className="flex shrink-0 border-r border-line/15" />
                         <input id="phone" ref={phoneInput} aria-label="Phone number" aria-invalid={phoneTouched && !phoneCheck.ok} type="tel" inputMode="tel" autoComplete="tel-national" placeholder="Phone Number" required maxLength={20} value={phone}
                           onChange={(e) => setPhone(e.target.value.replace(/[^\d+\s().-]/g, ""))} onBlur={phoneBlur}
@@ -338,7 +340,7 @@ export default function LoginPage() {
             <ErrorText text={error} />
             {info && <p role="status" className="mt-3 rounded-lg bg-success/15 px-3 py-2 text-sm text-success">{info}</p>}
 
-            <button disabled={busy} className={`${register ? "mt-3.5 py-3" : "mt-5 py-3.5"} flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 text-base font-semibold shadow-[0_8px_24px_rgba(124,77,255,0.35)] hover:bg-brand-400 disabled:opacity-50`}>
+            <button disabled={busy} className={`${register ? "mt-3.5 py-3" : "mt-5 py-3.5"} flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 text-base font-semibold text-snow shadow-[0_8px_24px_rgba(124,77,255,0.35)] hover:bg-brand-400 disabled:opacity-50`}>
               {busy ? "Please wait…" : <>{login ? "Sign in" : register ? "Create Account" : "Verify and continue"} <ArrowRight size={20} /></>}
             </button>
 
@@ -356,15 +358,15 @@ export default function LoginPage() {
             {/* kept mounted (just hidden) so the Google button is not lost when the verify step opens */}
             <div className={mode === "verify" ? "hidden" : ""}>
               <div className={`${register ? "my-3" : "my-4"} flex items-center gap-3 text-xs text-muted`}>
-                <span className="h-px flex-1 bg-white/15" />
+                <span className="h-px flex-1 bg-line/15" />
                 {login ? "or sign in with" : "or sign up with"}
-                <span className="h-px flex-1 bg-white/15" />
+                <span className="h-px flex-1 bg-line/15" />
               </div>
 
               {GOOGLE_CLIENT_ID ? (
                 // the official Google button (needed to get the ID token) sits invisibly on top of a styled button, so clicks still go to Google
                 <div className={`group relative ${register ? "h-[46px]" : "h-[57px]"} w-full`}>
-                  <div className="pointer-events-none flex h-full w-full items-center justify-center gap-2 rounded-2xl border border-brand-400/50 bg-white/[0.03] text-sm font-medium text-ink transition group-hover:bg-brand-500/10">
+                  <div className="pointer-events-none flex h-full w-full items-center justify-center gap-2 rounded-2xl border border-brand-400/50 bg-line/[0.03] light:bg-surface text-sm font-medium text-ink transition group-hover:bg-brand-500/10">
                     <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
                       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
                       <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />

@@ -209,9 +209,9 @@ export function AddElementModal({ info, overview, edit, onChanged, onClose, onTo
                       ? <img src={portrait?.dataUrl ?? current!} alt="Portrait" className="h-16 w-16 rounded-lg object-cover object-top" />
                       : <span className="grid h-16 w-16 place-items-center rounded-lg text-2xl" style={{ background: `linear-gradient(135deg, hsl(${values.hue} 70% 45%), hsl(${(values.hue + 40) % 360} 70% 30%))` }}>{values.emoji || "🙂"}</span>}
                     <input ref={portraitRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => pickPortrait(e.target.files)} />
-                    <button type="button" onClick={() => portraitRef.current?.click()} className="flex items-center gap-2 rounded-lg border border-line/15 px-3 py-2 text-sm hover:bg-white/5"><ImagePlus size={16} /> {portrait || current ? "Replace" : "Upload portrait"}</button>
+                    <button type="button" onClick={() => portraitRef.current?.click()} className="flex items-center gap-2 rounded-lg border border-line/15 px-3 py-2 text-sm hover:bg-line/5"><ImagePlus size={16} /> {portrait || current ? "Replace" : "Upload portrait"}</button>
                     {(portrait || (current && !removePortrait)) && (
-                      <button type="button" onClick={() => { setPortrait(null); setRemovePortrait(true); }} className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-white/5 hover:text-danger">Remove</button>
+                      <button type="button" onClick={() => { setPortrait(null); setRemovePortrait(true); }} className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-line/5 hover:text-danger">Remove</button>
                     )}
                   </div>
                 </Label>
@@ -224,7 +224,7 @@ export function AddElementModal({ info, overview, edit, onChanged, onClose, onTo
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={current} alt="Current picture" className="mx-auto mb-2 h-28 rounded-lg object-cover" />
                     )}
-                    <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm text-muted hover:bg-white/5">
+                    <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm text-muted hover:bg-line/5">
                       <ImagePlus size={18} /> {edit ? "Replace the picture (PNG, JPEG, WebP)" : "Choose pictures (PNG, JPEG, WebP)"}
                     </button>
                     {picked.length > 0 && (
@@ -234,7 +234,7 @@ export function AddElementModal({ info, overview, edit, onChanged, onClose, onTo
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={p.dataUrl} alt={p.name} className="aspect-square w-full rounded-lg object-cover" />
                             <button type="button" aria-label={`Remove ${p.name}`} onClick={() => setPicked((l) => l.filter((_, j) => j !== i))}
-                              className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-black/80 text-ink/90 hover:text-ink"><X size={12} /></button>
+                              className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-night/85 text-snow/90 hover:text-snow"><X size={12} /></button>
                           </div>
                         ))}
                       </div>
@@ -251,12 +251,12 @@ export function AddElementModal({ info, overview, edit, onChanged, onClose, onTo
 
       <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
         {progress && <span className="mr-auto text-xs text-muted">{progress}</span>}
-        <button onClick={onClose} disabled={busy} className="rounded-lg px-4 py-2 text-sm text-muted hover:bg-white/5 disabled:opacity-50">Cancel</button>
+        <button onClick={onClose} disabled={busy} className="rounded-lg px-4 py-2 text-sm text-muted hover:bg-line/5 disabled:opacity-50">Cancel</button>
         {info.mode !== "photo" && !edit && (
-          <button onClick={() => submit(true)} disabled={busy} className="rounded-lg border border-line/15 px-4 py-2 text-sm hover:bg-white/5 disabled:opacity-50">Add and next</button>
+          <button onClick={() => submit(true)} disabled={busy} className="rounded-lg border border-line/15 px-4 py-2 text-sm hover:bg-line/5 disabled:opacity-50">Add and next</button>
         )}
         <button onClick={() => submit(false)} disabled={busy || loading}
-          className="flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold hover:bg-brand-500 disabled:opacity-60">
+          className="flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-snow hover:bg-brand-500 disabled:opacity-60">
           {busy && <Loader2 size={14} className="animate-spin" />} {edit ? "Save changes" : "Add"}
         </button>
       </div>

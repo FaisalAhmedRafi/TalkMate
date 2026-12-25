@@ -49,7 +49,7 @@ export function useCourseCovers() {
 export function CourseThumb({ course, covers, className = "" }: { course: Course; covers: Record<string, string | null>; className?: string }) {
   const src = covers[COURSE_PHOTO[course.id]];
   return (
-    <span className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br ${tileOf(course)} ${className}`}>
+    <span className={`theme-dark relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br ${tileOf(course)} ${className}`}>
       <CourseIcon course={course} />
       {src && (
         // eslint-disable-next-line @next/next/no-img-element

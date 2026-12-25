@@ -135,15 +135,15 @@ export default function Dashboard() {
               <Image key={m} src={`/modes/${m}.png`} alt="" width={350} height={200} className="bubble tail-bl aspect-square object-cover" />
             ))}
           </div>
-          <h2 className="flex items-center gap-2.5 text-2xl font-extrabold leading-tight"><Crown size={24} aria-hidden="true" className="shrink-0 fill-sun text-sun" />{upsell === "Premium" ? "Get TalkMate Premium" : `${upsell} is a Premium mode`}</h2>
+          <h2 className="flex items-center gap-2.5 text-2xl font-extrabold leading-tight"><Crown size={24} aria-hidden="true" className="shrink-0 fill-sun text-sun-deep" />{upsell === "Premium" ? "Get TalkMate Premium" : `${upsell} is a Premium mode`}</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">Unlock all 10 learning modes. Billing isn't connected in this clone, so this button unlocks everything for testing.</p>
-          <button onClick={unlockPremium} className="lift mt-6 min-h-12 w-full rounded-full bg-sun font-bold text-canvas hover:bg-ink">Unlock all modes (demo)</button>
+          <button onClick={unlockPremium} className="lift mt-6 min-h-12 w-full rounded-full bg-sun font-bold text-night hover:bg-ink hover:text-canvas">Unlock all modes (demo)</button>
         </Modal>
       )}
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 md:bottom-6">
-          <p role="status" className="pop rounded-3xl rounded-bl-[0.3rem] bg-sun px-5 py-3 text-center text-sm font-bold text-canvas shadow-2xl">{toast}</p>
+          <p role="status" className="pop rounded-3xl rounded-bl-[0.3rem] bg-sun px-5 py-3 text-center text-sm font-bold text-night shadow-2xl">{toast}</p>
         </div>
       )}
     </div>
@@ -157,7 +157,7 @@ function Loading({ error }: { error: string | null }) {
     return (
       <div role="alert" className="flex min-h-screen flex-col items-center justify-center gap-5 bg-canvas px-6 text-center text-ink">
         <p className="max-w-[40ch] text-lg">{error}</p>
-        <button onClick={() => location.reload()} className="lift min-h-12 rounded-full bg-sun px-6 font-bold text-canvas hover:bg-ink">Try again</button>
+        <button onClick={() => location.reload()} className="lift min-h-12 rounded-full bg-sun px-6 font-bold text-night hover:bg-ink hover:text-canvas">Try again</button>
       </div>
     );
   }
@@ -196,7 +196,7 @@ function FeedbackModal({ learner, texts, onClose }: {
         <>
           <p className="mt-3 text-sm text-muted">{texts.length} practice {texts.length === 1 ? "entry" : "entries"} today.</p>
           {!text && (
-            <button onClick={run} disabled={busy} className="lift mt-5 min-h-12 rounded-full bg-sun px-6 font-bold text-canvas hover:bg-ink disabled:opacity-50">
+            <button onClick={run} disabled={busy} className="lift mt-5 min-h-12 rounded-full bg-sun px-6 font-bold text-night hover:bg-ink hover:text-canvas disabled:opacity-50">
               {busy ? "Reviewing…" : "Get today's feedback"}
             </button>
           )}

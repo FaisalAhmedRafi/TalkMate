@@ -68,7 +68,7 @@ export function AccountView({ start, s, onSettings, onLogout, onToast, onSnapsho
           </span>
         )}>
         <span className="flex items-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm font-bold text-ink">
-          {s.premium && <Crown size={16} aria-hidden="true" className="fill-sun text-sun" />}{s.premium ? "Premium" : "Free plan"}
+          {s.premium && <Crown size={16} aria-hidden="true" className="fill-sun text-sun-deep" />}{s.premium ? "Premium" : "Free plan"}
         </span>
         <span className="rounded-full bg-canvas px-4 py-2 text-sm font-bold text-ink">{s.language}, {s.level}</span>
       </TabHeader>
@@ -76,7 +76,7 @@ export function AccountView({ start, s, onSettings, onLogout, onToast, onSnapsho
       <h2 className="sr-only">Account settings</h2>
       <ul className="mt-3 grid gap-3 sm:mt-4 sm:grid-cols-2 sm:gap-4">
         <Tile icon={User} tone="violet" title="Profile" sub="Name, picture, contact details and password." onClick={() => setView("profile")} />
-        <Tile icon={Settings} tone="azure" title="Settings" sub="Languages and your level." onClick={() => setView("settings")} />
+        <Tile icon={Settings} tone="azure" title="Settings" sub="Languages, level, light or dark." onClick={() => setView("settings")} />
         <Tile icon={SlidersHorizontal} tone="mint" title="Personalization" sub="Tell us why and how you learn." onClick={() => setView("personalization")} />
         <Tile icon={CalendarCheck} tone="sun" title="Subscriptions" sub="Your plan, and ways to change it." onClick={() => setView("subscriptions")} />
         <Tile icon={Gift} tone="coral" title="Refer a friend" sub="Get 1 month Premium for free." onClick={() => setView("refer")} />

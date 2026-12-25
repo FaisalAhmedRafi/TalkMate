@@ -8,6 +8,7 @@ import { Ring } from "@/components/dashboard/Ring";
 import { TabHeader } from "@/components/dashboard/TabHeader";
 import { MODE_LOOK } from "@/components/dashboard/looks";
 import { TONE } from "@/components/marketing/tones";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { CoverFallback } from "@/components/ui/Glyph";
 import type { Progress } from "@/lib/api";
 import { MODES, type ModeId } from "@/lib/modes";
@@ -24,9 +25,12 @@ export function ModeShell({ progress, back, backLabel, children }: { progress: P
       <TabBar active="" />
       <main className="px-4 pb-28 pt-4 md:pb-12 md:pl-[104px] md:pr-6 lg:pl-[256px] lg:pr-8 lg:pt-6">
         <div className="mx-auto w-full max-w-[1240px]">
-          <Link href={back} className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-surface pl-3 pr-5 text-sm font-bold transition-colors hover:bg-surface-2">
-            <ArrowLeft size={18} aria-hidden="true" /> {backLabel}
-          </Link>
+          <div className="mb-4 flex justify-between gap-3">
+            <Link href={back} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface pl-3 pr-5 text-sm font-bold transition-colors hover:bg-surface-2">
+              <ArrowLeft size={18} aria-hidden="true" /> {backLabel}
+            </Link>
+            <ThemeToggle />
+          </div>
           {children}
         </div>
       </main>
@@ -88,7 +92,7 @@ export function PictureTile({ mode, id, i, title, sub, tag, done, label, childre
           <span className={`bubble absolute inset-0 block overflow-hidden bg-surface-2 ${i % 2 ? "tail-br" : "tail-bl"}`}>{children}</span>
         </ViewTransition>
         {tag && <span className="absolute left-2 top-2 rounded-full bg-canvas px-3 py-1.5 text-xs font-bold leading-none text-ink sm:left-3 sm:top-3">{tag}</span>}
-        {done && <span className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-mint text-canvas sm:right-3 sm:top-3"><Check size={20} strokeWidth={3} aria-hidden="true" /></span>}
+        {done && <span className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-mint text-night sm:right-3 sm:top-3"><Check size={20} strokeWidth={3} aria-hidden="true" /></span>}
         <span className={`swell bubble tail-bl absolute bottom-2 left-2 max-w-[calc(100%-1rem)] px-3 py-2.5 sm:bottom-3 sm:left-3 sm:px-4 sm:py-3 ${toneOf(mode)}`}>
           <span lang="en" className="block hyphens-auto font-display text-sm font-extrabold leading-tight min-[360px]:text-base sm:text-lg">{title}</span>
           {sub && <span className="mt-0.5 block text-xs font-semibold sm:text-sm">{sub}</span>}
@@ -137,7 +141,7 @@ export function UnitCard({ mode, number, title, done, total, children }: { mode:
       <div className="mb-4 flex items-center gap-3">
         <span className={`rounded-2xl rounded-bl-[0.3rem] px-3.5 py-1.5 font-display font-extrabold ${toneOf(mode)}`}>Unit {number}</span>
         {title && <h2 className="min-w-0 flex-1 font-display text-lg font-extrabold leading-tight sm:text-xl">{title}</h2>}
-        <span className={`ml-auto flex items-center gap-1.5 text-sm font-bold tabular-nums ${done === total ? "text-mint" : "text-muted"}`}>
+        <span className={`ml-auto flex items-center gap-1.5 text-sm font-bold tabular-nums ${done === total ? "text-mint-deep" : "text-muted"}`}>
           {done === total && <Check size={16} strokeWidth={3} aria-hidden="true" />}{done} / {total}
         </span>
       </div>

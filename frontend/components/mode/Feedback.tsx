@@ -15,7 +15,7 @@ export const scrollMode = (): ScrollBehavior => (window.matchMedia("(prefers-red
 
 const pill = "inline-flex min-h-7 items-center gap-1.5 rounded-full px-3 text-xs font-bold";
 const VerdictPill = ({ correct }: { correct: boolean }) => (
-  <span className={`${pill} text-canvas ${correct ? "bg-mint" : "bg-sun"}`}>
+  <span className={`${pill} text-night ${correct ? "bg-mint" : "bg-sun"}`}>
     {correct ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <AlertTriangle size={14} aria-hidden="true" />} {correct ? "Correct" : "Can be improved"}
   </span>
 );
@@ -68,7 +68,7 @@ export function FeedbackList({ msgs, reviews, speaking, lang, nativeLanguage, on
                 <button onClick={() => onRetry(i)} className="mt-3 min-h-10 rounded-full bg-surface-3 px-4 text-sm font-bold transition-colors hover:bg-line/20">Try again</button>
               </>
             )}
-            {better && <p lang={lang} dir="auto" className="mt-3 rounded-2xl rounded-bl-[0.3rem] bg-mint px-4 py-3 font-bold leading-snug text-canvas">{better}</p>}
+            {better && <p lang={lang} dir="auto" className="mt-3 rounded-2xl rounded-bl-[0.3rem] bg-mint px-4 py-3 font-bold leading-snug text-night">{better}</p>}
             {d?.explanation && <p className="mt-3 text-[0.9375rem] leading-relaxed">{d.explanation}</p>}
             {d?.translation && (
               <p className="mt-3 flex items-start gap-2 text-sm leading-snug text-muted">

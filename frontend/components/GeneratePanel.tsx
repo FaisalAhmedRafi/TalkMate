@@ -44,9 +44,9 @@ export function GeneratePanel({ type, title, learner, onPractice, onClose }: {
         <input
           value={topic} onChange={(e) => setTopic(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()}
           aria-label="Topic" placeholder="Topic"
-          className="flex-1 rounded-full bg-white/10 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-500"
+          className="flex-1 rounded-full bg-line/10 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-500"
         />
-        <button onClick={run} disabled={busy} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold hover:bg-brand-500 disabled:opacity-50">
+        <button onClick={run} disabled={busy} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-snow hover:bg-brand-500 disabled:opacity-50">
           {busy ? "Generating…" : data ? "Regenerate" : "Generate"}
         </button>
       </div>
@@ -55,7 +55,7 @@ export function GeneratePanel({ type, title, learner, onPractice, onClose }: {
       {type === "sentence" && items.length > 0 && (
         <ul className="mt-4 space-y-3">
           {items.map((it, i) => (
-            <li key={i} className="rounded-xl bg-white/5 p-3 text-sm">
+            <li key={i} className="rounded-xl bg-line/5 p-3 text-sm">
               <p className="font-semibold">{it.sentence}</p>
               <p className="text-muted">{it.translation}</p>
               {it.note && <p className="mt-1 text-xs text-muted">{it.note}</p>}
@@ -67,7 +67,7 @@ export function GeneratePanel({ type, title, learner, onPractice, onClose }: {
       {type === "word" && items.length > 0 && (
         <ul className="mt-4 space-y-3">
           {items.map((it, i) => (
-            <li key={i} className="rounded-xl bg-white/5 p-3 text-sm">
+            <li key={i} className="rounded-xl bg-line/5 p-3 text-sm">
               <p><span className="font-semibold">{it.word}</span> <span className="text-muted">· {it.translation}</span></p>
               <p className="mt-1 text-ink/90">{it.example}</p>
               <p className="text-xs text-muted">{it.exampleTranslation}</p>
@@ -80,7 +80,7 @@ export function GeneratePanel({ type, title, learner, onPractice, onClose }: {
         <div className="mt-4 space-y-2">
           {data.title && <p className="font-semibold">{data.title}</p>}
           {data.lines.map((l: any, i: number) => (
-            <div key={i} className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm ${l.speaker === "A" ? "bg-white/10" : "ml-auto bg-brand-600"}`}>
+            <div key={i} className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm ${l.speaker === "A" ? "bg-line/10" : "ml-auto bg-brand-600 text-snow"}`}>
               <p>{l.text}</p>
               <p className="text-xs text-muted">{l.translation}</p>
             </div>
@@ -92,16 +92,16 @@ export function GeneratePanel({ type, title, learner, onPractice, onClose }: {
         <div className="mt-4">
           <button
             onClick={() => setFlipped((f) => !f)} aria-label="Flip card"
-            className="flex h-44 w-full flex-col items-center justify-center rounded-2xl bg-white/5 p-4 text-center transition-colors hover:bg-white/10"
+            className="flex h-44 w-full flex-col items-center justify-center rounded-2xl bg-line/5 p-4 text-center transition-colors hover:bg-line/10"
           >
             <span className="text-2xl font-semibold">{flipped ? items[card].back : items[card].front}</span>
             {!flipped && items[card].hint && <span className="mt-2 text-xs text-muted">Hint: {items[card].hint}</span>}
             <span className="mt-3 text-xs text-subtle">{flipped ? "Tap to see the word" : "Tap to reveal"}</span>
           </button>
           <div className="mt-3 flex items-center justify-between text-sm">
-            <button disabled={card === 0} onClick={() => { setCard(card - 1); setFlipped(false); }} className="rounded-full bg-white/10 px-4 py-2 disabled:opacity-40">Previous</button>
+            <button disabled={card === 0} onClick={() => { setCard(card - 1); setFlipped(false); }} className="rounded-full bg-line/10 px-4 py-2 disabled:opacity-40">Previous</button>
             <span className="text-muted">{card + 1} / {items.length}</span>
-            <button disabled={card === items.length - 1} onClick={() => { setCard(card + 1); setFlipped(false); }} className="rounded-full bg-white/10 px-4 py-2 disabled:opacity-40">Next</button>
+            <button disabled={card === items.length - 1} onClick={() => { setCard(card + 1); setFlipped(false); }} className="rounded-full bg-line/10 px-4 py-2 disabled:opacity-40">Next</button>
           </div>
         </div>
       )}

@@ -70,7 +70,9 @@ ad script runs in the page and could read the `localStorage` token (see TODO).
 - The JWT is kept in `localStorage` (readable by any script that runs on the page,
   which is why the CSP matters). Tokens are not revoked on password change.
 - The CSP allows `'unsafe-inline'` scripts because Next.js inlines its bootstrap
-  without nonces here.
+  without nonces here. Our own inline script is the fixed text `THEME_SCRIPT`
+  (`frontend/theme.ts`): it reads the saved light/dark choice and accepts only
+  `light` or `dark`. It needs a nonce or hash once `'unsafe-inline'` goes.
 - Scores and "known" counts are sent by the browser and trusted (XP can be farmed).
 - Rate limits are in memory per API instance and reset on restart.
 - Notification and privacy opt-outs are stored but not acted on.

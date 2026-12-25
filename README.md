@@ -57,6 +57,7 @@ and an admin panel that manages all learning content without code.
 - Any target language and level; corrections, translations and feedback in your own language
 - XP, levels, daily streaks (3 minutes of practice), achievements, practice-time charts
 - Courses (32) and a Learn path that links Word, Sentence and Dialogue exercises
+- Light and dark mode: follows the device, or choose one
 - Explore tab with daily picks; daily AI feedback on what you practised
 
 **Accounts**
