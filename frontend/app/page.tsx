@@ -41,7 +41,7 @@ const modeOf = (id: ModeId) => MODES.find((m) => m.id === id)!;
 const FAQ: Faq[] = [
   { q: "What is TalkMate?", a: "TalkMate is an AI language tutor that runs in your browser. You chat, call and role-play with the tutor, and it corrects your messages, explains the corrections and rates your pronunciation." },
   { q: "Which languages can I learn?", a: `You can practise ${LANGUAGE_PAGES.map((l) => l.name).join(", ")}. Each one has Beginner, Intermediate and Advanced levels, and you can read the feedback in your own language.` },
-  { q: "Is TalkMate free?", a: "Chat Mode is free for every learner. The other modes (Call, Sentence, Word, Dialogue, Roleplays, Characters, Debates, Photo and Flashcards) need Premium." },
+  { q: "Is TalkMate free?", a: "Yes. All ten modes are free for every learner. TalkMate shows ads." },
   { q: "Do I need to speak out loud?", a: "No. In Chat Mode you can type. Speaking practice uses your browser's built-in speech recognition, which works best in Chrome and Edge." },
   { q: "How does the pronunciation rating work?", a: "In Sentence Mode and Word Mode you read a sentence aloud. TalkMate compares what your browser heard with the sentence, word by word, and gives a rating from 1 to 5 with a tip." },
   { q: "Can a complete beginner use it?", a: "Yes. Pick the Beginner level and the tutor keeps its sentences short and simple, with translations in your own language. Move up whenever you feel ready." },
@@ -49,12 +49,12 @@ const FAQ: Faq[] = [
 
 export default function Home() {
   const jsonLd = [
-    { "@context": "https://schema.org", "@type": "Organization", name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/logo/logo-mark.png` },
+    { "@context": "https://schema.org", "@type": "Organization", name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/logo/talkmate.png` },
     { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
     {
       "@context": "https://schema.org", "@type": "SoftwareApplication", name: SITE_NAME, url: SITE_URL,
       applicationCategory: "EducationalApplication", operatingSystem: "Web", description: SITE_DESCRIPTION,
-      inLanguage: "en", offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Chat Mode is free" },
+      inLanguage: "en", offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "All ten modes are free, with ads" },
     },
     faqJsonLd(FAQ),
   ];
@@ -118,16 +118,13 @@ export default function Home() {
 
         <section id="modes" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 sm:pt-32" aria-labelledby="modes-title">
           <h2 id="modes-title" className={sectionTitle}>Ten ways to practise speaking</h2>
-          <p className="mt-4 max-w-[54ch] text-pretty text-lg leading-relaxed text-muted">Jump straight into a conversation, or build up the words and sentences first. Chat Mode is free for everyone.</p>
+          <p className="mt-4 max-w-[54ch] text-pretty text-lg leading-relaxed text-muted">Jump straight into a conversation, or build up the words and sentences first. All ten are free for everyone.</p>
           <ul className="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:auto-rows-[19rem] lg:grid-cols-4">
             {TILES.map(({ id, text, tone, photo, focus, size }, i) => {
               const m = modeOf(id);
               const label = (
                 <>
-                  <h3 className="flex flex-wrap items-center gap-2 text-lg font-extrabold leading-tight sm:text-xl">
-                    {m.title}
-                    {!m.premium && <span className="rounded-full bg-sun px-2.5 py-0.5 font-sans text-xs font-bold tracking-normal text-night">Free</span>}
-                  </h3>
+                  <h3 className="text-lg font-extrabold leading-tight sm:text-xl">{m.title}</h3>
                   <p className="mt-1.5 text-pretty text-sm font-medium leading-snug sm:text-[0.9375rem]">{text}</p>
                 </>
               );
@@ -153,7 +150,7 @@ export default function Home() {
               <CardFan />
             </li>
           </ul>
-          <Link href="/login" className={`${btnPrimary} mt-8`}>Try Chat Mode free <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/login" className={`${btnPrimary} mt-8`}>Try them all free <ArrowRight size={18} aria-hidden="true" /></Link>
         </section>
 
         <section className="mx-auto max-w-6xl px-5 pt-24 sm:pt-32" aria-labelledby="languages">
@@ -171,7 +168,7 @@ export default function Home() {
           <FaqList items={FAQ} />
         </section>
 
-        <StartBand title="Say your first sentence today." text="Create your account and have your first conversation with Emma, Kai, Nina or Niko. Chat Mode stays free." />
+        <StartBand title="Say your first sentence today." text="Create your account and have your first conversation with Emma, Kai, Nina or Niko. All ten modes are free." />
       </main>
       <SiteFooter />
     </div>

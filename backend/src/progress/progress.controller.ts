@@ -16,5 +16,4 @@ export class ProgressController {
   @Post('time') time(@Req() req: any, @Body() dto: TimeDto) { return this.progress.addTime(req.user.id, dto.seconds, dto.day); }
   @Post('practice') practice(@Req() req: any, @Body() dto: PracticeDto) { return this.progress.practice(req.user.id, dto.text); }
   @Patch('settings') settings(@Req() req: any, @Body() dto: SettingsDto) { return this.progress.settings(req.user.id, dto); }
-  @Post('premium') premium(@Req() req: any) { return this.progress.unlockPremium(req.user.id); }
 }

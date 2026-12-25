@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Lock, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { TabHeader } from "@/components/dashboard/TabHeader";
 import { MODE_LOOK, TAB_TONE } from "@/components/dashboard/looks";
 import { TONE } from "@/components/marketing/tones";
@@ -22,7 +22,7 @@ type Daily = { mode: string; title: string; href: string; cover: string | null }
 const modeOf = (id: string) => MODES.find((m) => m.id === id)!;
 
 /** Explore: today's picks for every learning mode, chosen from the lists the mode pages use. Frontend only. */
-export function ExploreView({ premium, onLocked }: { premium: boolean; onLocked: (mode: string) => void }) {
+export function ExploreView() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const day = localDay();
@@ -53,11 +53,6 @@ export function ExploreView({ premium, onLocked }: { premium: boolean; onLocked:
   const daily = data ? dailyPick(data, day) : null;
   const without = <T extends { id: string }>(list: T[] | undefined, mode: string) => (list ?? []).filter((x) => !(daily && daily.mode === mode && daily.id === x.id));
 
-  const link = (mode: string, href: string, children: ReactNode, className: string, label?: string, key?: string) =>
-    premium
-      ? <Link key={key} href={href} aria-label={label} className={className}>{children}</Link>
-      : <button key={key} type="button" aria-label={label} onClick={() => onLocked(modeOf(mode).title)} className={`${className} text-left`}>{children}</button>;
-
   const open = <T,>(list: T[] | undefined, n: number, salt: string, done: (t: T) => boolean) => pickDaily(list ?? [], n, day, salt, done);
 
   const roleplays = data ? open(without(data.roleplay, "roleplay"), 2, "roleplay", (s) => s.practiced) : [];
@@ -78,7 +73,7 @@ export function ExploreView({ premium, onLocked }: { premium: boolean; onLocked:
   const photos = data ? open(data.photos, 5, "photo", (p) => p.passed) : [];
 
   const cover = (mode: string, t: { id: string; title: string; cover?: string | null }, shape: string) =>
-    link(mode, `/${mode}/${t.id}`, <Cover title={t.title} cover={t.cover ?? null} seed={t.id} />, `lift bubble tail-bl relative block w-full overflow-hidden ${shape}`, undefined, t.id);
+    <Link key={t.id} href={`/${mode}/${t.id}`} className={`lift bubble tail-bl relative block w-full overflow-hidden ${shape}`}><Cover title={t.title} cover={t.cover ?? null} seed={t.id} /></Link>;
 
   return (
     <div className="mx-auto w-full max-w-[1240px]">
@@ -102,26 +97,28 @@ export function ExploreView({ premium, onLocked }: { premium: boolean; onLocked:
         <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-6">
           {daily && (
             <section aria-labelledby="daily-pick" className="lg:col-span-6">
-              {link(daily.modeId, daily.href, <>
+              <Link href={daily.href} className={`lift bubble tail-tl flex w-full flex-col gap-4 p-3 sm:flex-row ${TONE.sun}`}>
                 <span className="bubble tail-br relative block min-h-52 overflow-hidden sm:min-h-72 sm:w-1/2"><Cover title="" cover={daily.cover} seed={daily.id} /></span>
                 <span className="flex flex-1 flex-col justify-between gap-6 px-3 pb-4 sm:py-5 sm:pl-4">
                   <span className="font-semibold">Today's pick from {daily.mode}</span>
                   <span>
                     <span id="daily-pick" role="heading" aria-level={2} className="block text-balance font-display text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl">{daily.title}</span>
-                    <span className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-canvas px-6 font-bold text-ink">{premium ? <Play size={17} aria-hidden="true" className="fill-ink" /> : <Lock size={17} aria-hidden="true" />} Try it now</span>
+                    <span className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-canvas px-6 font-bold text-ink"><Play size={17} aria-hidden="true" className="fill-ink" /> Try it now</span>
                   </span>
                 </span>
-              </>, `lift bubble tail-tl flex w-full flex-col gap-4 p-3 sm:flex-row ${TONE.sun}`)}
+              </Link>
             </section>
           )}
 
           {characters.length > 0 && (
             <Card mode="characters" plain className="lg:col-span-6">
               <Scroller label="Today's characters" item="w-[min(13rem,62vw)] xl:w-[calc((100%-3rem)/5)]">
-                {characters.map((c) => link("characters", `/characters/${c.id}`, <>
-                  <CharacterPortrait id={c.id} emoji={c.emoji} hue={c.hue} cover={c.cover} />
-                  <Title text={c.name} />
-                </>, "lift bubble tail-bl relative block aspect-[4/5] w-full overflow-hidden", undefined, c.id))}
+                {characters.map((c) => (
+                  <Link key={c.id} href={`/characters/${c.id}`} className="lift bubble tail-bl relative block aspect-[4/5] w-full overflow-hidden">
+                    <CharacterPortrait id={c.id} emoji={c.emoji} hue={c.hue} cover={c.cover} />
+                    <Title text={c.name} />
+                  </Link>
+                ))}
               </Scroller>
             </Card>
           )}
@@ -131,12 +128,12 @@ export function ExploreView({ premium, onLocked }: { premium: boolean; onLocked:
           {sentences.length > 0 && <Card mode="sentence" className="lg:col-span-2"><Pair>{sentences.map((t) => cover("sentence", t, "aspect-[4/5]"))}</Pair></Card>}
 
           {words.length > 0 && (
-            <Card mode="word" className="lg:col-span-3" action={link("word", `/word/${words[0].id}`, "Play now", action)}>
+            <Card mode="word" className="lg:col-span-3" action={<Link href={`/word/${words[0].id}`} className={action}>Play now</Link>}>
               <Strip>{words.map((w) => <Thumb key={w.id} src={wordCovers[w.id] ?? null} seed={w.id} />)}</Strip>
             </Card>
           )}
           {photos.length > 0 && (
-            <Card mode="photo" className="lg:col-span-3" action={link("photo", `/photo/${photos[0].id}`, "Start now", action)}>
+            <Card mode="photo" className="lg:col-span-3" action={<Link href={`/photo/${photos[0].id}`} className={action}>Start now</Link>}>
               <Strip>{photos.map((p) => <Thumb key={p.id} src={p.image} seed={p.id} />)}</Strip>
             </Card>
           )}
@@ -150,9 +147,6 @@ export function ExploreView({ premium, onLocked }: { premium: boolean; onLocked:
         </div>
       )}
       {data && !error && <p className="mt-8 text-center text-xs text-muted">Photos from <a href="https://pixabay.com" target="_blank" rel="noreferrer" className="underline">Pixabay</a> and <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>; characters from <a href="https://www.wikipedia.org" target="_blank" rel="noreferrer" className="underline">Wikipedia</a>.</p>}
-      {data && !premium && !error && (
-        <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted"><Lock size={12} aria-hidden="true" /> Picks open the Premium modes.</p>
-      )}
     </div>
   );
 }

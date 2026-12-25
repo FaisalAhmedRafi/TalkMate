@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarCheck, Crown, Gift, LayoutList, LifeBuoy, LogOut, Settings, SlidersHorizontal, User, type LucideIcon } from "lucide-react";
+import { LayoutList, LifeBuoy, LogOut, Settings, SlidersHorizontal, User, UserPlus, type LucideIcon } from "lucide-react";
 import { TabHeader } from "@/components/dashboard/TabHeader";
 import { TAB_TONE } from "@/components/dashboard/looks";
 import { TONE, type Tone } from "@/components/marketing/tones";
@@ -13,9 +13,8 @@ import { ProfileView } from "./ProfileView";
 import { ReferView } from "./ReferView";
 import { SettingsView } from "./SettingsView";
 import { SupportView } from "./SupportView";
-import { SubscriptionView } from "./SubscriptionView";
 
-export type AccountSection = "menu" | "personalization" | "subscriptions" | "refer" | "profile" | "settings" | "support";
+export type AccountSection = "menu" | "personalization" | "refer" | "profile" | "settings" | "support";
 
 const FOOTER = [
   "Privacy Policy", "Terms and Conditions", "End User License Agreement",
@@ -25,7 +24,7 @@ const FOOTER = [
 /** One section of the account, as a tile with a coloured icon. */
 function Tile({ icon: Icon, tone, title, sub, onClick }: { icon: LucideIcon; tone: Tone; title: string; sub: string; onClick: () => void }) {
   return (
-    <li>
+    <li className="sm:last:odd:col-span-2">
       <button onClick={onClick} className="lift bubble tail-bl flex h-full w-full items-center gap-4 bg-surface p-4 text-left hover:bg-surface-2 sm:p-5">
         <span aria-hidden="true" className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl rounded-bl-[0.3rem] ${TONE[tone]}`}><Icon size={24} /></span>
         <span>
@@ -53,7 +52,6 @@ export function AccountView({ start, s, onSettings, onLogout, onToast, onSnapsho
   if (view === "profile") return <ProfileView onBack={back} onToast={onToast} onSnapshot={onSnapshot} onLogout={onLogout} />;
   if (view === "support") return <SupportView onBack={back} onToast={onToast} />;
   if (view === "refer") return <ReferView onBack={back} onToast={onToast} />;
-  if (view === "subscriptions") return <SubscriptionView onBack={back} onToast={onToast} onSnapshot={onSnapshot} />;
 
   const name = s.name?.trim() || s.email.split("@")[0];
   return (
@@ -67,9 +65,6 @@ export function AccountView({ start, s, onSettings, onLogout, onToast, onSnapsho
               : <User size={44} aria-hidden="true" />}
           </span>
         )}>
-        <span className="flex items-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm font-bold text-ink">
-          {s.premium && <Crown size={16} aria-hidden="true" className="fill-sun text-sun-deep" />}{s.premium ? "Premium" : "Free plan"}
-        </span>
         <span className="rounded-full bg-canvas px-4 py-2 text-sm font-bold text-ink">{s.language}, {s.level}</span>
       </TabHeader>
 
@@ -78,8 +73,7 @@ export function AccountView({ start, s, onSettings, onLogout, onToast, onSnapsho
         <Tile icon={User} tone="violet" title="Profile" sub="Name, picture, contact details and password." onClick={() => setView("profile")} />
         <Tile icon={Settings} tone="azure" title="Settings" sub="Languages, level, light or dark." onClick={() => setView("settings")} />
         <Tile icon={SlidersHorizontal} tone="mint" title="Personalization" sub="Tell us why and how you learn." onClick={() => setView("personalization")} />
-        <Tile icon={CalendarCheck} tone="sun" title="Subscriptions" sub="Your plan, and ways to change it." onClick={() => setView("subscriptions")} />
-        <Tile icon={Gift} tone="coral" title="Refer a friend" sub="Get 1 month Premium for free." onClick={() => setView("refer")} />
+        <Tile icon={UserPlus} tone="coral" title="Refer a friend" sub="Share your invite link." onClick={() => setView("refer")} />
         <Tile icon={LifeBuoy} tone="blush" title="Support" sub="Contact our support team." onClick={() => setView("support")} />
         {isAdmin && <Tile icon={LayoutList} tone="azure" title="Admin panel" sub="Analytics and learning content." onClick={() => router.push("/admin")} />}
       </ul>

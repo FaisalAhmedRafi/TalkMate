@@ -5,6 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
+### Changed
+- New logo (2026-12-25, frontend only): the TM mark replaces the robot in the public header and footer, the dashboard and mode pages, the sign-in, password and complete-profile pages, the browser tab and phone icons and the structured data. All pages draw it through `components/LogoMark.tsx` from `public/logo/talkmate.png`; `Logo.png` and `logo-mark.png` are deleted. It has no white background anywhere; on the violet sign-in picture a soft dark shade in the corner keeps its blue half readable. The phone (iOS) icon is on dark, because iOS allows no transparency.
+- All ten modes are free for everyone (2026-12-25): the locks on Home, Learn and Explore, the Premium pop-up and the redirect to Home in nine modes are gone. The home page, `/learn`, the language pages, the guides, the FAQ and the privacy page say so. Ads are shown to everyone.
+- Refer a friend (2026-12-25) is now only an invite link and the number of friends who joined; the free month of Premium is gone.
+
+### Removed
+- Premium, for now (2026-12-25): the Subscriptions page, "Get Premium (demo)", the plan label on Account, the "Subscription or billing" support type and the Premium card in Admin > Analytics; in the API `POST /progress/premium`, `/account/subscription` and its actions, `account/subscription.util.ts` and `premium` in the `/progress` answer. The database is unchanged: `Subscription`, `Progress.premium` and `User.referralRewarded` stay, unused. Bringing it back is planned under "Premium (later)" in `TODO.md`.
+- `components/dashboard/Go.tsx` (link or lock button) and the `premium` flag of a mode in `lib/modes.ts`; nothing uses them any more.
+
 ### Fixed
 - CI, backend job (2026-12-25): `NODE_ENV=production` was set for the whole job, so `npm ci` left out the build tools and the type-check stopped with "command not found" on every run. It is now set for the smoke test only.
 

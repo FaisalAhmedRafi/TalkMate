@@ -15,7 +15,7 @@ export const useCall = () => {
   return c;
 };
 
-/** Gate for /call: needs a login and Premium, and loads language, level and native language once. */
+/** Gate for /call: needs a login, and loads language, level and native language once. */
 export function CallProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -23,12 +23,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!getToken()) { router.replace("/login"); return; }
-    api.progress.get()
-      .then((p) => {
-        if (!p.premium) { router.replace("/dashboard"); return; } // same Premium rule as the Home screen
-        setProgress(p);
-      })
-      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load your progress"));
+    api.progress.get().then(setProgress).catch((e) => setError(e instanceof Error ? e.message : "Couldn't load your progress"));
   }, [router]);
 
   // Not optimistic: the Call page starts a new call when the target language changes, and the server must already know the new one by then.

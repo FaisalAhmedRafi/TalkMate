@@ -2,7 +2,6 @@
 
 export type Tutor = { id: string; img: string };
 
-// Premium tutors are skipped for now: every tutor can be picked.
 export const TUTORS: Tutor[] = [
   { id: "Emma", img: "/tutors/emma.png" },
   { id: "Kai", img: "/tutors/kai.png" },

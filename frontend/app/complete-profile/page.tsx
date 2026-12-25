@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
+import { LogoMark } from "@/components/LogoMark";
 import { CountryPicker } from "@/components/CountryPicker";
 import { ErrorText } from "@/components/Modal";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -82,8 +83,7 @@ export default function CompleteProfilePage() {
       <ThemeToggle className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-line/10 text-ink transition-colors hover:bg-line/20 light:bg-surface light:hover:bg-surface-2" />
       <form onSubmit={submit} className="w-full max-w-[460px]">
         <div className="mb-4 flex items-center gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo/logo-mark.png" alt="" width={44} height={44} className="h-11 w-11 object-contain" />
+          <LogoMark className="h-9" />
           <p className="text-xl font-bold tracking-tight">Talk<span className="text-brand-300">Mate</span></p>
         </div>
         <h1 className="text-3xl font-bold leading-tight tracking-tight">One last <span className="text-brand-400">step</span></h1>

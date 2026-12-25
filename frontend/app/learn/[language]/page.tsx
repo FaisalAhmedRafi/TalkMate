@@ -37,7 +37,7 @@ export default async function LanguagePage({ params }: Props) {
     { q: `How does TalkMate help me speak ${l.name}?`, a: `You talk to an AI tutor by voice or text in Chat Mode, Call Mode and Roleplays. Every message you send gets a correction and an explanation, and in Sentence Mode and Word Mode your pronunciation is rated from 1 to 5.` },
     { q: `What is the hardest part of learning ${l.name}?`, a: l.tricky },
     { q: `Which writing system does ${l.name} use?`, a: `${l.name} is written in: ${l.glance.script}. Direction: ${l.glance.direction.toLowerCase()}. Typical word order: ${l.glance.order.toLowerCase()}.` },
-    { q: `Is it free to practise ${l.name}?`, a: "Chat Mode is free for every learner. The other modes (Call, Sentence, Word, Dialogue, Roleplays, Characters, Debates, Photo and Flashcards) need Premium." },
+    { q: `Is it free to practise ${l.name}?`, a: "Yes. All ten modes are free for every learner. TalkMate shows ads." },
     { q: "Which browser is best for speaking practice?", a: "Speaking practice uses your browser's built-in speech recognition, which works best in Chrome and Edge. You can always type in Chat Mode." },
   ];
   const breadcrumb = {
@@ -153,7 +153,7 @@ export default async function LanguagePage({ params }: Props) {
 
         <GuideBand title="Speaking guides" />
 
-        <StartBand title={`Say something in ${l.name} today.`} text="Create your account and have your first conversation with an AI tutor. Chat Mode stays free." browse={false} />
+        <StartBand title={`Say something in ${l.name} today.`} text="Create your account and have your first conversation with an AI tutor. All ten modes are free." browse={false} />
 
         <section className={`${wrap} pt-20 sm:pt-28`} aria-labelledby="others">
           <h2 id="others" className="font-display text-2xl font-bold sm:text-3xl">Other languages</h2>

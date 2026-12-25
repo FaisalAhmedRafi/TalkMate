@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Flame, User, Zap } from "lucide-react";
+import { LogoMark } from "@/components/LogoMark";
 import { TONE } from "@/components/marketing/tones";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import type { Progress } from "@/lib/api";
@@ -38,7 +39,7 @@ const iconLook = (id: string, on: boolean) => (on ? `${onPill(id)} ${id === "hom
 export function Logo({ onHome, className = "", wordmark = "" }: { onHome?: () => void; className?: string; wordmark?: string }) {
   return (
     <NavItem id="home" onNav={onHome} aria-label="TalkMate home" className={`flex items-center gap-2 transition-opacity hover:opacity-80 ${className}`}>
-      <Image src="/logo/logo-mark.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+      <LogoMark className="h-8" />
       <span className={`font-display text-lg font-bold tracking-tight ${wordmark}`}>TalkMate</span>
     </NavItem>
   );

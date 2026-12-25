@@ -132,14 +132,10 @@ export type ProfileData = {
   country: string | null; phone: string | null; needsDetails: boolean;
   notifications: NotificationPrefs; privacy: PrivacyPrefs;
 };
-export type Referral = { code: string; invited: number; rewarded: number };
-export type SubscriptionInfo = {
-  status: "none" | "active" | "paused" | "canceled"; months: number | null;
-  nextPayment: string | null; accessUntil: string | null; premium: boolean;
-};
+export type Referral = { code: string; invited: number };
 export type Progress = {
   email: string; name: string | null; avatar: string | null; xp: number; streak: number; longest: number; messages: number;
-  premium: boolean; language: string; nativeLanguage: string; level: string; today: string[];
+  language: string; nativeLanguage: string; level: string; today: string[];
   needsDetails: boolean; // a Google account without country / phone: sent to /complete-profile
 };
 
@@ -190,7 +186,6 @@ export const api = {
     get: () => request<Progress>("GET", "/progress"),
     practice: (text: string) => post<Progress>("/progress/practice", { text }),
     settings: (b: { language?: string; nativeLanguage?: string; level?: string }) => request<Progress>("PATCH", "/progress/settings", b),
-    premium: () => post<Progress>("/progress/premium"),
     stats: () => request<Stats>("GET", "/progress/stats"),
     time: (seconds: number, day: string, keepalive = false) => post<Progress>("/progress/time", { seconds, day }, keepalive),
   },
@@ -208,11 +203,6 @@ export const api = {
     sendSupport: (b: { type: string; message: string }) => post<{ ok: true }>("/account/support", b),
     deleteAccount: () => request<{ ok: true }>("DELETE", "/account"),
     referral: () => request<Referral>("GET", "/account/referral"),
-    subscription: () => request<SubscriptionInfo>("GET", "/account/subscription"),
-    changePlan: (months: number) => post<SubscriptionInfo>("/account/subscription/plan", { months }),
-    pause: () => post<SubscriptionInfo>("/account/subscription/pause"),
-    resume: () => post<SubscriptionInfo>("/account/subscription/resume"),
-    cancel: () => post<SubscriptionInfo>("/account/subscription/cancel"),
   },
   sentence: {
     units: () => request<SentenceUnits>("GET", "/sentence/units"),

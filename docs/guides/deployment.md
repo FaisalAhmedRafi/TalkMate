@@ -117,7 +117,7 @@ Local testing may use weak values (Docker `talkpal` passwords, a short
       `curl -sI https://<api>/health | grep -i strict-transport-security`
 - [ ] Remote MySQL access limited to the API host (or at least a strong password + TLS)
 - [ ] Backups enabled for the database and the media volume; one restore tested
-- [ ] Known accepted risks in `docs/security.md` reviewed (Premium is UI-only, demo billing)
+- [ ] Known accepted risks in `docs/security.md` reviewed
 - [ ] CI green on the commit being deployed
 
 ## Every release

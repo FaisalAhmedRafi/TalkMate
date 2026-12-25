@@ -25,7 +25,7 @@ export type AnalyticsData = {
   generatedAt: string; today: string;
   totals: {
     users: number; signupsToday: number; signupsYesterday: number; signups7: number; signups30: number; avgPerDay30: number;
-    activeToday: number; active7: number; practiceMinutesToday: number; premium: number; activeSubscriptions: number; referred: number;
+    activeToday: number; active7: number; practiceMinutesToday: number; referred: number;
     verified: number; verifiedPct: number; google: number; googlePct: number; noCountry: number; countriesCount: number;
   };
   series: { date: string; count: number }[];

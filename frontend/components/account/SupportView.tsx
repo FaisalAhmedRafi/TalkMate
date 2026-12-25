@@ -8,7 +8,7 @@ import { SubPage } from "./SubPage";
 
 import { SUPPORT_EMAIL } from "@/lib/site";
 // keep in step with SUPPORT_TYPES in backend/src/account/account.options.ts
-const ISSUE_TYPES = ["Account or login", "Subscription or billing", "Bug or technical problem", "Feedback or suggestion", "Other"];
+const ISSUE_TYPES = ["Account or login", "Bug or technical problem", "Feedback or suggestion", "Other"];
 
 const field = "w-full rounded-2xl border border-line/10 bg-surface px-5 text-sm font-semibold outline-none transition-colors placeholder:text-muted focus:border-line/30";
 

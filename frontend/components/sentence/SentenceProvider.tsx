@@ -19,7 +19,7 @@ export const useSentence = () => {
   return c;
 };
 
-/** Gate for every /sentence page: needs a login and Premium, and loads language, level and unit progress once. */
+/** Gate for every /sentence page: needs a login, and loads language, level and unit progress once. */
 export function SentenceProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -36,7 +36,6 @@ export function SentenceProvider({ children }: { children: React.ReactNode }) {
     if (!getToken()) { router.replace("/login"); return; }
     api.progress.get()
       .then((p) => {
-        if (!p.premium) { router.replace("/dashboard"); return; } // same Premium rule as the Home screen
         setProgress(p);
         reloadUnits();
       })

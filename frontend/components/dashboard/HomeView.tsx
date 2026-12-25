@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Crown, Flame, Lock, MessageSquareText, Play } from "lucide-react";
+import { ArrowRight, Check, Flame, MessageSquareText, Play } from "lucide-react";
 import { AdUnit } from "@/components/ads/AdUnit";
 import { SpeakButton } from "@/components/marketing/Speak";
 import { LANGUAGE_LOOK, TONE, helloIn } from "@/components/marketing/tones";
@@ -12,7 +12,6 @@ import { addDays, localDay, parseDay, startOfWeek, ymd } from "@/lib/dates";
 import { LANGUAGE_PAGES } from "@/lib/languages";
 import { MODES } from "@/lib/modes";
 import { STUDY_SECONDS, clock, fmtTime, levelOf, levelPercent, plural, xpToNext } from "@/lib/progress";
-import { Go } from "./Go";
 import { ModeTile } from "./ModeTile";
 import { Ring } from "./Ring";
 import { tierOf } from "./looks";
@@ -26,9 +25,9 @@ const SIZE: Record<string, string> = { chat: "col-span-2 lg:row-span-2", photo: 
 const btn = "lift inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[0.9375rem] font-bold";
 const blockTitle = "font-display text-xl font-extrabold leading-tight";
 
-export function HomeView({ s, name, stats, statsError, course, path, onNav, onInvite, onFeedback, onLocked }: {
+export function HomeView({ s, name, stats, statsError, course, path, onNav, onInvite, onFeedback }: {
   s: Progress; name: string; stats: Stats | null; statsError: string | null; course: Course; path: CoursePath;
-  onNav: (id: string) => void; onInvite: () => void; onFeedback: () => void; onLocked: (mode: string) => void;
+  onNav: (id: string) => void; onInvite: () => void; onFeedback: () => void;
 }) {
   const lang = LANGUAGE_PAGES.find((l) => l.name === s.language);
   const look = LANGUAGE_LOOK[lang?.slug ?? "english"];
@@ -69,7 +68,7 @@ export function HomeView({ s, name, stats, statsError, course, path, onNav, onIn
         <StreakBlock s={s} stats={stats} />
         <LevelBlock xp={s.xp} />
 
-        <NextBlock course={course} path={path} premium={s.premium} onNav={onNav} onLocked={onLocked} />
+        <NextBlock course={course} path={path} onNav={onNav} />
         <button onClick={onFeedback} className={`lift bubble tail-br flex flex-col items-start justify-between gap-6 p-6 text-left md:col-span-2 lg:col-span-1 ${TONE.blush}`}>
           <span className="grid h-12 w-12 place-items-center rounded-2xl rounded-bl-[0.3rem] bg-canvas text-ink"><MessageSquareText size={22} aria-hidden="true" /></span>
           <span>
@@ -85,32 +84,19 @@ export function HomeView({ s, name, stats, statsError, course, path, onNav, onIn
         <h2 id="modes" className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Pick a way to practise</h2>
         <p className="mt-2 text-muted">Time spent in any mode counts towards your streak.</p>
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[17.5rem] lg:grid-cols-4">
-          {TILES.map((m) => <ModeTile key={m.id} m={m} locked={m.premium && !s.premium} onLocked={onLocked} className={SIZE[m.id]} />)}
+          {TILES.map((m) => <ModeTile key={m.id} m={m} className={SIZE[m.id]} />)}
           <li className={`bubble tail-br col-span-2 flex flex-col justify-between gap-6 p-6 sm:p-7 ${TONE.violet}`}>
-            {s.premium ? (
-              <>
-                <div>
-                  <h3 className="font-display text-2xl font-extrabold leading-tight">Not sure where to start?</h3>
-                  <p className="mt-2 max-w-[38ch] text-pretty font-medium leading-snug">Explore picks something new from every mode each day.</p>
-                </div>
-                <button onClick={() => onNav("explore")} className={`${btn} self-start bg-sun text-night hover:bg-ink hover:text-canvas`}>See today's picks <ArrowRight size={18} aria-hidden="true" /></button>
-              </>
-            ) : (
-              <>
-                <div>
-                  <h3 className="flex items-center gap-2.5 font-display text-2xl font-extrabold leading-tight"><Crown size={24} aria-hidden="true" className="fill-sun text-sun" /> Unlock all ten modes</h3>
-                  <p className="mt-2 max-w-[38ch] text-pretty font-medium leading-snug">Calls, roleplays, debates, pronunciation checks and more with Premium.</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <button onClick={() => onLocked("Premium")} className={`${btn} bg-sun text-night hover:bg-ink hover:text-canvas`}>Get Premium</button>
-                  <button onClick={onInvite} className={`${btn} border-2 border-snow/40 hover:border-snow hover:bg-snow hover:text-night`}>Invite friends</button>
-                </div>
-              </>
-            )}
+            <div>
+              <h3 className="font-display text-2xl font-extrabold leading-tight">Not sure where to start?</h3>
+              <p className="mt-2 max-w-[38ch] text-pretty font-medium leading-snug">Explore picks something new from every mode each day.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button onClick={() => onNav("explore")} className={`${btn} bg-sun text-night hover:bg-ink hover:text-canvas`}>See today's picks <ArrowRight size={18} aria-hidden="true" /></button>
+              <button onClick={onInvite} className={`${btn} border-2 border-snow/40 hover:border-snow hover:bg-snow hover:text-night`}>Invite friends</button>
+            </div>
           </li>
         </ul>
-        {/* ads are shown to free users only; Premium removes them */}
-        {!s.premium && <AdUnit slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DASHBOARD} className="mt-4" />}
+        <AdUnit slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DASHBOARD} className="mt-4" />
       </section>
     </div>
   );
@@ -184,7 +170,7 @@ function LevelBlock({ xp }: { xp: number }) {
 }
 
 /** The next unfinished exercise of the selected course. */
-function NextBlock({ course, path, premium, onNav, onLocked }: { course: Course; path: CoursePath; premium: boolean; onNav: (id: string) => void; onLocked: (mode: string) => void }) {
+function NextBlock({ course, path, onNav }: { course: Course; path: CoursePath; onNav: (id: string) => void }) {
   const { next, ready } = path;
   const shell = `lift bubble tail-tr flex w-full flex-col gap-5 overflow-hidden p-3 text-left sm:flex-row sm:items-stretch md:col-span-2 ${TONE.mint}`;
   const picture = (
@@ -194,7 +180,7 @@ function NextBlock({ course, path, premium, onNav, onLocked }: { course: Course;
         <img src={next.unit.cover} alt="" className="zoom absolute inset-0 h-full w-full object-cover" />
       )}
       <span className="absolute inset-0 m-auto grid h-14 w-14 place-items-center rounded-full bg-canvas text-ink">
-        {!premium && next ? <Lock size={22} aria-hidden="true" /> : <Play size={22} aria-hidden="true" className="translate-x-0.5 fill-ink" />}
+        <Play size={22} aria-hidden="true" className="translate-x-0.5 fill-ink" />
       </span>
     </span>
   );
@@ -213,9 +199,9 @@ function NextBlock({ course, path, premium, onNav, onLocked }: { course: Course;
   );
   if (ready && next) {
     return (
-      <Go href={next.step.href} locked={!premium} onLocked={() => onLocked(next.step.modeTitle)} className={shell}>
+      <Link href={next.step.href} className={shell}>
         {picture}{text(`Next: ${next.step.title}`, `Unit ${next.unit.n}, ${next.unit.title}. ${next.step.modeTitle}.`)}
-      </Go>
+      </Link>
     );
   }
   const finished = ready && !next;

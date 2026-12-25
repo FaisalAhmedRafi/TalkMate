@@ -45,7 +45,7 @@ model User {
   referredById     String?
   referredBy       User?            @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
   referrals        User[]           @relation("Referrals")
-  referralRewarded Boolean          @default(false) // the free months for this user's referral were paid out
+  referralRewarded Boolean          @default(false) // unused since Premium was removed (2026-12-25), kept for a later reward
   personalization  Personalization?
   subscription     Subscription?
   supportMessages  SupportMessage[]
@@ -81,7 +81,7 @@ model Progress {
   longest        Int      @default(0)
   messages       Int      @default(0)
   lastDay        String? // UTC date, YYYY-MM-DD
-  premium        Boolean  @default(false)
+  premium        Boolean  @default(false) // unused since Premium was removed (2026-12-25), kept for later
   language       String   @default("Spanish")
   level          String   @default("Beginner")
   nativeLanguage String   @default("English") // what translations and feedback are written in
@@ -173,7 +173,7 @@ model Personalization {
   ageRange  String?
 }
 
-// Demo subscriptions: billing is not connected yet.
+// Unused since Premium was removed (2026-12-25). The table stays so that nothing is lost; see "Premium" in TODO.md.
 model Subscription {
   userId           String   @id
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)

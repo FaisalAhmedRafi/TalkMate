@@ -54,7 +54,7 @@ const sections: { id: string; title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>
-          TalkMate shows ads from Google AdSense. Google and its partners use cookies and similar technology to show
+          TalkMate is free and shows ads from Google AdSense. Google and its partners use cookies and similar technology to show
           ads, measure them and prevent fraud, and may show ads based on your earlier visits to this and other sites.
           TalkMate does not share your account details, conversations or progress with advertisers.
         </p>

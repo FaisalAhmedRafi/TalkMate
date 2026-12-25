@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Check, Copy, Crown, Gift, Link2, type LucideIcon } from "lucide-react";
+import { Check, Copy, Link2, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { TONE, type Tone } from "@/components/marketing/tones";
 import { ErrorText } from "@/components/Modal";
 import { api, type Referral } from "@/lib/api";
@@ -10,8 +10,8 @@ import { SubPage } from "./SubPage";
 
 const STEPS: { icon: LucideIcon; tone: Tone; title: string; sub: string }[] = [
   { icon: Link2, tone: "sun", title: "Invite your friends", sub: "Share the invite link with your friends." },
-  { icon: Crown, tone: "coral", title: "Friend joins TalkMate", sub: "They sign up with your link and start a subscription." },
-  { icon: Gift, tone: "mint", title: "You both get 1 month free Premium", sub: "Your subscription will be extended." },
+  { icon: UserPlus, tone: "coral", title: "Friend joins TalkMate", sub: "They sign up with your link. Every mode is free for them too." },
+  { icon: Users, tone: "mint", title: "See how many joined", sub: "The number under your link goes up." },
 ];
 
 export function ReferView({ onBack, onToast }: { onBack: () => void; onToast: (message: string) => void }) {
@@ -35,11 +35,11 @@ export function ReferView({ onBack, onToast }: { onBack: () => void; onToast: (m
   };
 
   return (
-    <SubPage title="Refer a friend" subtitle="Get 1 month Premium for free." onBack={onBack}>
+    <SubPage title="Refer a friend" subtitle="Share TalkMate with people you know." onBack={onBack}>
       <div className={`bubble tail-tl grid items-stretch overflow-hidden p-3 sm:grid-cols-2 ${TONE.violet}`}>
         <div className="flex flex-col justify-center gap-3 p-4 sm:p-6">
-          <p className="text-balance font-display text-3xl font-extrabold leading-[1.1] tracking-tight">Give 1 month. Get 1 month.</p>
-          <p className="font-medium">Invite friends and extend your Premium together.</p>
+          <p className="text-balance font-display text-3xl font-extrabold leading-[1.1] tracking-tight">Learning is more fun together.</p>
+          <p className="font-medium">All ten modes are free, so your friends can start right away.</p>
         </div>
         <div className="bubble tail-br relative min-h-52 overflow-hidden bg-surface-2">
           <Image src="/site/people/duo.jpg" alt="" fill sizes="(min-width: 640px) 22rem, 100vw" className="object-cover" />
@@ -56,7 +56,7 @@ export function ReferView({ onBack, onToast }: { onBack: () => void; onToast: (m
           </button>
         </div>
         <ErrorText text={error} />
-        {info && <p className="mt-3 text-xs text-muted">{info.invited} {info.invited === 1 ? "friend has" : "friends have"} joined with your link · {info.rewarded} rewarded</p>}
+        {info && <p className="mt-3 text-xs text-muted">{info.invited} {info.invited === 1 ? "friend has" : "friends have"} joined with your link</p>}
       </section>
 
       <section aria-label="How it works" className="bubble tail-tr mt-4 bg-surface p-6">
@@ -70,10 +70,6 @@ export function ReferView({ onBack, onToast }: { onBack: () => void; onToast: (m
           ))}
         </ul>
       </section>
-
-      <p className="mt-6 text-pretty text-sm leading-relaxed text-muted">
-        Premium extension is added once your invited friend starts a subscription as a new TalkMate user. The offer doesn't apply to existing accounts.
-      </p>
     </SubPage>
   );
 }

@@ -2,7 +2,6 @@ import { IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class
 import { PASSWORD_MESSAGE, PASSWORD_RULE } from '../auth/password.rule';
 import { COUNTRY_MESSAGE, PHONE_MESSAGE } from '../auth/phone.rule';
 import { optionsFor, SUPPORT_TYPES } from './account.options';
-import { PLAN_MONTHS } from './subscription.util';
 
 export class PersonalizationDto {
   @IsOptional() @IsIn(optionsFor('reason')) reason?: string;
@@ -10,10 +9,6 @@ export class PersonalizationDto {
   @IsOptional() @IsIn(optionsFor('goal')) goal?: string;
   @IsOptional() @IsIn(optionsFor('style')) style?: string;
   @IsOptional() @IsIn(optionsFor('ageRange')) ageRange?: string;
-}
-
-export class PlanDto {
-  @IsIn(PLAN_MONTHS) months: number;
 }
 
 export class ProfileDto {
