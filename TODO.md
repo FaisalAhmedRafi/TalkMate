@@ -19,7 +19,7 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [x] Hostinger (2026-11-22): the API's env vars had been wiped (503, `JWT_SECRET` missing). All 14 restored: new DB password and `JWT_SECRET`, the rest (AI, Gmail, Google, Pixabay, `ADMIN_EMAILS`) copied again from the dev env file
 - [ ] Hostinger: both TalkMate sites auto-deploy from `FaisalAhmedRafi/TalkMate` `main`; `0mehedihasan/TalkMate` no longer exists. Move them to the owner's GitHub (fork/transfer the repo), and enable daily backups
 - [ ] Merge `chore/security-ci-docs` into `main`: `main` still lacks `next build --webpack` and the backend `prebuild` (migrations on build)
-- [ ] GitHub Actions do not run: the repo owner's account is locked for billing — fix it so CI can gate merges
+- [x] GitHub Actions run again (seen 2026-12-25); the backend job's install was fixed the same day
 - [ ] Complete the *Go-live security checklist* in `docs/guides/deployment.md`
 - [ ] Protect `main` on GitHub (require the CI checks)
 - [ ] Click through every mode in a browser after the framework upgrade (only login, dashboard, Chat and Explore were checked; Call/mic, Google sign-in and the Admin panel were not)

@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- CI, backend job (2026-12-25): `NODE_ENV=production` was set for the whole job, so `npm ci` left out the build tools and the type-check stopped with "command not found" on every run. It is now set for the smoke test only.
+
 ### Added
 - Cloudflare Workers AI as the main AI provider (2026-12-25, backend): with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` set, every AI request goes to Cloudflare first (default model `@cf/google/gemma-4-26b-a4b-it`, 10,000 free neurons a day) and moves on to OpenRouter when Cloudflare is busy, used up for today, rejecting the key or not answering. A provider that is used up for today is left alone for 15 minutes at a time. Without the Cloudflare values nothing changes. No new dependency.
 - Shared lessons (2026-12-25, backend): a sentence set, word lesson or flashcard deck is written by the AI once and then given to every learner with the same languages and level (new table `SharedLesson`, migration `20261225120000_shared_lessons`). Up to three versions of each are kept, so practising again, or "New words", still brings other content. An edit in the Admin panel gives a new lesson by itself.
