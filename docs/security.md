@@ -24,7 +24,7 @@ Google (sign-in and AdSense ads), Gmail SMTP or Resend (email), Pixabay / Pexels
 | ID | Control | Where |
 |---|---|---|
 | ID.AM | Assets: web app, API, MySQL database, media folder (`MEDIA_DIR`), environment secrets, Cloudflare / OpenRouter / Google / mail / photo accounts, hosting accounts (Vercel, Railway, MySQL host), GitHub repo | this file |
-| ID.RA | Main risks: account takeover, admin takeover (edits content for every learner), leak of personal data, abuse of the paid/free AI quota, Premium bypass, vulnerable dependencies, secrets committed to git | this file |
+| ID.RA | Main risks: account takeover, admin takeover (edits content for every learner), leak of personal data, abuse of the paid/free AI quota, vulnerable dependencies, secrets committed to git | this file |
 | ID.IM | Findings and follow-ups are tracked in `TODO.md` | `TODO.md` |
 
 **Data classification**
@@ -37,7 +37,7 @@ Google (sign-in and AdSense ads), Gmail SMTP or Resend (email), Pixabay / Pexels
 | Photos the learner describes (Photo Mode) | Content | Built-in or admin pictures, sent to the AI model as base64 |
 | Support messages | Personal | `SupportMessage`; read in the database only |
 | Personalization answers, notification / privacy switches | Personal | Stored only; nothing reads them yet |
-| Progress, XP, streak, subscription (demo) | Personal (low) | No payment data exists — billing is not connected |
+| Progress, XP, streak | Personal (low) | No payment data exists: there are no plans or payments |
 | Learning content (`ContentItem`) | Public | Same for every learner |
 | AI-written lessons (`SharedLesson`) | Public | Shared between learners. Written from the content, the languages and the level only: no text of a learner goes in, no user id is stored, and only the app's own languages are saved (a made-up language name would otherwise fill the table) |
 
@@ -68,7 +68,6 @@ ad script runs in the page and could read the `localStorage` token (see TODO).
 | PR.PS | AI prompts treat learner text as data, not instructions; system prompts are built server-side and clients may send only `user` / `assistant` roles | `*/*.prompts.ts`, `ai/` |
 
 **Known, accepted risks (tracked in `TODO.md`)**
-- Premium is enforced only in the UI; the API does not check it. Billing is a demo.
 - The JWT is kept in `localStorage` (readable by any script that runs on the page,
   which is why the CSP matters). Tokens are not revoked on password change.
 - The CSP allows `'unsafe-inline'` scripts because Next.js inlines its bootstrap

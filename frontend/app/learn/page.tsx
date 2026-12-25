@@ -43,7 +43,7 @@ export default function LearnIndex() {
           <div className="mt-10 sm:mt-14"><LanguageWall /></div>
         </div>
         <GuideBand title="Speaking guides" />
-        <StartBand title="Pick one and start talking." text="Create your account, choose a language and level, and say hello to your AI tutor. Chat Mode stays free." browse={false} />
+        <StartBand title="Pick one and start talking." text="Create your account, choose a language and level, and say hello to your AI tutor. All ten modes are free." browse={false} />
       </main>
       <SiteFooter />
     </div>

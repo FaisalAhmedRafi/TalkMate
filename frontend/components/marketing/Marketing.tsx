@@ -2,6 +2,7 @@ import { ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
+import { LogoMark } from "@/components/LogoMark";
 import { MobileMenu } from "@/components/marketing/MobileMenu";
 import { LANGUAGE_LOOK, TONE, guideLook, helloIn } from "@/components/marketing/tones";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -25,7 +26,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md">
       <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-5">
         <Link href="/" className="flex items-center gap-2 rounded-lg" aria-label="TalkMate home">
-          <Image src="/logo/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" loading="eager" />
+          <LogoMark className="h-6 min-[375px]:h-8" />
           <span className="hidden font-display text-xl font-extrabold tracking-tight min-[360px]:inline">TalkMate</span>
         </Link>
         <div className="flex items-center gap-1 text-sm">
@@ -56,7 +57,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-12 px-5 py-16 lg:grid-cols-[1.4fr_1.6fr_1fr_1fr]">
         <div className="col-span-2 sm:col-span-1">
           <Link href="/" className="inline-flex items-center gap-2 rounded-lg" aria-label="TalkMate home">
-            <Image src="/logo/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
+            <LogoMark className="h-8" />
             <span className="font-display text-xl font-extrabold tracking-tight text-ink">TalkMate</span>
           </Link>
           <p className="mt-4 max-w-[34ch] leading-relaxed text-muted">Learn a language by speaking it, with an AI tutor that corrects every message and rates your pronunciation.</p>

@@ -24,7 +24,7 @@ export class AnalyticsService {
     const last7Keys = Array.from({ length: 7 }, (_, i) => dayKey(at(i)));
 
     const [total, signupsToday, signupsYesterday, signups7, signups30, recentRows, countryGroups, google, verified, noCountry,
-      premium, activeSubs, referred, languages, levels, practiceToday, activeTodayRows, active7Rows] = await Promise.all([
+      referred, languages, levels, practiceToday, activeTodayRows, active7Rows] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.user.count({ where: { createdAt: { gte: at(0) } } }),
       this.prisma.user.count({ where: { createdAt: { gte: at(1), lt: at(0) } } }),
@@ -35,8 +35,6 @@ export class AnalyticsService {
       this.prisma.user.count({ where: { googleId: { not: null } } }),
       this.prisma.user.count({ where: { emailVerified: true } }),
       this.prisma.user.count({ where: { country: null } }),
-      this.prisma.progress.count({ where: { premium: true } }),
-      this.prisma.subscription.count({ where: { status: 'active' } }),
       this.prisma.user.count({ where: { referredById: { not: null } } }),
       this.prisma.progress.groupBy({ by: ['language'], _count: { _all: true } }),
       this.prisma.progress.groupBy({ by: ['level'], _count: { _all: true } }),
@@ -83,7 +81,7 @@ export class AnalyticsService {
         activeToday: new Set(activeTodayRows.map((r) => r.userId)).size,
         active7: active7Rows.length,
         practiceMinutesToday: Math.round((practiceToday._sum.seconds ?? 0) / 60),
-        premium, activeSubscriptions: activeSubs, referred,
+        referred,
         verified, verifiedPct: pct(verified), google, googlePct: pct(google), noCountry,
         countriesCount: countries.filter((c) => c.code !== '??').length,
       },

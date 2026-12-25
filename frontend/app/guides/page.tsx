@@ -31,7 +31,7 @@ export default function GuidesIndex() {
           <p className="mt-6 max-w-[54ch] text-pretty text-lg leading-relaxed text-muted">{DESCRIPTION}</p>
           <GuideLinks />
         </div>
-        <StartBand title="Now try it out loud." text="Put a guide to work: have a conversation with an AI tutor that corrects every message. Chat Mode stays free." />
+        <StartBand title="Now try it out loud." text="Put a guide to work: have a conversation with an AI tutor that corrects every message. All ten modes are free." />
       </main>
       <SiteFooter />
     </div>

@@ -40,6 +40,8 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [x] Dashboard redesign: Home, Learn, Courses, Explore, Progress and Account, tab transitions, keyboard focus in pop-ups (2026-12-24)
 - [x] Mode pages redesign: grids, intros, practice screens, Chat and Call of all ten modes (2026-12-24)
 - [x] Light and dark mode on every page, with a switch and Account > Settings > Appearance (2026-12-25)
+- [ ] Logo on dark: its violet and blue half has only about 2.4:1 contrast on the dark page (3:1 is the usual minimum for graphics). A lighter version for dark mode would fix it
+- [ ] The sign-in picture (`public/login/robot/`) still shows the robot that was the old logo; replace the picture if the robot should go too
 - [ ] Dark mode, older shades that miss the contrast guideline: `subtle` text (3.3 to 4.3, needs 4.5), white on the `brand-500` sign-in buttons (3.65) and the scrollbar (1.4, needs 3); values are in `frontend/theme.ts`
 - [ ] Save the light/dark choice on the account too, if it should follow the learner to another device (today: per browser)
 - [ ] Delete the unused `GeneratePanel`, `PhotoPanel` and `components/ui/PageHeader.tsx`
@@ -54,10 +56,20 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [ ] AdSense: approve edsol.academy, then turn on Auto ads for talkmate.edsol.academy only and exclude `/admin`
 - [ ] AdSense > Privacy & messaging: publish Google's consent message for the EEA, UK and Switzerland (required for personalised ads)
 - [ ] Watch the browser console on the live site for CSP errors from ad hosts after approval
+- [ ] After AdSense approval, check on the live site that ads really appear
+
+## Premium (later)
+Removed on 2026-12-25: every mode is free and everyone sees ads. To bring it back:
+- [ ] Decide what Premium gives (first idea: no ads) and what it costs
+- [ ] Connect a real payment provider with webhooks; only the server may turn Premium on, never a button in the browser
+- [ ] Rebuild the plans page and API. The old demo code is in git commit `387cbab`: `backend/src/account/subscription.util.ts` and `account.service.ts`, `backend/src/progress/progress.service.ts` (`unlockPremium`), `frontend/components/account/SubscriptionView.tsx`
+- [ ] Before switching it on, set `Progress.premium` to false for everyone and empty `Subscription`: old demo accounts would otherwise have Premium for free
+- [ ] No ads for Premium: the ad script is in the HTML of every page (`app/layout.tsx`), and the server does not know who is signed in, so the browser has to add it only after the account is known not to be Premium
+- [ ] Reward for inviting friends (it was one free month for both), with a limit per person
+- [ ] If Premium is not coming back: a migration that drops `Subscription`, `Progress.premium` and `User.referralRewarded` (deletes that data for good)
 
 ## Security (from `docs/security.md` accepted risks)
 - [ ] Ad scripts run in the page, so they could read the sign-in token in `localStorage`; moving the JWT to an `httpOnly` cookie (below) also closes this
-- [ ] Enforce Premium on the API, not only in the UI (needs real billing first)
 - [ ] Move the JWT from `localStorage` to an `httpOnly` cookie; revoke tokens on password change / account deletion
 - [ ] Refuse to start in production when `JWT_SECRET` < 32 chars (today: warning only)
 - [ ] Tighten the CSP with nonces (drop `'unsafe-inline'` scripts); the inline theme script in `app/layout.tsx` then needs the nonce or its hash

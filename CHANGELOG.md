@@ -5,6 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
+### Changed
+- New logo (2026-12-25, frontend only): the TM mark replaces the robot in the public header and footer, the dashboard and mode pages, the sign-in, password and complete-profile pages, the browser tab and phone icons and the structured data. All pages draw it through `components/LogoMark.tsx` from `public/logo/talkmate.png`; `Logo.png` and `logo-mark.png` are deleted. It has no white background anywhere; on the violet sign-in picture a soft dark shade in the corner keeps its blue half readable. The phone (iOS) icon is on dark, because iOS allows no transparency.
+- All ten modes are free for everyone (2026-12-25): the locks on Home, Learn and Explore, the Premium pop-up and the redirect to Home in nine modes are gone. The home page, `/learn`, the language pages, the guides, the FAQ and the privacy page say so. Ads are shown to everyone.
+- Refer a friend (2026-12-25) is now only an invite link and the number of friends who joined; the free month of Premium is gone.
+
+### Removed
+- Premium, for now (2026-12-25): the Subscriptions page, "Get Premium (demo)", the plan label on Account, the "Subscription or billing" support type and the Premium card in Admin > Analytics; in the API `POST /progress/premium`, `/account/subscription` and its actions, `account/subscription.util.ts` and `premium` in the `/progress` answer. The database is unchanged: `Subscription`, `Progress.premium` and `User.referralRewarded` stay, unused. Bringing it back is planned under "Premium (later)" in `TODO.md`.
+- `components/dashboard/Go.tsx` (link or lock button) and the `premium` flag of a mode in `lib/modes.ts`; nothing uses them any more.
+
 ### Added
 - Cloudflare Workers AI as the main AI provider (2026-12-25, backend): with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` set, every AI request goes to Cloudflare first (default model `@cf/google/gemma-4-26b-a4b-it`, 10,000 free neurons a day) and moves on to OpenRouter when Cloudflare is busy, used up for today, rejecting the key or not answering. A provider that is used up for today is left alone for 15 minutes at a time. Without the Cloudflare values nothing changes. No new dependency.
 - Shared lessons (2026-12-25, backend): a sentence set, word lesson or flashcard deck is written by the AI once and then given to every learner with the same languages and level (new table `SharedLesson`, migration `20261225120000_shared_lessons`). Up to three versions of each are kept, so practising again, or "New words", still brings other content. An edit in the Admin panel gives a new lesson by itself.

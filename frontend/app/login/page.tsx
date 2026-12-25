@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Eye, EyeOff, Lock, Mail, User, type LucideIcon } from "lucide-react";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 import { useRouter } from "next/navigation";
+import { LogoMark } from "@/components/LogoMark";
 import { ErrorText } from "@/components/Modal";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { api, clearToken, setToken } from "@/lib/api";
@@ -232,9 +233,10 @@ export default function LoginPage() {
             </g>
           </svg>
           <div className="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-brand-900 via-brand-800/70 to-transparent" />
+          {/* a soft shade in the corner, so the blue half of the logo stands out from the violet picture */}
+          <div aria-hidden="true" className="absolute left-0 top-0 h-52 w-[26rem]" style={{ background: "radial-gradient(farthest-side at 0 0, rgb(14 15 24 / 0.85), rgb(14 15 24 / 0.55) 45%, transparent)" }} />
           <div className="absolute left-7 top-6 flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo/logo-mark.png" alt="" width={57} height={57} className="h-[57px] w-[57px] object-contain" />
+            <LogoMark className="h-11" />
             <p className="text-3xl font-bold tracking-tight">{brand}</p>
           </div>
           <div className="absolute inset-x-8 bottom-8">
@@ -248,8 +250,7 @@ export default function LoginPage() {
           <ThemeToggle className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-line/10 text-ink transition-colors hover:bg-line/20 light:bg-surface light:hover:bg-surface-2" />
           <form onSubmit={submit} className={`w-full ${register ? "max-w-[520px]" : "max-w-[460px]"} my-auto`}>
             <div className={`${register ? "mb-3" : "mb-5"} flex items-center gap-2 lg:hidden`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo/logo-mark.png" alt="" width={44} height={44} className="h-11 w-11 object-contain" />
+              <LogoMark className="h-9" />
               <p className="text-xl font-bold tracking-tight">{brand}</p>
             </div>
 

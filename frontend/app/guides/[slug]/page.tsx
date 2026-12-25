@@ -42,7 +42,7 @@ export default async function GuidePage({ params }: Props) {
     datePublished: g.published, dateModified: g.updated, inLanguage: "en",
     mainEntityOfPage: `${SITE_URL}/guides/${g.slug}`,
     author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/logo-mark.png` } },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/talkmate.png` } },
   };
 
   const look = guideLook(g.slug);
@@ -81,7 +81,7 @@ export default async function GuidePage({ params }: Props) {
 
         <GuideBand title="More guides" exclude={g.slug} />
 
-        <StartBand title="Practise speaking with TalkMate." text="Chat with an AI tutor that corrects every message and rates your pronunciation. Chat Mode is free." browse={false} />
+        <StartBand title="Practise speaking with TalkMate." text="Chat with an AI tutor that corrects every message and rates your pronunciation. All ten modes are free." browse={false} />
 
         <section className="mx-auto max-w-6xl px-5 pt-20 sm:pt-28" aria-labelledby="choose">
           <h2 id="choose" className="font-display text-2xl font-bold sm:text-3xl">Choose a language</h2>

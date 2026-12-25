@@ -2,8 +2,6 @@
 
 import { ViewTransition, addTransitionType, startTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-import { Crown } from "lucide-react";
 import { Modal, ErrorText } from "@/components/Modal";
 import { ProgressView } from "@/components/ProgressView";
 import { CoursesView } from "@/components/CoursesView";
@@ -18,7 +16,7 @@ import { api, clearToken, getToken, type Progress, type Stats } from "@/lib/api"
 
 const TABS = [...NAV.map((n) => n.id), "account"]; // in navigation order: the page slides the same way
 const EMPTY: Progress = {
-  email: "", name: null, avatar: null, xp: 0, streak: 0, longest: 0, messages: 0, premium: false,
+  email: "", name: null, avatar: null, xp: 0, streak: 0, longest: 0, messages: 0,
   language: "Spanish", nativeLanguage: "English", level: "Beginner", today: [], needsDetails: false,
 };
 
@@ -31,7 +29,6 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
-  const [upsell, setUpsell] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [account, setAccount] = useState<{ start: AccountSection; n: number }>({ start: "menu", n: 0 }); // n restarts the tab, so its menu opens again
@@ -90,10 +87,6 @@ export default function Dashboard() {
     setS((p) => ({ ...p, ...patch }));
     api.progress.settings(patch).catch(fail);
   };
-  const unlockPremium = () =>
-    api.progress.premium()
-      .then((p) => { setS(p); setUpsell(null); setToast("Premium unlocked (demo)"); })
-      .catch(fail);
   const logout = () => { clearToken(); router.replace("/login"); };
   // a course picked on the Courses page becomes the selected course and opens its learning path
   const openCourse = (c: Course) => { setCourseId(c.id); saveCourseId(c.id); goTo("learn"); };
@@ -116,30 +109,17 @@ export default function Dashboard() {
         <ViewTransition key={active} default="none"
           enter={{ "tab-next": "tab-next", "tab-prev": "tab-prev", default: "none" }} exit="tab-out">
           <div>
-            {active === "learn" ? <LearnView course={course} path={path} premium={s.premium} onSelectCourse={openCourse} onLocked={setUpsell} />
+            {active === "learn" ? <LearnView course={course} path={path} onSelectCourse={openCourse} />
               : active === "courses" ? <CoursesView selected={courseId} onSelect={openCourse} />
-              : active === "explore" ? <ExploreView premium={s.premium} onLocked={setUpsell} />
+              : active === "explore" ? <ExploreView />
               : active === "progress" ? <ProgressView s={s} stats={stats} error={statsError} onOpenFeedback={() => setFeedbackOpen(true)} />
               : active === "account" ? <AccountView key={account.n} start={account.start} s={s} onSettings={updateSettings} onLogout={logout} onToast={setToast} onSnapshot={setS} />
-              : <HomeView s={s} name={displayName.split(/\s+/)[0]} stats={stats} statsError={statsError} course={course} path={path} onNav={goTo} onInvite={() => goTo("account", "refer")} onFeedback={() => setFeedbackOpen(true)} onLocked={setUpsell} />}
+              : <HomeView s={s} name={displayName.split(/\s+/)[0]} stats={stats} statsError={statsError} course={course} path={path} onNav={goTo} onInvite={() => goTo("account", "refer")} onFeedback={() => setFeedbackOpen(true)} />}
           </div>
         </ViewTransition>
       </main>
 
       {feedbackOpen && <FeedbackModal learner={learner} texts={s.today} onClose={() => setFeedbackOpen(false)} />}
-
-      {upsell && (
-        <Modal onClose={() => setUpsell(null)} label="Upgrade to Premium">
-          <div aria-hidden="true" className="-mx-2 -mt-2 mb-6 grid grid-cols-3 gap-2 pr-10">
-            {["call", "roleplay", "characters"].map((m) => (
-              <Image key={m} src={`/modes/${m}.png`} alt="" width={350} height={200} className="bubble tail-bl aspect-square object-cover" />
-            ))}
-          </div>
-          <h2 className="flex items-center gap-2.5 text-2xl font-extrabold leading-tight"><Crown size={24} aria-hidden="true" className="shrink-0 fill-sun text-sun-deep" />{upsell === "Premium" ? "Get TalkMate Premium" : `${upsell} is a Premium mode`}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Unlock all 10 learning modes. Billing isn't connected in this clone, so this button unlocks everything for testing.</p>
-          <button onClick={unlockPremium} className="lift mt-6 min-h-12 w-full rounded-full bg-sun font-bold text-night hover:bg-ink hover:text-canvas">Unlock all modes (demo)</button>
-        </Modal>
-      )}
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 md:bottom-6">

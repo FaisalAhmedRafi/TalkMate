@@ -1,6 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.module';
-import { startSubscription, syncPremium } from '../account/subscription.util';
 import { SettingsDto } from './progress.dto';
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
@@ -30,7 +29,6 @@ export class ProgressService {
   /** What the frontend shows. A streak that lapsed over a day ago reads as 0 without writing. */
   async snapshot(userId: string) {
     const today = ymd(new Date());
-    await syncPremium(this.prisma, userId); // a cancelled plan that has run out stops being Premium
     const [p, user, entries] = await Promise.all([
       this.ensure(userId),
       this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true, name: true, lastName: true, avatar: true, googleId: true, country: true, phone: true } }),
@@ -43,7 +41,7 @@ export class ProgressService {
       email: user.email, name: [user.name, user.lastName].filter(Boolean).join(' ') || null, avatar: user.avatar,
       needsDetails: !!user.googleId && (!user.country || !user.phone), // a Google account that still has to add country and phone
       xp: p.xp, streak: lapsed ? 0 : p.streak, longest: p.longest, messages: p.messages,
-      premium: p.premium, language: p.language, nativeLanguage: p.nativeLanguage, level: p.level,
+      language: p.language, nativeLanguage: p.nativeLanguage, level: p.level,
       today: entries.reverse().map((e) => e.text),
     };
   }
@@ -109,13 +107,6 @@ export class ProgressService {
   async settings(userId: string, dto: SettingsDto) {
     await this.ensure(userId);
     await this.prisma.progress.update({ where: { userId }, data: { language: dto.language, nativeLanguage: dto.nativeLanguage, level: dto.level } });
-    return this.snapshot(userId);
-  }
-
-  /** Demo unlock until real billing exists. It starts a demo subscription so the Account page has something to manage. */
-  async unlockPremium(userId: string) {
-    await this.ensure(userId);
-    await startSubscription(this.prisma, userId);
     return this.snapshot(userId);
   }
 }

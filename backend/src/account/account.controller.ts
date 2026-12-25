@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthGuard } from '../auth/auth.guard';
-import { AvatarDto, ContactDto, NotificationsDto, PasswordDto, PersonalizationDto, PlanDto, PrivacyDto, ProfileDto, SupportDto } from './account.dto';
+import { AvatarDto, ContactDto, NotificationsDto, PasswordDto, PersonalizationDto, PrivacyDto, ProfileDto, SupportDto } from './account.dto';
 import { AccountService } from './account.service';
 
 @UseGuards(AuthGuard)
@@ -25,9 +25,4 @@ export class AccountController {
   @Post('support') support(@Req() req: any, @Body() dto: SupportDto) { return this.account.sendSupport(req.user.id, dto); }
   @Delete() remove(@Req() req: any) { return this.account.deleteAccount(req.user.id); }
   @Get('referral') referral(@Req() req: any) { return this.account.referral(req.user.id); }
-  @Get('subscription') subscription(@Req() req: any) { return this.account.subscription(req.user.id); }
-  @Post('subscription/plan') plan(@Req() req: any, @Body() dto: PlanDto) { return this.account.changePlan(req.user.id, dto.months); }
-  @Post('subscription/pause') pause(@Req() req: any) { return this.account.pause(req.user.id); }
-  @Post('subscription/resume') resume(@Req() req: any) { return this.account.resume(req.user.id); }
-  @Post('subscription/cancel') cancel(@Req() req: any) { return this.account.cancel(req.user.id); }
 }

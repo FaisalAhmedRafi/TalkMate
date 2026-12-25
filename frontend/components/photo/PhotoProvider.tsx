@@ -20,7 +20,7 @@ export const usePhoto = () => {
   return c;
 };
 
-/** Gate for every /photo page: needs a login and Premium, and loads language, level and the star grid once. */
+/** Gate for every /photo page: needs a login, and loads language, level and the star grid once. */
 export function PhotoProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -37,7 +37,6 @@ export function PhotoProvider({ children }: { children: React.ReactNode }) {
     if (!getToken()) { router.replace("/login"); return; }
     api.progress.get()
       .then((p) => {
-        if (!p.premium) { router.replace("/dashboard"); return; } // same Premium rule as the Home screen
         setProgress(p);
         reloadUnits();
       })

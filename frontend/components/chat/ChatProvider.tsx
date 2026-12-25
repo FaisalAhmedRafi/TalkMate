@@ -15,7 +15,7 @@ export const useChat = () => {
   return c;
 };
 
-/** Gate for /chat: needs a login (Chat is free, no Premium needed) and loads language, level and native language once. */
+/** Gate for /chat: needs a login, and loads language, level and native language once. */
 export function ChatProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [progress, setProgress] = useState<Progress | null>(null);

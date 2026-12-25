@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Lock, Play } from "lucide-react";
+import Link from "next/link";
+import { Check, ChevronDown, Play } from "lucide-react";
 import { CourseThumb, useCourseCovers } from "@/components/CoursesView";
-import { Go } from "@/components/dashboard/Go";
 import { Ring } from "@/components/dashboard/Ring";
 import { TabHeader } from "@/components/dashboard/TabHeader";
 import { MODE_LOOK, TAB_TONE } from "@/components/dashboard/looks";
@@ -12,10 +12,10 @@ import { TONE } from "@/components/marketing/tones";
 import { MODE_ICON } from "@/components/ui/Glyph";
 import { COURSES, COURSE_GROUPS, type Course } from "@/lib/courses";
 
-type Props = { course: Course; path: CoursePath; premium: boolean; onSelectCourse: (c: Course) => void; onLocked: (mode: string) => void };
+type Props = { course: Course; path: CoursePath; onSelectCourse: (c: Course) => void };
 
 /** Learn: the learning path of the selected course. A finished exercise takes the colour of its mode, so the path fills with colour. */
-export function LearnView({ course, path, premium, onSelectCourse, onLocked }: Props) {
+export function LearnView({ course, path, onSelectCourse }: Props) {
   const { units, next, percent, done, total, ready } = path;
   return (
     <div className="mx-auto w-full max-w-[1000px]">
@@ -27,22 +27,22 @@ export function LearnView({ course, path, premium, onSelectCourse, onLocked }: P
           </Ring>
         )}>
         {ready && next && (
-          <Go href={next.step.href} locked={!premium} onLocked={() => onLocked(next.step.modeTitle)}
+          <Link href={next.step.href}
             className="lift inline-flex min-h-12 items-center gap-2 rounded-full bg-canvas px-5 font-bold text-ink hover:bg-ink hover:text-canvas sm:px-6">
-            {premium ? <Play size={17} aria-hidden="true" className="fill-current" /> : <Lock size={17} aria-hidden="true" />} {done ? "Continue" : "Start"}
-          </Go>
+            <Play size={17} aria-hidden="true" className="fill-current" /> {done ? "Continue" : "Start"}
+          </Link>
         )}
         <CoursePicker course={course} onSelect={onSelectCourse} />
       </TabHeader>
 
       <ol className="relative mt-8 flex flex-col gap-4 before:absolute before:bottom-24 before:left-[1.4375rem] before:top-6 before:w-0.5 before:bg-surface-3 sm:before:left-[1.6875rem]">
-        {units.map((u) => <UnitRow key={`${course.id}-${u.n}`} u={u} next={ready ? next?.step ?? null : null} premium={premium} onLocked={onLocked} />)}
+        {units.map((u) => <UnitRow key={`${course.id}-${u.n}`} u={u} next={ready ? next?.step ?? null : null} />)}
       </ol>
     </div>
   );
 }
 
-function UnitRow({ u, next, premium, onLocked }: { u: PathUnit; next: Step | null; premium: boolean; onLocked: (mode: string) => void }) {
+function UnitRow({ u, next }: { u: PathUnit; next: Step | null }) {
   const finished = u.steps.every((s) => s.done);
   const current = !!next && u.steps.includes(next);
   return (
@@ -60,7 +60,7 @@ function UnitRow({ u, next, premium, onLocked }: { u: PathUnit; next: Step | nul
         <div className="min-w-0 flex-1 px-1 pb-1 md:px-0">
           <h2 className="font-display text-xl font-extrabold leading-tight"><span className="sr-only">Unit {u.n}: </span>{u.title}</h2>
           <ul className="mt-3 grid gap-2.5 sm:grid-cols-3">
-            {u.steps.map((s) => <StepTile key={s.href} s={s} next={s === next} premium={premium} onLocked={onLocked} />)}
+            {u.steps.map((s) => <StepTile key={s.href} s={s} next={s === next} />)}
           </ul>
         </div>
       </section>
@@ -68,25 +68,24 @@ function UnitRow({ u, next, premium, onLocked }: { u: PathUnit; next: Step | nul
   );
 }
 
-function StepTile({ s, next, premium, onLocked }: { s: Step; next: boolean; premium: boolean; onLocked: (mode: string) => void }) {
+function StepTile({ s, next }: { s: Step; next: boolean }) {
   const tone = TONE[MODE_LOOK[s.mode].tone];
   const Icon = MODE_ICON[s.mode];
   return (
     <li>
-      <Go href={s.href} locked={!premium} onLocked={() => onLocked(s.modeTitle)}
+      <Link href={s.href}
         className={`lift flex h-full w-full items-center gap-3 rounded-2xl rounded-bl-[0.3rem] p-3 text-left sm:flex-col sm:items-stretch sm:justify-between sm:gap-4 ${s.done ? tone : next ? TONE.sun : "bg-surface-2 hover:bg-surface-3"}`}>
         <span className="flex items-center justify-between gap-2">
           <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${s.done || next ? "bg-canvas text-ink" : tone}`}><Icon size={19} aria-hidden="true" /></span>
           {next && <span className="hidden rounded-full bg-canvas px-3 py-1 text-xs font-bold text-ink sm:inline">Next</span>}
           {s.done && <Check size={20} strokeWidth={3} aria-hidden="true" className="hidden sm:block" />}
-          {!premium && !s.done && !next && <Lock size={15} aria-hidden="true" className="hidden text-muted sm:block" />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-pretty text-[0.9375rem] font-bold leading-snug">{s.title}</span>
           <span className={`mt-0.5 block text-[0.8125rem] font-medium ${s.done || next ? "" : "text-muted"}`}>{s.modeTitle}{s.done && <span className="sr-only">, finished</span>}</span>
         </span>
         {(s.done || next) && <span className="shrink-0 text-xs font-bold sm:hidden" aria-hidden="true">{s.done ? <Check size={20} strokeWidth={3} /> : "Next"}</span>}
-      </Go>
+      </Link>
     </li>
   );
 }

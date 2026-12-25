@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/LogoMark";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 // The card used by the forgot / reset password pages (the login page has its own layout with the illustration)
@@ -8,8 +9,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <ThemeToggle className="fixed right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-surface text-ink transition-colors hover:bg-surface-2" />
       <div className="w-full max-w-sm rounded-2xl border border-line/10 bg-surface p-8 shadow-2xl">
         <div className="flex items-center gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo/logo-mark.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
+          <LogoMark className="h-8" />
           <p className="text-base font-bold tracking-tight text-ink/90">TalkMate</p>
         </div>
         <h1 className="mt-6 text-2xl font-semibold">{title}</h1>

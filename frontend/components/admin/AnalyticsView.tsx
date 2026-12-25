@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, Clock, Crown, Globe2, Loader2, MailCheck, RefreshCw, Share2, TrendingDown, TrendingUp, UserPlus, Users } from "lucide-react";
+import { Activity, Clock, Globe2, Loader2, MailCheck, RefreshCw, Share2, TrendingDown, TrendingUp, UserPlus, Users } from "lucide-react";
 import { admin, type AnalyticsData } from "@/lib/admin";
 import { countryByCode } from "@/lib/countries";
 import { Flag } from "@/components/CountryPicker";
@@ -169,8 +169,7 @@ export function AnalyticsView() {
         </Panel>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card icon={<Crown size={15} />} label="Premium users" value={nf(t.premium)} sub={`${nf(t.activeSubscriptions)} active subscriptions`} tone="amber" />
+      <div className="grid gap-3 sm:grid-cols-3">
         <Card icon={<Share2 size={15} />} label="Joined by referral" value={nf(t.referred)} sub={t.users ? `${Math.round((t.referred / t.users) * 100)}% of users` : undefined} />
         <Card icon={<MailCheck size={15} />} label="Email verified" value={`${t.verifiedPct}%`} sub={`${nf(t.verified)} of ${nf(t.users)} · Google ${t.googlePct}%`} tone="emerald" />
         <Card icon={<Clock size={15} />} label="Practice time today" value={`${nf(t.practiceMinutesToday)} min`} sub="all learners together" tone="sky" />

@@ -19,7 +19,7 @@ export const useFlashcards = () => {
   return c;
 };
 
-/** Gate for every /flashcards page: needs a login and Premium, and loads language and level once. The topic grid loads itself (see reloadTopics). */
+/** Gate for every /flashcards page: needs a login, and loads language and level once. The topic grid loads itself (see reloadTopics). */
 export function FlashcardsProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -36,7 +36,6 @@ export function FlashcardsProvider({ children }: { children: React.ReactNode }) 
     if (!getToken()) { router.replace("/login"); return; }
     api.progress.get()
       .then((p) => {
-        if (!p.premium) { router.replace("/dashboard"); return; } // same Premium rule as the Home screen
         setProgress(p);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load your progress"));

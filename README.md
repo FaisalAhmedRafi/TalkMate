@@ -41,8 +41,8 @@ and an admin panel that manages all learning content without code.
 
 ## Features
 
-**Practice modes** (every mode is its own page)
-- **Chat** (free) — talk with one of four AI tutors; a side panel reviews each message, with suggested replies and saved chat history
+**Practice modes** (every mode is its own page, and all are free)
+- **Chat** — talk with one of four AI tutors; a side panel reviews each message, with suggested replies and saved chat history
 - **Call** — an audio-only "phone call" with a tutor using the browser's speech recognition and voices, plus advanced feedback
 - **Sentence** — hear AI-written sentences, read them aloud, get a 1–5 pronunciation rating
 - **Word** — 120 words in 10 units, each with a photo and three practice sentences; resumable lessons
@@ -64,7 +64,6 @@ and an admin panel that manages all learning content without code.
 - Email sign-up with a 6-digit verification code, Google sign-in, password reset by email
 - Country and phone number at sign-up (validated with libphonenumber-js)
 - Profile, avatar, personalization, settings, refer-a-friend and support form
-- Demo subscriptions (no real billing is connected)
 
 **Admin panel** (`/admin`, for emails in `ADMIN_EMAILS`)
 - Analytics: sign-ups today / 7 / 30 days, by country, activity, plans, latest users
@@ -200,7 +199,7 @@ All routes except `/health`, `/auth/*` need `Authorization: Bearer <token>`.
 | Health | `GET /health` |
 | Auth | `/auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/login`, `/auth/google`, `/auth/forgot-password`, `/auth/reset-password` |
 | Progress | `/progress` (snapshot, practice time, settings, stats) |
-| Account | `/account/*` (profile, avatar, password, personalization, referral, subscription, support, contact) |
+| Account | `/account/*` (profile, avatar, password, personalization, referral, support, contact) |
 | Modes | `/chat`, `/call`, `/sentence`, `/word`, `/flashcards`, `/dialogue`, `/roleplay`, `/characters`, `/debate`, `/photo` |
 | Content | `GET /content/course-items` |
 | Admin | `/admin/*` (analytics, items, covers, import) |
@@ -235,7 +234,7 @@ classification and the checklist for every change are in
 [`docs/security.md`](docs/security.md). Highlights: bcrypt passwords with a strength
 rule, email verification, rate limits on auth, DTO validation on every route,
 CSP and security headers on both apps, secrets only in environment variables, and
-secret scanning plus dependency audits in CI. Known accepted risks (UI-only Premium,
+secret scanning plus dependency audits in CI. Known accepted risks (such as the
 JWT in `localStorage`) are listed there and in `TODO.md`.
 
 Please report vulnerabilities privately to the maintainers rather than in a public issue.
