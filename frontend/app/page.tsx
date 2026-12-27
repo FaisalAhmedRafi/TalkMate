@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Star, Volume2 } from "lucide-react";
+import { AdSenseScript } from "@/components/ads/AdSenseScript";
 import { JsonLd } from "@/components/JsonLd";
 import { AuthRedirect } from "@/components/marketing/AuthRedirect";
 import { FaqList, GuideBand, LanguageWall, SiteFooter, SiteHeader, StartBand, btnGhost, btnPrimary, faqJsonLd, pageTitle, sectionTitle, type Faq } from "@/components/marketing/Marketing";
@@ -61,6 +62,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-canvas text-ink">
+      <AdSenseScript />
       <AuthRedirect />
       <JsonLd data={jsonLd} />
       <SiteHeader />

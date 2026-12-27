@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 ## [Unreleased]
 
 ### Changed
+- Ads run on the landing page and the dashboard only (2026-12-27, frontend only): the AdSense script moved from the root layout to those two pages; opening any other page after them reloads it once, so ads do not follow.
 - New logo (2026-12-25, frontend only): the TM mark replaces the robot in the public header and footer, the dashboard and mode pages, the sign-in, password and complete-profile pages, the browser tab and phone icons and the structured data. All pages draw it through `components/LogoMark.tsx` from `public/logo/talkmate.png`; `Logo.png` and `logo-mark.png` are deleted. It has no white background anywhere; on the violet sign-in picture a soft dark shade in the corner keeps its blue half readable. The phone (iOS) icon is on dark, because iOS allows no transparency.
 - All ten modes are free for everyone (2026-12-25): the locks on Home, Learn and Explore, the Premium pop-up and the redirect to Home in nine modes are gone. The home page, `/learn`, the language pages, the guides, the FAQ and the privacy page say so. Ads are shown to everyone.
 - Refer a friend (2026-12-25) is now only an invite link and the number of friends who joined; the free month of Premium is gone.

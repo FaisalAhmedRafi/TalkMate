@@ -45,7 +45,7 @@ Google (sign-in and AdSense ads), Gmail SMTP or Resend (email), Pixabay / Pexels
 (its documentation says it neither stores nor trains on them), or to OpenRouter and the
 model provider it routes to when Cloudflare cannot answer; the email address goes to the mail provider; Google
 receives the sign-in request; stock-photo searches send only English search words.
-Google AdSense (script in `app/layout.tsx`) receives standard request data and sets
+Google AdSense (script on `/` and `/dashboard` only, see `frontend/lib/ads.ts`) receives standard request data and sets
 advertising cookies; no account or practice data is passed to it. Accepted risk: the
 ad script runs in the page and could read the `localStorage` token (see TODO).
 

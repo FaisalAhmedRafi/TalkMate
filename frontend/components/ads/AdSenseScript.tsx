@@ -1,17 +1,8 @@
-import Script from "next/script";
+import { ADSENSE_SRC } from "@/lib/ads";
 
-// Loads the AdSense library once for the whole site. Render it in app/layout.tsx.
-// Does nothing until NEXT_PUBLIC_ADSENSE_CLIENT is set (e.g. "ca-pub-1234567890123456").
+// Loads AdSense on the page that renders it. Only the landing page (app/page.tsx) and the
+// dashboard may do so. React 19 moves an async script into <head> and adds it only once.
+// A plain tag: next/script adds a data-nscript attribute AdSense warns about.
 export function AdSenseScript() {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
-  if (!client) return null;
-  return (
-    <Script
-      id="adsense-loader"
-      async
-      strategy="afterInteractive"
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`}
-      crossOrigin="anonymous"
-    />
-  );
+  return <script async src={ADSENSE_SRC} crossOrigin="anonymous" />;
 }

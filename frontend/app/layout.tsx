@@ -1,19 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { AdSenseGuard } from "@/components/ads/AdSenseGuard";
 import { ThemeSync } from "@/components/theme/ThemeSync";
+import { ADSENSE_CLIENT } from "@/lib/ads";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { THEME_SCRIPT, pageColor } from "@/theme";
 
-// Google AdSense publisher ID. The account is verified on edsol.academy (AdSense
-// only accepts the root domain); ads are shown on this site only. Auto ads are
-// placed by Google; consent for the EEA, UK and Switzerland comes from Google's
-// own consent message (AdSense > Privacy & messaging), which this script loads.
+// The AdSense account is verified on edsol.academy (AdSense only accepts the root domain).
+// The script loads on the pages in lib/ads.ts only. Auto ads and Google's consent message
+// are set up in the AdSense account.
 // Self-hosted by next/font (no request to Google at runtime, so the CSP is unchanged).
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const display = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-display", display: "swap" });
-
-const ADSENSE_CLIENT = "ca-pub-7059764586079379";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -40,18 +39,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     // the script below may add data-theme before React starts, which is not a mismatch to warn about
     <html lang="en" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
-      <head>
-        {/* A plain async tag: next/script adds a data-nscript attribute AdSense warns about. */}
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-          crossOrigin="anonymous"
-        />
-      </head>
       <body className="bg-canvas font-sans text-ink antialiased">
         {/* A saved light or dark choice, applied before anything is painted. First in <body>, because AdSense adds its own scripts to <head> before React starts. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <ThemeSync />
+        <AdSenseGuard />
         {children}
       </body>
     </html>

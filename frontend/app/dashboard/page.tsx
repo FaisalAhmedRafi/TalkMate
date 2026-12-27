@@ -2,6 +2,7 @@
 
 import { ViewTransition, addTransitionType, startTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AdSenseScript } from "@/components/ads/AdSenseScript";
 import { Modal, ErrorText } from "@/components/Modal";
 import { ProgressView } from "@/components/ProgressView";
 import { CoursesView } from "@/components/CoursesView";
@@ -100,6 +101,7 @@ export default function Dashboard() {
   return (
     <ViewTransition default="none" exit="tab-out">
     <div className="min-h-screen bg-canvas text-ink">
+      <AdSenseScript />
       <Sidebar active={active} onNav={goTo} onHome={() => goTo("home")} language={s.language} level={s.level}
         onLanguage={() => goTo("account", "settings")} />
       <TabBar active={active} onNav={goTo} />

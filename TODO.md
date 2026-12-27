@@ -31,7 +31,7 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [ ] Have a native speaker check the phrases and romanisation in `lib/languages.ts` (Bengali, Hindi, Arabic, Korean first) and read the three guides in `lib/guides.ts`; rewrite them in your own voice
 - [ ] Search Console: submit `sitemap.xml`, request indexing of `/`, `/learn`, `/guides` and a few language pages; check Indexing > Pages weekly
 - [ ] Write one new guide a month (real experience beats filler); bump `CONTENT_UPDATED` in `lib/site.ts` when public content changes
-- [ ] Get real links to the site (edsol.academy, GitHub README, LinkedIn, communities); run PageSpeed Insights on `/` and `/learn/spanish` (the AdSense script loads on every page and can slow the first paint)
+- [ ] Get real links to the site (edsol.academy, GitHub README, LinkedIn, communities); run PageSpeed Insights on `/` and `/learn/spanish` (the AdSense script on the landing page can slow the first paint)
 - [ ] Consider keeping ads off the public marketing pages until they have more original content
 
 ## Design (premium UI pass, 2026-11-22)
@@ -53,7 +53,7 @@ Living backlog. Agents: tick items as you finish them and add follow-ups you dis
 - [ ] Run an axe/contrast check on the main screens
 
 ## Advertising (AdSense, 2026-11-19)
-- [ ] AdSense: approve edsol.academy, then turn on Auto ads for talkmate.edsol.academy only and exclude `/admin`
+- [ ] AdSense: approve edsol.academy, then turn on Auto ads for talkmate.edsol.academy only (the code limits them to `/` and `/dashboard`)
 - [ ] AdSense > Privacy & messaging: publish Google's consent message for the EEA, UK and Switzerland (required for personalised ads)
 - [ ] Watch the browser console on the live site for CSP errors from ad hosts after approval
 - [ ] After AdSense approval, check on the live site that ads really appear
@@ -64,7 +64,7 @@ Removed on 2026-12-25: every mode is free and everyone sees ads. To bring it bac
 - [ ] Connect a real payment provider with webhooks; only the server may turn Premium on, never a button in the browser
 - [ ] Rebuild the plans page and API. The old demo code is in git commit `387cbab`: `backend/src/account/subscription.util.ts` and `account.service.ts`, `backend/src/progress/progress.service.ts` (`unlockPremium`), `frontend/components/account/SubscriptionView.tsx`
 - [ ] Before switching it on, set `Progress.premium` to false for everyone and empty `Subscription`: old demo accounts would otherwise have Premium for free
-- [ ] No ads for Premium: the ad script is in the HTML of every page (`app/layout.tsx`), and the server does not know who is signed in, so the browser has to add it only after the account is known not to be Premium
+- [ ] No ads for Premium: the ad script is rendered by the landing page and the dashboard, and the server does not know who is signed in, so the browser has to add it only after the account is known not to be Premium
 - [ ] Reward for inviting friends (it was one free month for both), with a limit per person
 - [ ] If Premium is not coming back: a migration that drops `Subscription`, `Progress.premium` and `User.referralRewarded` (deletes that data for good)
 
